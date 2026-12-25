@@ -2,10 +2,11 @@
 
 Reconstrução modernizada do editor FMRTE 2008 para Football Manager 2008. O objetivo é preservar os comportamentos observáveis por versão e identificar separadamente cada extensão.
 
-**Fase 00.2 · Inventário estático** — 59 cenários documentados. A validação com o jogo está pendente. Ainda não há editor executável.
+**Fase 01 · Carregador somente leitura** — No Windows, abra uma partida e execute `py -3 -m src.fm2008` na raiz com Python 3.9+. A homologação no jogo permanece pendente.
 
 ## Guia do projeto
 
+- [Uso e investigação do carregador](docs/carregamento.md)
 - [Inventário funcional e índices de evidência](docs/inventario.md)
 - [Referência e escopo](docs/referencia.md)
 - [Matriz de rastreabilidade](docs/matriz.csv)

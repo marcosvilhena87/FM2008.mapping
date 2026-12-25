@@ -11,3 +11,5 @@
 Crie docs/evidencias/ID-versao.md com revisão, ambiente, pré-condições, passos, resultado original, resultado obtido, diferenças e conclusão. Use dados sintéticos nos testes. Não publique partidas ou arquivos de memória.
 
 Na matriz, avance de pendente para observado após documentar a reprodução. Use implementado ao vincular código e teste. Reserve homologado para comparação aprovada e repetida na versão indicada no registro. Em regressões, reabra o item e conserve o histórico.
+
+Uma implementação derivada do binário pode passar de pendente a implementado com origem estatica, código e testes vinculados. A homologação ainda requer evidência no jogo.

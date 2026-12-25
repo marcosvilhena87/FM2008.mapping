@@ -1,0 +1,22 @@
+name: Carregamento FM 2008
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  testes:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/validar.py
+      - run: python -m unittest discover -s tests -v

@@ -20,3 +20,7 @@ python3 tools/validar.py
 A extração lê metadados e instruções sem iniciar o aplicativo. O validador da matriz usa somente a biblioteca padrão. Ele confere os índices, os vínculos e os estados. Não valida a semântica dos manipuladores.
 
 Execute `python3 -m unittest discover -s tests` para testar a rejeição de referências ausentes, duplicação de IDs e promoção prematura de estado em cópias temporárias.
+
+## Carregamento
+
+[Guia e critérios por build](../docs/carregamento.md). Os testes de integração nativa são executados somente no Windows.

@@ -1,0 +1,193 @@
+"""Reconstrução dos RIDs 583–591, 607–611 e 960 do FMRTE."""
+
+from dataclasses import dataclass
+from struct import pack, unpack, iter_unpack
+from typing import Iterable, Protocol
+
+
+class LoadError(Exception):
+    pass
+
+
+class AmbiguousList(LoadError):
+    pass
+
+
+class Memory(Protocol):
+    def read(self, address: int, size: int) -> bytes: ...
+    def blocks(self) -> Iterable[tuple[int, bytes]]: ...
+
+
+@dataclass(frozen=True)
+class Build:
+    name: str
+    players: int
+    teams: tuple[int, int]
+    leagues: tuple[int, int]
+    persons: tuple[int, int]
+    staff_types: tuple[int, int, int]
+
+
+# Cada par contém o marcador e o tipo esperado no descritor.
+BUILDS = {
+    ("8.0", 44497): Build(
+        "v8_0_0",
+        39714916,
+        (22395148, 22399068),
+        (22399872, 22400372),
+        (22395140, 22403224),
+        (22501220, 22721572, 22491308),
+    ),
+    ("8.0.1", 48774): Build(
+        "v8_0_1",
+        28339108,
+        (22553468, 22557388),
+        (22558192, 22558692),
+        (22553460, 22561544),
+        (22661292, 22882132, 22651372),
+    ),
+    ("8.0.2", 52395): Build(
+        "v8_0_2v1",
+        28437836,
+        (22634204, 22638124),
+        (22638928, 22639428),
+        (22634196, 22642280),
+        (22742756, 22977756, 22732836),
+    ),
+    ("8.0.2", 52512): Build(
+        "v8_0_2v2",
+        28437836,
+        (22634204, 22638124),
+        (22638928, 22639428),
+        (22634196, 22642280),
+        (22742772, 22977772, 22732852),
+    ),
+}
+
+# RID 365. Deslocamentos relativos ao contrato, exceto o vínculo na pessoa.
+CONTRACT_LINK = 396
+CONTRACT = dict(
+    player=4,
+    club=8,
+    salary=16,
+    start_day=24,
+    start_year=26,
+    end_day=32,
+    end_year=34,
+    squad_status=37,
+    transfer_loan=39,
+    unhappy=40,
+    happiness=48,
+    number=49,
+    agreed_price=56,
+    appearance_bonus=72,
+    goal_bonus=76,
+    clean_sheet_bonus=80,
+)
+
+
+def identify(version, private):
+    version = version.strip()
+    if version == "8.0.0":
+        version = "8.0"
+    try:
+        return BUILDS[version, private]
+    except KeyError:
+        raise LoadError(f"Versão não reconhecida: {version} / {private}") from None
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    build: Build
+    teams: tuple[int, ...]
+    leagues: tuple[int, ...]
+    players: tuple[int, ...]
+    persons: tuple[int, ...]
+    staff_indices: tuple[int, ...]
+
+
+def exact(mem, address, size):
+    if address < 0x10000 or address + size > 2**32:
+        raise LoadError("Endereço inválido")
+    data = mem.read(address, size)
+    if len(data) != size:
+        raise LoadError("Leitura incompleta")
+    return data
+
+
+def word(mem, addr):
+    return unpack("<I", exact(mem, addr, 4))[0]
+
+
+def header(mem, addr):
+    ptr, count = unpack("<II", exact(mem, addr, 8))
+    if not 0 < count <= 2_000_000 or ptr < 0x10000 or ptr + 4 * count > 2**32:
+        raise LoadError("Lista vazia ou inválida")
+    return ptr, count
+
+
+def locate(mem, build):
+    signatures = {
+        pack("<I", marker): (name, tag)
+        for name, (marker, tag) in (
+            ("teams", build.teams),
+            ("leagues", build.leagues),
+            ("persons", build.persons),
+        )
+    }
+    found = {}
+    tail, end = b"", None
+    for start, block in mem.blocks():
+        if end != start:
+            tail = b""
+        data = tail + block
+        base = start - len(tail)
+        for sig, (name, tag) in signatures.items():
+            pos = data.find(sig)
+            while pos >= 0:
+                try:
+                    desc = word(mem, base + pos + 4)
+                    if word(mem, desc) == tag:
+                        header(mem, desc + 4)
+                        if name in found and found[name] != desc + 4:
+                            raise AmbiguousList(f"Descritores ambíguos: {name}")
+                        found[name] = desc + 4
+                except AmbiguousList:
+                    raise
+                except (OSError, LoadError):
+                    pass
+                pos = data.find(sig, pos + 1)
+        tail, end = data[-3:], start + len(block)
+    missing = {"teams", "leagues", "persons"} - found.keys()
+    if missing:
+        raise LoadError("Listas ausentes: " + ", ".join(sorted(missing)))
+    return dict(found, players=build.players)
+
+
+def load(
+    mem: Memory, version: str, private: int, progress=lambda step, name: None
+) -> Snapshot:
+    build = identify(version, private)
+    addresses = locate(mem, build)
+    initial = {name: header(mem, addr) for name, addr in addresses.items()}
+    groups = {}
+    staff = []
+    for step, name in enumerate(("teams", "leagues", "players", "persons"), 1):
+        ptr, count = initial[name]
+        raw = exact(mem, ptr, count * 4)
+        values = tuple(x for x, in iter_unpack("<I", raw))
+        if not any(values):
+            raise LoadError(f"Lista sem entidades: {name}")
+        groups[name] = values
+        if name == "persons":
+            # RID 1176 exclui a última posição.
+            for i, p in enumerate(values[:-1]):
+                if p and word(mem, p) in build.staff_types:
+                    staff.append(i)
+        if step < 4:
+            progress(step, name)
+    for name, addr in addresses.items():
+        if header(mem, addr) != initial[name]:
+            raise LoadError("A partida mudou durante a carga")
+    progress(4, "persons")
+    return Snapshot(build, staff_indices=tuple(staff), **groups)

@@ -1,6 +1,6 @@
 id,funcionalidade,origem,referencias,cenario,estado,implementacao,teste
-FM-001,Carregamento,estatica,XML:btnLoad XML:0005 XML:0007 RID:132 RID:585 RID:137,Comparar abertura com o jogo fechado e com partida ativa,pendente,-,-
-FM-002,Versão,estatica,XML:0001 XML:0002 XML:0004 RID:960,Registrar identificação e reação a versão desconhecida,pendente,-,-
+FM-001,Carregamento,estatica,XML:btnLoad XML:0005 XML:0007 RID:132 RID:585 RID:137 RID:584 RID:586 RID:587 RID:590 RID:591 RID:607 RID:608 RID:609 RID:1176,Comparar abertura com o jogo fechado e com partida ativa,implementado,src/fm2008/windows.py,tests/test_loader.py
+FM-002,Versão,estatica,XML:0001 XML:0002 XML:0004 RID:960,Registrar identificação e reação a versão desconhecida,implementado,src/fm2008/loader.py,tests/test_loader.py
 FM-003,Pesquisa principal,estatica,XML:0034 XML:0037 RID:89 RID:94 RID:95 RID:104 RID:106 RID:107,Comparar nome e ID de jogadores clubes e técnicos incluindo homônimos e separar nações do seletor,pendente,-,-
 FM-004,Identificação do jogador,estatica,XML:0014 RID:422 RID:423,Conferir dois jogadores com mesmo nome e IDs distintos,pendente,-,-
 FM-005,Goleiros e posições,estatica,XML:0016 XML:btnPositionGK XML:btnPositionDC RID:394 RID:395 RID:1133,Comparar goleiro e zagueiro e registrar posições secundárias,pendente,-,-
@@ -13,7 +13,7 @@ FM-011,Filiações,estatica,XML:3015 XML:3016 XML:3017 RID:216 RID:217 RID:228 R
 FM-012,Ajustes de atributos,estatica,XML:btnPlayerDecOne XML:btnPlayerIncOne RID:1122 RID:1131 RID:1132,Medir campos afetados e limites em cópia descartável,pendente,-,-
 FM-013,Perfis de jogador,estatica,XML:btnPlayerLegend XML:btnPlayerPoor RID:1123 RID:1124 RID:1130,Comparar atributos antes e depois de cada perfil em cópia,pendente,-,-
 FM-014,Insatisfação,estatica,XML:btnClearUnhappy XML:2001 RID:269 RID:275 RID:276,Conferir efeito sobre motivos simultâneos em cópia,pendente,-,-
-FM-015,Progresso e erros,estatica,RID:133 RID:134 RID:135 RID:136 RID:137,Comparar fim da carga e falha antes de liberar edição,pendente,-,-
+FM-015,Progresso e erros,estatica,RID:133 RID:134 RID:135 RID:136 RID:137 RID:583 RID:611,Comparar fim da carga e falha antes de liberar edição,implementado,src/fm2008/loader.py,tests/test_loader.py
 FM-016,Salvar painel,estatica,RID:131 RID:5,Alterar duas telas e conferir qual persiste ao salvar,pendente,-,-
 FM-017,Selecionar e limpar resultados,estatica,RID:108 RID:166 RID:167,Selecionar dois resultados e conferir ambas as listas após limpar,pendente,-,-
 FM-018,Seletor auxiliar,estatica,RID:484 RID:485 RID:486 RID:495 RID:496,Pesquisar nação por ID e nome e comparar aceitar com cancelar,pendente,-,-

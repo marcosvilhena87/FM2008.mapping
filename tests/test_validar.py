@@ -14,7 +14,7 @@ class Matriz(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         repo = Path(__file__).resolve().parents[1]
-        for name in ("docs", "tools"):
+        for name in ("docs", "tools", "src", "tests"):
             shutil.copytree(repo / name, self.root / name)
 
     def check(self, path, old, new, expected):

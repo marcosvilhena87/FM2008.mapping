@@ -67,8 +67,8 @@ with (root / "docs/matriz.csv").open(encoding="utf-8", newline="") as f:
             not set(refs.split()) <= allowed or "RID:" not in refs
         ):
             raise SystemExit(f"{key} referência estática inválida")
-        if origin in ("interface", "estatica") and (
-            refs == "-" or status != "pendente"
+        if (origin == "interface" and (refs == "-" or status != "pendente")) or (
+            origin == "estatica" and status not in ("pendente", "implementado")
         ):
             raise SystemExit(f"{key} revisar evidência de interface")
         for path in (code, test):
