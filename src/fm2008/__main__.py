@@ -1,6 +1,7 @@
 from argparse import ArgumentParser
 import sys
 from .player import Player
+from .relations import LABELS
 from .contracts import SQUAD, TRANSFER, LOAN
 from .personality import PERSONALITY
 from .player_info import RATES
@@ -139,6 +140,13 @@ def display_player(
             "| Relações",
             len(player.relations),
         )
+
+        for slot, relation in enumerate(player.relations):
+            label = LABELS[relation.choice(index)]
+            targets = relation.targets(index)
+            names = " / ".join(e.name for e in targets) or "sem identificação"
+            print(f"  [{slot}] {label} | {names} | ref=0x{relation.reference:08X} "
+                  f"| tipos={relation.type1}/{relation.type3} | valor bruto={relation.value}")
 
         for label, term in (("Contrato", player.contract), ("Empréstimo", player.loan)):
             if term is None:

@@ -6,7 +6,7 @@ FM-004,Identificação do jogador,estatica,XML:0014 RID:422 RID:423 RID:723 RID:
 FM-005,Goleiros e posições,estatica,XML:0016 XML:btnPositionGK XML:btnPositionDC RID:394 RID:395 RID:1133 RID:784 RID:785 RID:843 RID:844 RID:957 RID:958 RID:792 RID:841 RID:842 RID:845,Comparar goleiro e zagueiro e registrar posições secundárias,implementado,src/fm2008/positions.py,tests/test_positions.py
 FM-006,Movimentos preferidos,estatica,XML:0017 RID:17 RID:19 RID:20,Comparar listas vazia e múltipla,pendente,-,-
 FM-007,Contrato,estatica,XML:0018 RID:279 RID:281 RID:357 RID:356 RID:365 RID:366 RID:367 RID:747 RID:1181 RID:1232,Comparar jogador livre e contratado,implementado,src/fm2008/contracts.py,tests/test_contracts.py
-FM-008,Relações,estatica,XML:0019 RID:553 RID:557 RID:1155,Conferir vínculos ausentes e múltiplos,pendente,-,-
+FM-008,Relações,estatica,XML:0019 RID:553 RID:557 RID:1155,Conferir vínculos ausentes e múltiplos,implementado,src/fm2008/relations.py,tests/test_relations.py
 FM-009,Nações,estatica,XML:0020 RID:1161 RID:1162 RID:541,Conferir identidade da nação selecionada,pendente,-,-
 FM-010,Clubes,estatica,XML:0021 RID:577 RID:578 RID:1054,Comparar dois clubes de nomes semelhantes,pendente,-,-
 FM-011,Filiações,estatica,XML:3015 XML:3016 XML:3017 RID:216 RID:217 RID:228 RID:229,Distinguir pesquisa de clube principal e afiliado,pendente,-,-
@@ -41,7 +41,7 @@ FM-039,Salário e bônus,estatica,RID:279 RID:281 RID:357 RID:1093 RID:1094 RID:
 FM-040,Transferência e empréstimo,estatica,RID:284 RID:357 RID:266 RID:279 RID:282 RID:283,Combinar as duas listas de situação e reler ambas,implementado,src/fm2008/contracts.py,tests/test_contracts.py
 FM-041,Contrato de empréstimo,estatica,RID:281 RID:364 RID:279 RID:363 RID:368 RID:747 RID:749,Comparar datas salário e preço acordado com empréstimo ativo,implementado,src/fm2008/contracts.py,tests/test_contracts.py
 FM-042,Número e papel no elenco,estatica,RID:279 RID:281 RID:283 RID:356 RID:357,Editar número e situação no elenco independentemente,implementado,src/fm2008/contracts.py,tests/test_contracts.py
-FM-043,Seleção de relações,estatica,RID:549 RID:550 RID:551 RID:552 RID:557,Selecionar pessoa clube e nação e conferir intensidade,pendente,-,-
+FM-043,Seleção de relações,estatica,RID:549 RID:550 RID:551 RID:552 RID:557,Selecionar pessoa clube e nação e conferir intensidade,implementado,src/fm2008/relations.py,tests/test_relations.py
 FM-044,Comissão técnica,estatica,RID:257 RID:258 RID:259 RID:263 RID:264 RID:1233,Comparar nomes dados pessoais e reputações de técnicos,pendente,-,-
 FM-045,Atributos técnicos da comissão,estatica,RID:205 RID:206 RID:1316,Editar um atributo e comparar os demais,pendente,-,-
 FM-046,Perfis e ajustes da comissão,estatica,RID:195 RID:196 RID:197 RID:198 RID:199 RID:200 RID:201 RID:202 RID:203 RID:204,Conferir sete perfis e ajustes unitários com CA e PA,pendente,-,-
