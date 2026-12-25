@@ -84,7 +84,7 @@ referenciadas. Em caso de inconsistência, refaça a carga e o índice.
 ## Cobertura funcional e trabalho restante
 
 Nos 30 cenários da [matriz](matriz.csv) selecionados abaixo,
-27 têm implementação registrada e 3 permanecem pendentes. A contagem descreve
+todos têm implementação registrada. A contagem descreve
 o recorte da ficha e ações relacionadas, sem medir paridade ou cobertura de linhas.
 
 | Cenários FM | Cobertura | Pendência |
@@ -94,7 +94,7 @@ o recorte da ficha e ações relacionadas, sem medir paridade ou cobertura de li
 | 028 | [Seleção, recarga e prévia de nomes](player-names.md) | Persistência e homologação em partida |
 | 032–033 | [Leitura e prévias de remoção com revalidação](player-status.md) | Persistência e releitura |
 | 047 | [Dupla carreira e atributos técnicos](player-staff.md) | Validar em partida e investigar estados médicos |
-| 053–055 | Prévias locais de elenco | Validar seleção de equipe e persistência |
+| 053–055 | [Seleção de equipe e prévias coletivas](squad.md) | Homologar em partida e validar persistência |
 
 Fora desse recorte, FM-016, FM-044–046, FM-052 e FM-057–058 ainda afetam a
 edição, comissão, formação do elenco e clonagem. Não substituir um vínculo

@@ -39,7 +39,7 @@ def preview_squad(
 ) -> tuple[SquadResult, ...]:
     """Aplica os RIDs 1144–1146 em cópias e mantém a correspondência de slots."""
     flags = {"heal": "injury", "unban": "suspension"}
-    if action not in flags and action != "inspire":
+    if action not in flags and action not in ("inspire", "recover"):
         raise ValueError("Ação desconhecida")
     results = []
     for slot, player in enumerate(players):
@@ -51,7 +51,10 @@ def preview_squad(
             if getattr(player, field) is None:
                 warning = "Estado indeterminado"
             else:
-                player = replace(player, **{field: 0})
+                player = player.preview_status(**{"injured" if action == "heal" else "banned": False})
+        elif action == "recover":
+            info = replace(player.info, fitness=10000, match_experience=10000)
+            player = replace(player, info=info)
         else:
             contract = player.contract
             if contract is None:

@@ -1,6 +1,7 @@
 from argparse import ArgumentParser
 import sys
 from .player import PlayerSnapshot
+from .squad import SquadSnapshot, list_teams
 from .relations import LABELS
 from .preferred_moves import LABELS as MOVES, PRESETS, PreferredMoves
 from .contracts import SQUAD, TRANSFER, LOAN
@@ -23,6 +24,51 @@ def display(e):
     alias = e.common or e.short
     label = e.name if not alias or alias == e.name else f"{e.name} ({alias})"
     print(f"{e.kind} [{e.slot}] ID {e.id} | {label} | {e.role}".rstrip(" |"))
+
+
+ACTIONS = {"curar": "heal", "remover-suspensoes": "unban", "recuperar": "recover",
+           "inspirar": "inspire"}
+
+
+def display_squad(mem, index, club, team, action):
+    if team is None:
+        choices = list_teams(mem, index, club)
+        print(f"Clube {club} | {len(choices)} equipe(s)")
+        for option in choices:
+            print(f"[{option.slot}] Equipe {option.team.id} | tipo {option.team_type} "
+                  f"| {option.count} vaga(s) no vetor")
+        return
+    squad = SquadSnapshot.read(mem, index, club, team)
+    print(f"Clube {club} | Equipe {team} | {len(squad.players)} posição(ões)")
+    if action:
+        print(f"Prévia local sem gravação | {action}")
+    results = squad.preview(ACTIONS[action]) if action else None
+    changed = 0
+    for i, player in enumerate(squad.players):
+        if player is None:
+            print(f"[{i}] {squad.warnings[i]}")
+            continue
+        print(f"[{i}] {player.identity.id} | {player.identity.name}")
+        if results is None:
+            continue
+        row = results[i]
+        changes = []
+        for old, new, fields in (
+            (player, row.player, ("injury", "suspension")),
+            (player.info, row.player.info, ("fitness", "match_experience", "morale")),
+            (player.contract, row.player.contract, ("happiness", "unhappy")),
+        ):
+            if old is not None:
+                for key in fields:
+                    a, b = getattr(old, key), getattr(new, key)
+                    if a != b:
+                        changes.append(f"{key} {a} → {b}")
+        changed += bool(changes)
+        print("  " + (", ".join(changes) or "Sem mudança"))
+        if row.warning:
+            print("  " + row.warning)
+    if action:
+        print(f"Jogadores com mudanças na prévia | {changed}")
 
 
 def display_player(
@@ -303,7 +349,14 @@ def main(argv=None):
     parser.add_argument("--remover-suspensao", action="store_true", help="Simular remoção de suspensão")
     parser.add_argument("--atributo-tecnico", nargs=2, metavar=("CAMPO", "VALOR"),
                         help="Simular um atributo da carreira técnica de um híbrido")
+    parser.add_argument("--elenco", type=int, metavar="ID_CLUBE", help="Listar equipes do clube")
+    parser.add_argument("--equipe", type=int, metavar="ID_EQUIPE", help="Exibir elenco da equipe")
+    parser.add_argument("--operacao", choices=ACTIONS, help="Simular ação coletiva sem gravação")
     args = parser.parse_args(argv)
+    if args.equipe is not None and args.elenco is None:
+        parser.error("--equipe requer --elenco ID_CLUBE")
+    if args.operacao and args.equipe is None:
+        parser.error("--operacao requer --elenco ID_CLUBE e --equipe ID_EQUIPE")
     if args.atributo_tecnico and (args.player is None or args.resumido):
         parser.error("--atributo-tecnico exige --player sem --resumido")
     if (args.remover_lesao or args.remover_suspensao) and args.player is None:
@@ -346,7 +399,7 @@ def main(argv=None):
         parser.error("--campo requer jogador ou comissão")
     try:
         with game() as (mem, version, private):
-            searching = bool(args.buscar or args.atual or args.player is not None)
+            searching = bool(args.elenco is not None or args.buscar or args.atual or args.player is not None)
             result = load(
                 mem,
                 version,
@@ -366,6 +419,8 @@ def main(argv=None):
                     f"Índice parcial. {len(index.issues)} falhas. Primeira ocorrência {index.issues[0]}",
                     file=sys.stderr,
                 )
+            if args.elenco is not None:
+                display_squad(mem, index, args.elenco, args.equipe, args.operacao)
             if args.player is not None:
                 shot = PlayerSnapshot.from_id(mem, index, args.player, detailed=not args.resumido)
                 display_player(
