@@ -29,6 +29,7 @@ class PlayerMatch(Match):
         normal, injury, ban = tags[self.private]
         self.data = {}
         self.put(0x50000, normal)
+        self.put(0x51000, normal)
         self.put(0x50000 + 48, 0xA0000)
         self.put(0xA0000 + 12, injury)
         self.put(0xA0000 + 24, ban)

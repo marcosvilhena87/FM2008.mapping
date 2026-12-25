@@ -112,10 +112,11 @@ class Player:
 
     @classmethod
     def read(cls, mem, index: Index, entity: Entity, *, detailed=True):
-        return cls._capture(mem, index, entity, detailed=detailed).player
+        # A API Player não expõe CoachCareer nem exige seu bloco de memória.
+        return cls._capture(mem, index, entity, detailed=detailed, include_coach=False).player
 
     @classmethod
-    def _capture(cls, source, index, entity, *, detailed):
+    def _capture(cls, source, index, entity, *, detailed, include_coach=True):
         mem = CaptureReads(source)
         snapshot = index.snapshot
         if snapshot is None or index.at(entity.kind, entity.slot) is not entity:
@@ -157,7 +158,7 @@ class Player:
                 extra["positions"] = skills.positions
                 extra["attributes"] = skills.attributes
             extra["personality"] = Personality.read(mem, person)
-            if hybrid:
+            if hybrid and include_coach:
                 coach = CoachCareer.read_hybrid(mem, person, skills, extra["personality"])
             extra["contract"], extra["loan"] = read_contracts(mem, p, staff=hybrid)
             relations_ptr, extra["relations"] = Relations.read_vector(mem, person)
@@ -229,9 +230,7 @@ class PlayerSnapshot:
             raise LoadError("Versão da captura incompatível")
         if self.identity.entity is not self.player.identity:
             raise LoadError("Identidade incompatível com a ficha")
-        expected = (LAYOUTS[self.player.build].player_tag
-                    if self.identity.entity.kind == "jogador" else index.snapshot.build.staff_types[1])
-        return preview_names(mem, index, self.identity, expected, **donors)
+        return preview_names(mem, index, self.identity, LAYOUTS[self.player.build].player_tag, **donors)
 
     @property
     def moves(self) -> PreferredMoves:

@@ -71,7 +71,8 @@ e 1170–1173. Cada referência tem quatro bytes little-endian.
   Os três botões usam a mesma legenda searchFirstName apesar dos campos distintos.
 - **Identidade.** Nomes escritos da mesma forma podem ter referências
   diferentes. O índice registra as três referências junto com os textos.
-  A prévia confere o índice, os slots, IDs, referências, textos e a base do
+  A prévia confere índice, slots, IDs, tipos, nacionalidades, referências e textos
+  de origem e destino. Também confere a base do
   destino. A releitura detecta mudanças observáveis, sem garantir atomicidade.
 - **Gravação original.** O RID 749 usa os offsets do jogador comum nos três
   campos, inclusive para o híbrido. O [registro A03](auditoria.md) descreve

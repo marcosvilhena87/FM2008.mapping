@@ -20,7 +20,9 @@ for slot, candidates in enumerate(shot.relation_targets or ()):
     print(slot, [entity.name for entity in candidates])
 ```
 
-Player.read e Player.from_id devolvem Player como antes e usam a mesma captura.
+Player.read e Player.from_id compartilham a captura esportiva e dispensam
+a leitura de CoachCareer. PlayerSnapshot detalhado inclui a carreira técnica
+do híbrido e rejeita um bloco técnico inválido.
 Se o ID for ambíguo, escolha a entidade no índice e chame
 `PlayerSnapshot.read(mem, index, entity)`. Os componentes da ficha são
 imutáveis. Nenhum retém o leitor ou o índice. Uma prévia com replace gera

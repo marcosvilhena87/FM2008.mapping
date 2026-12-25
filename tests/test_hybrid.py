@@ -7,7 +7,7 @@ from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
 from test_player import CASES, PlayerMatch
-from src.fm2008 import CoachAttributes, PlayerSnapshot
+from src.fm2008 import CoachAttributes, Player, PlayerSnapshot
 from src.fm2008.__main__ import main
 from src.fm2008.coach import COACH_FIELDS, OFFSETS, SCALED
 from src.fm2008.entities import build_index
@@ -24,6 +24,17 @@ class HybridTests(TestCase):
 
     def shot(self, pid=14, detailed=True):
         return PlayerSnapshot.from_id(self.mem, self.index, pid, detailed=detailed)
+
+    def test_legacy_player_ignores_coach_memory(self):
+        for case in CASES:
+            self.prepare(case)
+            expected = self.shot().player
+            self.mem.put(P-16, 1)
+            with patch.object(self.mem, "read", wraps=self.mem.read) as calls:
+                self.assertEqual(Player.from_id(self.mem, self.index, 14), expected)
+                self.assertFalse(any(c.args[0] in (P-44, P-16) for c in calls.call_args_list))
+            with self.assertRaises(LoadError):
+                self.shot()
 
     def test_careers(self):
         for case in CASES:

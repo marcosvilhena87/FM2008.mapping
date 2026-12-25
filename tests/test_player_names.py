@@ -45,6 +45,17 @@ class NameTests(TestCase):
                     self.assertEqual(tuple(word(mem, base+i*4) for i in range(3)),
                                      shot.names.pointers)
 
+    def test_stale_donor_identity(self):
+        for case in CASES:
+            for offset in (0, 316):
+                mem = PlayerMatch(case)
+                idx = build_index(mem, mem.snapshot())
+                shot = PlayerSnapshot.from_id(mem, idx, 14)
+                donor = idx.at("jogador", 1)
+                mem.put(donor.ptr + offset, 0)
+                with self.assertRaisesRegex(LoadError, "tipo ou a nacionalidade"):
+                    shot.preview_names(mem, idx, first=donor)
+
     def test_selection(self):
         select = NameSelection(self.idx)
         hits = select.search('JOA\u0303', 'first')

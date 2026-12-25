@@ -49,6 +49,29 @@ class SnapshotTests(TestCase):
                     with self.assertRaises(FrozenInstanceError):
                         s.identity.person = 1
 
+    def test_composed_previews_across_builds(self):
+        for case in CASES:
+            mem = PlayerMatch(case)
+            index = build_index(mem, mem.snapshot())
+            before = (mem.data.copy(), mem.records.copy())
+            for pid in (11, 14):
+                with self.subTest(build=mem.private, pid=pid):
+                    shot = PlayerSnapshot.from_id(mem, index, pid)
+                    changed = shot.preview_moves("todos").preview_status(injured=False)
+                    if pid == 14:
+                        changed = changed.preview_coach({"CoachTechnical": 18})
+                        self.assertEqual(changed.coach.attributes["CoachTechnical"], 90)
+                    self.assertEqual(len(changed.moves.keys), 48)
+                    self.assertEqual(changed.status_plan(mem, index),
+                                     ((0xA0000+20, 2, 0),) if pid == 11 else ())
+                    plan = changed.preview_names(mem, index, first=index.at("jogador", 1))
+                    self.assertEqual(plan.changed_writes()[0][0], shot.identity.person+44)
+                    self.assertIs(changed.player.relations, shot.player.relations)
+                    self.assertIs(changed.player.contract, shot.player.contract)
+                    self.assertEqual(shot.player, Player.from_id(mem, index, pid))
+                    self.assertEqual(shot, PlayerSnapshot.from_id(mem, index, pid))
+            self.assertEqual(before, (mem.data, mem.records))
+
     def test_summary_and_empty(self):
         self.mem.put(0x50000+204, 1)
         s = PlayerSnapshot.from_id(self.mem, self.index, 11, detailed=False)
