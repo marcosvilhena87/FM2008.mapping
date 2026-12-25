@@ -1,6 +1,7 @@
 """Player do FMRTE 2008. Leitura por identidade da mesma captura do índice."""
 
 from dataclasses import dataclass, replace
+from .player_capture import CaptureReads, PlayerIdentity, SkillsSnapshot
 from .relations import Relation, Relations
 from .personality import PERSONALITY, Personality
 from typing import Optional
@@ -58,6 +59,16 @@ class Player:
 
     game_date: Optional[date] = None
 
+    def preview_status(self, *, injured=None, banned=None):
+        """RIDs 718 e 720 apenas removem um estado já ativo."""
+        def update(raw, checked):
+            if checked is not None and type(checked) is not bool:
+                raise ValueError("Estado deve ser booleano ou None")
+            return 0 if checked is False and raw else raw
+
+        return replace(self, injury=update(self.injury, injured),
+                       suspension=update(self.suspension, banned))
+
     def preview_relation(self, index, slot, **changes):
         """Edita uma cópia sem misturar a identidade e o índice de capturas distintas."""
         owner = self.identity
@@ -81,6 +92,10 @@ class Player:
 
     @classmethod
     def from_id(cls, mem, index, player_id: int, *, detailed=True):
+        return cls.read(mem, index, cls._identify(index, player_id), detailed=detailed)
+
+    @staticmethod
+    def _identify(index, player_id):
         if type(player_id) is not int or not 0 <= player_id <= 0xFFFFFFFF:
             raise LoadError("ID de jogador inválido")
         candidates = index.search(player_id, "jogador") + tuple(
@@ -92,10 +107,15 @@ class Player:
             raise LoadError("Jogador não encontrado")
         if len(candidates) != 1:
             raise LoadError("ID ambíguo. Selecione a entidade no índice.")
-        return cls.read(mem, index, candidates[0], detailed=detailed)
+        return candidates[0]
 
     @classmethod
     def read(cls, mem, index: Index, entity: Entity, *, detailed=True):
+        return cls._capture(mem, index, entity, detailed=detailed).player
+
+    @classmethod
+    def _capture(cls, source, index, entity, *, detailed):
+        mem = CaptureReads(source)
         snapshot = index.snapshot
         if snapshot is None or index.at(entity.kind, entity.slot) is not entity:
             raise LoadError("Entidade de outra captura")
@@ -117,37 +137,45 @@ class Player:
                 raise LoadError("Tipo ou ID do jogador mudou")
             if word(mem, person + 80) != entity.nation:
                 raise LoadError("Nacionalidade mudou. Refaça a pesquisa.")
+            pointers = []
             for offset, old in zip(
                 (44, 48, 52), (entity.first, entity.last, entity.common)
             ):
                 name = word(mem, person + offset)
+                pointers.append(name)
                 ref = word(mem, name + 36) if name else 0
                 addr = word(mem, ref + 8) if ref else 0
                 if (read_text(mem, addr) if addr else "") != old:
                     raise LoadError("Nome mudou. Refaça a pesquisa.")
 
-        validate()
+            return tuple(pointers)
+
+        pointers = validate()
         # No híbrido +48 é o sobrenome, mesmo se os bytes imitarem marcadores.
         block = 0 if hybrid else word(mem, p + 48)
         injury = _flag(mem, block, 20, layout.injury_tag)
         suspension = _flag(mem, block, 32, layout.suspension_tag)
         info = PlayerInfo.read(mem, p, hybrid)
         game_date = read_game_date(mem, build.name)
-        nation = next(iter(index.resolve(entity.nation, "nacao")), None)
+        nations = index.resolve(entity.nation, "nacao") if entity.nation else ()
+        nation = nations[0] if len(nations) == 1 else None
+        identity = PlayerIdentity(entity, person, p - 292 if hybrid else p, *pointers, nations)
+        skills = None
+        relations_ptr = None
         extra = {}
         if detailed:
-            skills = word(mem, p + (layout.hybrid_skills if hybrid else layout.skills))
+            skills = SkillsSnapshot.read(mem, p + (layout.hybrid_skills if hybrid else layout.skills))
             if skills:
-                data = exact(mem, skills + 28, 80)
-                extra["positions"] = Positions(data[:25])
-                extra["attributes"] = PlayerAttributes(data[25:])
+                extra["positions"] = skills.positions
+                extra["attributes"] = skills.attributes
             extra["personality"] = Personality.read(mem, person)
             extra["contract"], extra["loan"] = read_contracts(mem, p, staff=hybrid)
-            extra["relations"] = Relations.read(mem, person)
+            relations_ptr, extra["relations"] = Relations.read_vector(mem, person)
         validate()
         if read_game_date(mem, build.name) != game_date:
             raise LoadError("A data da partida mudou durante a leitura")
-        return cls(
+        mem.verify()
+        player = cls(
             entity,
             build.name,
             nation,
@@ -158,3 +186,30 @@ class Player:
             game_date=game_date,
             **extra
         )
+        return PlayerSnapshot(
+            player, identity, skills, relations_ptr,
+            player.contract.clubs(index) if player.contract else (),
+            player.loan.clubs(index) if player.loan else (),
+            tuple(r.targets(index) for r in player.relations) if detailed else None,
+        )
+
+
+@dataclass(frozen=True)
+class PlayerSnapshot:
+    """Resultado de uma única captura. Não retém o processo nem o índice."""
+
+    player: Player
+    identity: PlayerIdentity
+    skills: Optional[SkillsSnapshot]
+    relations_ptr: Optional[int]
+    contract_clubs: tuple[Entity, ...]
+    loan_clubs: tuple[Entity, ...]
+    relation_targets: Optional[tuple[tuple[Entity, ...], ...]]
+
+    @classmethod
+    def read(cls, mem, index, entity, *, detailed=True):
+        return Player._capture(mem, index, entity, detailed=detailed)
+
+    @classmethod
+    def from_id(cls, mem, index, player_id, *, detailed=True):
+        return cls.read(mem, index, Player._identify(index, player_id), detailed=detailed)

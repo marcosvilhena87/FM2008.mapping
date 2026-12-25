@@ -1,7 +1,8 @@
 """API de leitura do Football Manager 2008."""
 
 from .contracts import Contract, LoanContract
-from .player import Player
+from .player import Player, PlayerSnapshot
+from .player_capture import PlayerIdentity, SkillsSnapshot
 from .relations import Relation, Relations
 from .personality import Personality
 from .player_info import PlayerInfo
@@ -13,6 +14,9 @@ __all__ = [
     "LoanContract",
     "Personality",
     "Player",
+    "PlayerIdentity",
+    "PlayerSnapshot",
+    "SkillsSnapshot",
     "Relation",
     "Relations",
     "PlayerInfo",
