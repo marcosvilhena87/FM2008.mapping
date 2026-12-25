@@ -1,11 +1,12 @@
 """Player do FMRTE 2008. Leitura por identidade da mesma captura do índice."""
 
-from dataclasses import dataclass, fields
+from dataclasses import dataclass
 from struct import unpack, iter_unpack
 from .personality import PERSONALITY, Personality
 from typing import Optional
 
-from .loader import CONTRACT, CONTRACT_LINK, LoadError, exact, word
+from .contracts import Contract, LoanContract, read_contracts
+from .loader import LoadError, exact, word
 from .search import Entity, Index
 from .entities import read_text
 from .player_attributes import ATTRIBUTES, PlayerAttributes
@@ -39,64 +40,6 @@ class Relation:
     type1: int
     type3: int
     value: int
-
-
-@dataclass(frozen=True)
-class Contract:
-    pointer: int
-    player: int
-    club: int
-    salary: int
-    start_day: int
-    start_year: int
-    end_day: int
-    end_year: int
-    number: int
-    squad_status: int
-    transfer_loan: int
-    unhappy: int
-    happiness: int
-    appearance_bonus: int
-    goal_bonus: int
-    clean_sheet_bonus: int
-
-
-@dataclass(frozen=True)
-class LoanContract:
-    pointer: int
-    player: int
-    club: int
-    salary: int
-    start_day: int
-    start_year: int
-    end_day: int
-    end_year: int
-    agreed_price: int
-
-
-def _contract(mem, p, loan=False):
-    if not p:
-        return None
-    if loan and word(mem, p) != 22335388:
-        return None
-    kind = LoanContract if loan else Contract
-
-    def field(name):
-        addr = p + CONTRACT[name]
-        if name in ("player", "club"):
-            return word(mem, addr)
-        if name in ("number", "squad_status", "transfer_loan", "happiness"):
-            return exact(mem, addr, 1)[0]
-        if name == "unhappy":
-            return unpack("<Q", exact(mem, addr, 8))[0]
-        if name.endswith(("_day", "_year")):
-            return unpack("<h", exact(mem, addr, 2))[0]
-        return unpack("<i", exact(mem, addr, 4))[0]
-
-    return kind(
-        pointer=p,
-        **{f.name: field(f.name) for f in fields(kind) if f.name != "pointer"}
-    )
 
 
 def _relations(mem, desc):
@@ -211,11 +154,7 @@ class Player:
                 extra["positions"] = Positions(data[:25])
                 extra["attributes"] = PlayerAttributes(data[25:])
             extra["personality"] = Personality.read(mem, person)
-            link = word(mem, p + (160 if hybrid else CONTRACT_LINK))
-            if link:
-                extra["contract"] = _contract(mem, word(mem, link))
-                if not hybrid:
-                    extra["loan"] = _contract(mem, word(mem, link + 4), True)
+            extra["contract"], extra["loan"] = read_contracts(mem, p, staff=hybrid)
             extra["relations"] = _relations(mem, word(mem, person + 208))
         validate()
         if read_game_date(mem, build.name) != game_date:

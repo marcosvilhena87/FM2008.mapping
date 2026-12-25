@@ -31,6 +31,8 @@ for name, count in {
     "posicoes": 25,
     "auditoria": 284,
     "personalidade": 8,
+    "contratos": 22,
+    "insatisfacao": 64,
 }.items():
     rows = index(name)
     if len(rows) != count or any(None in row or None in row.values() for row in rows):
@@ -40,6 +42,8 @@ for name, count in {
             if field.endswith("_em") or field in (
                 "rid",
                 "inicializador",
+                "carga",
+                "salva",
                 "getter",
                 "setter",
                 "atalhos",

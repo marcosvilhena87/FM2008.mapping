@@ -1,0 +1,65 @@
+bit,chave,mascara,ingles,portugues
+0,2000,0x1,Wants to move to a bigger club,Deseja sair para um clube maior
+1,2001,0x2,Wants improved contract,Deseja um contracto melhor
+2,2002,0x4,Expects to play in first team,Quer jogar na primeira equipa
+3,2003,0x8,Unhappy with his manager,Descontente com o seu treinador
+4,2004,0x10,Wants first team football,Wants first team football
+5,2005,0x20,Problems settling in country,Problemas de adaptação ao país
+6,2006,0x40,Personal reasons,Problemas pessoais
+7,2007,0x80,Unhappy transfer bid rejected,Descontente por ter sido rejeitada uma proposta de transferência
+8,2008,0x100,Wants a new challenge,Procura um novo desafio
+9,2009,0x200,Treated unfairly,Tratado injustamente
+10,2010,0x400,Treated teammate unfairly,Colega de Equipa tratado injustamente
+11,2011,0x800,Dislikes team mate,Não gosta de um colega de equipa
+12,2012,0x1000,Dislikes assistant manager,Não gosta do treinador adjunto
+13,2013,0x2000,Dislikes manager,Não gosta do seu treinador
+14,2014,0x4000,Unhappy with role,Descontente com o seu papel na equipa
+15,2015,0x8000,Unhappy with training,Descontente com o treino
+16,2016,0x10000,Refused transfer listing,Refused transfer listing
+17,2017,0x20000,Homesick,Homesick
+18,2018,0x40000,Media pressure,Pressão dos média
+19,2019,0x80000,No manager support,Acha que não tem o apoio do seu treinador
+20,2020,0x100000,Jaded,Jaded
+21,2021,0x200000,Teammates remarks,Teammates remarks
+22,2022,0x400000,Unhappy at being subbed,Descontente por ter sido substituido
+23,2023,0x800000,Unhappy about club finances,Descontente com a situação financeira do clube
+24,2024,0x1000000,Value too high,Value too high
+25,2025,0x2000000,Victimized by ref,Victimised by ref
+26,2026,0x4000000,Wants to match teammates pay,Wants to match teammates pay
+27,2027,0x8000000,Manager obstructing move,Manager obstructing move
+28,2028,0x10000000,Worried by lack of discipline,Worried by lack of discipline
+29,2029,0x20000000,Worried by lack of club harmony,Worried by lack of club harmony
+30,2030,0x40000000,Thinks club is under achieving,Thinks club is under achieving
+31,2031,0x80000000,Considering bosman,Considering bosman
+32,2032,0x100000000,Club signed rival player,Club signed rival player
+33,2033,0x200000000,Rumors of being replaced,Rumours of being replaced
+34,2034,0x400000000,Too many rival players,Too many rival players
+35,2035,0x800000000,Manager listening to player,Manager listening to player
+36,2036,0x1000000000,No competition for places,No competition for places
+37,2037,0x2000000000,Unhappy at sale of star player,Unhappy at sale of star player
+38,2038,0x4000000000,Unhappy at sale of youngster,Unhappy at sale of youngster
+39,2039,0x8000000000,Unsettled by transfer speculation,Unsettled by transfer speculation
+40,2040,0x10000000000,Can’t settle in area,Cant settle in area
+41,2041,0x20000000000,Unhappy refused improved contract,Unhappy refused improved contract
+42,2042,0x40000000000,Unhappy wants to discuss improved contract immediatly,Unhappy wants to discuss improved contract immediatly
+43,2043,0x80000000000,Unhappy refused move to bigger club,Unhappy refused move to bigger club
+44,2044,0x100000000000,Unhappy wants to move to bigger club immediatly,Unhappy wants to move to bigger club immediatly
+45,2045,0x200000000000,Unhappy refused move to another club,Unhappy refused move to another club
+46,2046,0x400000000000,Unhappy wants to move to another club immediatly,Unhappy wants to move to another club immediatly
+47,2047,0x800000000000,Unhappy refused chance of first team opportunities,Unhappy refused chance of first team opportunities
+48,2048,0x1000000000000,Unhappy wants first team opportunities now,Unhappy wants first team opportunities now
+49,2049,0x2000000000000,No confidence in manager,No confidence in manager
+50,2050,0x4000000000000,Worried club may be forced to sell players,Worried club may be forced to sell players
+51,2051,0x8000000000000,Unhappy at withdrawal from international squad,Unhappy at withdrawal from international squad
+52,2052,0x10000000000000,Being forced out of club,Being forced out of club
+53,2053,0x20000000000000,Unhappy at offer of contract termination,Unhappy at offer of contract termination
+54,2054,0x40000000000000,Feels manager doesn’t rate him,Feels manager doesnt rate him
+55,2055,0x80000000000000,Wants clarification on his squad status,Wants clarifacation on his squad status
+56,2056,0x100000000000000,Believes he is past it,Believes he is past it
+57,2057,0x200000000000000,Media pressure expectation,Media pressure expectation
+58,2058,0x400000000000000,Media pressure criticism,Media pressure criticism
+59,2059,0x800000000000000,Under valued by manager,Under valued by manager
+60,2060,0x1000000000000000,Being forced out of club administrators,Being forced out of club administrators
+61,2061,0x2000000000000000,Playing in weak position,Playing in weak position
+62,2062,0x4000000000000000,Unhappy told he wont play for club,Unhappy told he wont play for club
+63,2063,0x8000000000000000,Doesn’t want to leave club,Doesnt want to leave club

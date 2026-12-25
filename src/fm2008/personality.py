@@ -71,27 +71,6 @@ class Personality(Mapping[str, int]):
     @classmethod
     def from_staff(cls, mem, index, entity):
         """Leitura independente da ficha de comissão técnica."""
-        snap = index.snapshot
-        roles = ("tecnico", "jogador-tecnico", "treinador-humano")
-        if (
-            snap is None
-            or entity.kind != "comissao"
-            or entity.role not in roles
-            or index.at("comissao", entity.slot) is not entity
-        ):
-            raise LoadError("Membro da comissão inválido ou de outra captura")
+        from .entities import read_staff_component
 
-        def check():
-            snap.validate(mem)
-            if (
-                word(mem, snap.persons_vector + 4 * entity.slot) != entity.ptr
-                or word(mem, entity.ptr)
-                != snap.build.staff_types[roles.index(entity.role)]
-                or word(mem, entity.ptr + 20) != entity.id
-            ):
-                raise LoadError("Identidade da comissão alterada")
-
-        check()
-        result = cls.read(mem, entity.ptr)
-        check()
-        return result
+        return read_staff_component(mem, index, entity, cls.read)

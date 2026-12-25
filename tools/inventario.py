@@ -521,3 +521,74 @@ table(
     "campo getter setter jogador treinador rotulo simbolo v8_0_0 v8_0_1 v8_0_2v1 v8_0_2v2",
     personality_rows(),
 )
+
+
+def contract_rows():
+    for rid in (*range(328, 354, 2), 359):
+        _, name, g = D[rid]
+        _, setter, s = D[rid + 1]
+        if (
+            setter != "set_" + name[4:]
+            or g[1][1] != s[2][1]
+            or g[1][1].split(".")[-1].lower() != name[4:].lower()
+        ):
+            raise ValueError(name)
+    for rid in (279, 281):
+        calls = [
+            v for op, v in D[rid][2] if op == "call" and v.startswith("Common.poundTo")
+        ]
+        if any(
+            calls.count("Common.poundTo" + currency) != 6
+            for currency in ("Euro", "Dollar")
+        ):
+            raise ValueError("Conversões divergentes")
+    b = D[365][2]
+    if sum(v == "Contracts.loadOffsets_8_0_2v2" for _, v in D[366][2]) != 4:
+        raise ValueError("Despacho inesperado")
+    offsets = {
+        v: int(b[j - 1][1] or b[j - 1][0].split(".")[-1])
+        for j, (op, v) in enumerate(b)
+        if op == "stsfld"
+    }
+    if offsets["Contracts.OffsetPlayerContract"] != 396 or any(
+        l["Persons.OffsetCoachContractPTR"] != 160 for l in layouts
+    ):
+        raise ValueError("Base contratual divergente")
+    for rid in (363, 364):
+        flags = t.MethodDef.rows[rid - 1].Flags
+        if not flags.mdVirtual or not flags.mdReuseSlot:
+            raise ValueError(rid)
+    for row in audit:
+        load, save, key, field, kind, target, write, ret, status = row
+        if load not in (356, 363):
+            continue
+        if status not in ("simetrico", "sem_gravacao_direta"):
+            raise ValueError(key)
+        yield [load, save, key, field, kind, target, *([offsets[key]] * 4)]
+
+
+table(
+    "contratos",
+    "carga salva simbolo campo tipo gravado v8_0_0 v8_0_1 v8_0_2v1 v8_0_2v2",
+    contract_rows(),
+)
+
+
+def reason_rows():
+    keys = [v.strip("'") for o, v in D[269][2] if o == "ldstr"]
+    if keys != list(map(str, range(2000, 2064))):
+        raise ValueError("Ordem dos motivos alterada")
+    langs = [
+        {
+            e.get("key"): e.text
+            for e in ET.parse(source / "Languages" / (name + ".xml")).iter(
+                "DictionaryEntry"
+            )
+        }
+        for name in ("english", "portugues")
+    ]
+    for bit, key in enumerate(keys):
+        yield [bit, key, hex(1 << bit), *(d[key] for d in langs)]
+
+
+table("insatisfacao", "bit chave mascara ingles portugues", reason_rows())

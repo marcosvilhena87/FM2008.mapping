@@ -2,10 +2,11 @@
 
 Reconstrução modernizada do editor FMRTE 2008 para Football Manager 2008. O objetivo é preservar os comportamentos observáveis por versão e identificar separadamente cada extensão.
 
-**Fase 03.5 · Personality** — No Windows com uma partida aberta, use `py -3 -m src.fm2008 --buscar "João"` e depois `py -3 -m src.fm2008 --player 12345` com o ID encontrado. Requer Python 3.9+. A homologação no jogo permanece pendente.
+**Fase 03.6 · Contract e LoanContract** — No Windows com uma partida aberta, use `py -3 -m src.fm2008 --buscar "João"` e depois `py -3 -m src.fm2008 --player 12345` com o ID encontrado. Requer Python 3.9+. A homologação no jogo permanece pendente.
 
 ## Guia do projeto
 
+- [Contratos, empréstimos e insatisfação](docs/contracts.md)
 - [Personalidade de jogadores e comissão técnica](docs/personality.md)
 - [Auditoria de leitura, gravação e ações coletivas](docs/auditoria.md)
 

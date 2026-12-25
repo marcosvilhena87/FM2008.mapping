@@ -166,3 +166,29 @@ def build_index(mem, snapshot):
     if not rows and issues:
         raise LoadError("Nenhuma identidade legível: " + issues[0][2])
     return Index(rows, issues, snapshot=snapshot)
+
+
+def read_staff_component(mem, index, entity, reader):
+    snap = index.snapshot
+    roles = ("tecnico", "jogador-tecnico", "treinador-humano")
+    if (
+        snap is None
+        or entity.kind != "comissao"
+        or entity.role not in roles
+        or index.at("comissao", entity.slot) is not entity
+    ):
+        raise LoadError("Membro da comissão inválido ou de outra captura")
+
+    def check():
+        snap.validate(mem)
+        if (
+            word(mem, snap.persons_vector + 4 * entity.slot) != entity.ptr
+            or word(mem, entity.ptr) != snap.build.staff_types[roles.index(entity.role)]
+            or word(mem, entity.ptr + 20) != entity.id
+        ):
+            raise LoadError("Identidade da comissão alterada")
+
+    check()
+    result = reader(mem, entity.ptr)
+    check()
+    return result

@@ -1,6 +1,7 @@
 from argparse import ArgumentParser
 import sys
 from .player import Player
+from .contracts import SQUAD, TRANSFER, LOAN
 from .personality import PERSONALITY
 from .player_info import RATES
 from .positions import SHORTCUTS, shortcut_code
@@ -32,6 +33,7 @@ def display_player(
     free_role=None,
     original_save=False,
     traits=(),
+    index=None,
 ):
     display(player.identity)
     info = player.info
@@ -137,6 +139,64 @@ def display_player(
             "| Relações",
             len(player.relations),
         )
+
+        for label, term in (("Contrato", player.contract), ("Empréstimo", player.loan)):
+            if term is None:
+                continue
+            clubs = term.clubs(index) if index is not None else ()
+            club = clubs[0].name if len(clubs) == 1 else f"ponteiro {term.club:#x}"
+            print(
+                label,
+                club,
+                "| Início",
+                term.start or "indisponível",
+                "| Fim",
+                term.end or "indisponível",
+            )
+            try:
+                amounts = term.amounts(currency)
+                unit = currency
+            except OverflowError:
+                amounts = term.amounts()
+                unit = "GBP"
+            print("Salário", unit, amounts["salary"])
+            if term is player.loan:
+                print("Preço acordado", unit, amounts["agreed_price"])
+            else:
+                print(
+                    "Bônus",
+                    unit,
+                    "| Presença",
+                    amounts["appearance_bonus"],
+                    "| Gol",
+                    amounts["goal_bonus"],
+                    "| Sem sofrer gol",
+                    amounts["clean_sheet_bonus"],
+                )
+                role = (
+                    SQUAD[term.squad_status - 1]
+                    if 1 <= term.squad_status <= 7
+                    else term.squad_status
+                )
+                print(
+                    "Número",
+                    term.number,
+                    "| Papel",
+                    role,
+                    "| Felicidade",
+                    term.happiness,
+                )
+                print(
+                    "Insatisfação",
+                    ", ".join(str(2000 + i) for i in term.reasons) or "nenhuma",
+                )
+                if term.statuses is None:
+                    print("Situação bruta", term.transfer_loan)
+                else:
+                    transfer, loan = term.statuses
+                    print(
+                        "Transferência", TRANSFER[transfer], "| Empréstimo", LOAN[loan]
+                    )
 
 
 def main(argv=None):
@@ -259,6 +319,7 @@ def main(argv=None):
                     args.funcao_livre,
                     args.simular_gravacao_original,
                     args.personalidade,
+                    index,
                 )
             if args.atual:
                 display(current_entity(mem, result, index))

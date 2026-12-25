@@ -5,14 +5,14 @@ FM-003,Pesquisa principal,estatica,XML:0034 XML:0037 RID:89 RID:94 RID:95 RID:10
 FM-004,Identificação do jogador,estatica,XML:0014 RID:422 RID:423 RID:723 RID:735 RID:737 RID:739 RID:744 RID:745 RID:746 RID:747 RID:748 RID:787,Conferir dois jogadores com mesmo nome e IDs distintos,implementado,src/fm2008/player.py,tests/test_player.py
 FM-005,Goleiros e posições,estatica,XML:0016 XML:btnPositionGK XML:btnPositionDC RID:394 RID:395 RID:1133 RID:784 RID:785 RID:843 RID:844 RID:957 RID:958 RID:792 RID:841 RID:842 RID:845,Comparar goleiro e zagueiro e registrar posições secundárias,implementado,src/fm2008/positions.py,tests/test_positions.py
 FM-006,Movimentos preferidos,estatica,XML:0017 RID:17 RID:19 RID:20,Comparar listas vazia e múltipla,pendente,-,-
-FM-007,Contrato,estatica,XML:0018 RID:279 RID:281 RID:357,Comparar jogador livre e contratado,pendente,-,-
+FM-007,Contrato,estatica,XML:0018 RID:279 RID:281 RID:357 RID:356 RID:365 RID:366 RID:367 RID:747 RID:1181 RID:1232,Comparar jogador livre e contratado,implementado,src/fm2008/contracts.py,tests/test_contracts.py
 FM-008,Relações,estatica,XML:0019 RID:553 RID:557 RID:1155,Conferir vínculos ausentes e múltiplos,pendente,-,-
 FM-009,Nações,estatica,XML:0020 RID:1161 RID:1162 RID:541,Conferir identidade da nação selecionada,pendente,-,-
 FM-010,Clubes,estatica,XML:0021 RID:577 RID:578 RID:1054,Comparar dois clubes de nomes semelhantes,pendente,-,-
 FM-011,Filiações,estatica,XML:3015 XML:3016 XML:3017 RID:216 RID:217 RID:228 RID:229,Distinguir pesquisa de clube principal e afiliado,pendente,-,-
 FM-012,Ajustes de atributos,estatica,XML:btnPlayerDecOne XML:btnPlayerIncOne RID:1122 RID:1131 RID:1132 RID:1117 RID:1121,"Medir campos afetados e limites em cópia descartável (simulação local, gravação pendente)",implementado,src/fm2008/player_attributes.py,tests/test_player_attributes.py
 FM-013,Perfis de jogador,estatica,XML:btnPlayerLegend XML:btnPlayerPoor RID:1123 RID:1124 RID:1130 RID:1121 RID:1125 RID:1126 RID:1127 RID:1128 RID:1129 RID:1134,"Comparar atributos antes e depois de cada perfil em cópia (simulação local, gravação pendente)",implementado,src/fm2008/player_attributes.py,tests/test_player_attributes.py
-FM-014,Insatisfação,estatica,XML:btnClearUnhappy XML:2001 RID:269 RID:275 RID:276,Conferir efeito sobre motivos simultâneos em cópia,pendente,-,-
+FM-014,Insatisfação,estatica,XML:btnClearUnhappy XML:2001 RID:269 RID:275 RID:276 RID:271 RID:272 RID:274 RID:281,Conferir efeito sobre motivos simultâneos em cópia,implementado,src/fm2008/contracts.py,tests/test_contracts.py
 FM-015,Progresso e erros,estatica,RID:133 RID:134 RID:135 RID:136 RID:137 RID:583 RID:611,Comparar fim da carga e falha antes de liberar edição,implementado,src/fm2008/loader.py,tests/test_loader.py
 FM-016,Salvar painel,estatica,RID:131 RID:5,Alterar duas telas e conferir qual persiste ao salvar,pendente,-,-
 FM-017,Selecionar e limpar resultados,estatica,RID:108 RID:166 RID:167,Selecionar dois resultados e conferir ambas as listas após limpar,implementado,src/fm2008/search.py,tests/test_search.py
@@ -37,10 +37,10 @@ FM-035,Atributos de jogador,estatica,RID:1133 RID:1134 RID:959 RID:846 RID:953 R
 FM-036,Atalhos de posição,estatica,RID:379 RID:392 RID:393 RID:395 RID:371 RID:376 RID:377 RID:380 RID:381 RID:382 RID:383 RID:384 RID:385 RID:386 RID:387 RID:388 RID:389 RID:390 RID:391 RID:394 RID:844 RID:845,Simular os quinze atalhos e conferir a inversão MAC/MAD do original em cópia local,implementado,src/fm2008/positions.py,tests/test_positions.py
 FM-037,Movimentos em lote,estatica,RID:11 RID:12 RID:15 RID:16,Marcar e desmarcar todos e comparar os 48 itens,pendente,-,-
 FM-038,Perfis de movimentos,estatica,RID:22 RID:23 RID:24 RID:25 RID:26 RID:27 RID:28 RID:29 RID:30,Aplicar os nove perfis sobre lista não vazia,pendente,-,-
-FM-039,Salário e bônus,estatica,RID:279 RID:281 RID:357,Comparar salário e bônus por jogo gol e partida sem sofrer gol,pendente,-,-
-FM-040,Transferência e empréstimo,estatica,RID:284 RID:357,Combinar as duas listas de situação e reler ambas,pendente,-,-
-FM-041,Contrato de empréstimo,estatica,RID:281 RID:364,Comparar datas salário e preço acordado com empréstimo ativo,pendente,-,-
-FM-042,Número e papel no elenco,estatica,RID:279 RID:281,Editar número e situação no elenco independentemente,pendente,-,-
+FM-039,Salário e bônus,estatica,RID:279 RID:281 RID:357 RID:1093 RID:1094 RID:1095 RID:1096,Comparar salário e bônus por jogo gol e partida sem sofrer gol,implementado,src/fm2008/contracts.py,tests/test_contracts.py
+FM-040,Transferência e empréstimo,estatica,RID:284 RID:357 RID:266 RID:279 RID:282 RID:283,Combinar as duas listas de situação e reler ambas,implementado,src/fm2008/contracts.py,tests/test_contracts.py
+FM-041,Contrato de empréstimo,estatica,RID:281 RID:364 RID:279 RID:363 RID:368 RID:747 RID:749,Comparar datas salário e preço acordado com empréstimo ativo,implementado,src/fm2008/contracts.py,tests/test_contracts.py
+FM-042,Número e papel no elenco,estatica,RID:279 RID:281 RID:283 RID:356 RID:357,Editar número e situação no elenco independentemente,implementado,src/fm2008/contracts.py,tests/test_contracts.py
 FM-043,Seleção de relações,estatica,RID:549 RID:550 RID:551 RID:552 RID:557,Selecionar pessoa clube e nação e conferir intensidade,pendente,-,-
 FM-044,Comissão técnica,estatica,RID:257 RID:258 RID:259 RID:263 RID:264 RID:1233,Comparar nomes dados pessoais e reputações de técnicos,pendente,-,-
 FM-045,Atributos técnicos da comissão,estatica,RID:205 RID:206 RID:1316,Editar um atributo e comparar os demais,pendente,-,-
