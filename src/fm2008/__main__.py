@@ -1,6 +1,7 @@
 from argparse import ArgumentParser
 import sys
 from .player import Player
+from .personality import PERSONALITY
 from .player_info import RATES
 from .positions import SHORTCUTS, shortcut_code
 from .player_attributes import PROFILES, GROUPS
@@ -30,6 +31,7 @@ def display_player(
     shortcuts=(),
     free_role=None,
     original_save=False,
+    traits=(),
 ):
     display(player.identity)
     info = player.info
@@ -109,9 +111,15 @@ def display_player(
                 if positions[key] != player.positions[key]
             ]
             print("Simulação local de posições", ", ".join(changes) or "sem mudanças")
+        personality = player.personality
+        if traits:
+            if personality is None:
+                raise LoadError("Personalidade indisponível")
+            personality = personality.with_values(dict(traits))
+            print("Simulação local de personalidade")
         for label, values in (
             ("Posições", positions),
-            ("Personalidade", player.personality),
+            ("Personalidade", personality),
         ):
             print(
                 label,
@@ -189,7 +197,19 @@ def main(argv=None):
         action="store_true",
         help="Simular localmente a inversão de MAC e MAD",
     )
+    parser.add_argument(
+        "--personalidade",
+        nargs=2,
+        action="append",
+        metavar=("CAMPO", "VALOR"),
+        help="Simulação local, campos " + ", ".join(PERSONALITY),
+    )
     args = parser.parse_args(argv)
+    if args.personalidade:
+        if args.player is None or args.resumido:
+            parser.error("Personalidade exige --player sem --resumido")
+        if any(k not in PERSONALITY for k, v in args.personalidade):
+            parser.error("Campo de personalidade desconhecido")
     if (
         args.posicao or args.funcao_livre is not None or args.simular_gravacao_original
     ) and (args.player is None or args.resumido):
@@ -238,6 +258,7 @@ def main(argv=None):
                     args.posicao,
                     args.funcao_livre,
                     args.simular_gravacao_original,
+                    args.personalidade,
                 )
             if args.atual:
                 display(current_entity(mem, result, index))

@@ -45,7 +45,7 @@ Os números abaixo referenciam [MethodDef](indices/metodos.csv) do [FMRTE2008 de
 | 717–720, 747 | Dois bytes de estado protegidos por marcadores. Os setters permitem limpar indicadores existentes. | injury e suspension guardam os bytes. is_injured e is_banned distinguem verdadeiro, falso e indisponível. |
 | 714–715 | Dois caminhos para os mesmos 20 campos esportivos e pessoais. | PlayerInfo inclui CA, PA, três reputações, condição, ritmo, fadiga, moral, altura, peso, valores, nascimento, seleções e máscara de movimentos. |
 | 783–785, 843–844, 957–958 | Posições e atributos compartilham o bloco. | 25 posições nos bytes 28–52 e 54 atributos nos bytes 53–107, pulando 70. A grafia dos campos segue o original. |
-| 672, 786, 1178 | Oito traços de personalidade em outro bloco. | personality lê os bytes 28–35. |
+| 672, 786, 1178 | Oito traços de personalidade em outro bloco. | [Personality](personality.md) preserva os bytes 28–35 e o ponteiro de origem. |
 | 356, 363, 365–368, 1181 | Contrato principal indireto. Para o jogador comum, um segundo vínculo pode apontar para empréstimo do tipo 22335388. | Contract e LoanContract separados. O híbrido só carrega o contrato principal. |
 | 741–742, 1319–1320, 1331 | Descritor com vetor e contagem. Elementos de oito bytes com referência, dois tipos e intensidade. | Tupla de Relation. O índice pode resolver o alvo quando conhecido. |
 | 743, 749 | Dispose libera dependências. savePlayer grava vários grupos e não chama a gravação de relações. | O contexto game fecha o processo. As operações de gravação ficam fora da fase de leitura. |

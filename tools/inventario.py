@@ -455,3 +455,69 @@ table(
     "carga salva offset lido tipo_lido gravado tipo_gravado retorno resultado",
     audit,
 )
+
+
+def personality_rows():
+    load, save = D[672][2], D[673][2]
+    for rid in range(656, 672, 2):
+        _, getter, g = D[rid]
+        _, setter, s = D[rid + 1]
+        name = getter[4:]
+        field = g[1][1]
+        if (
+            setter != "set_" + name
+            or s[2][1] != field
+            or field != "Personality._" + name
+        ):
+            raise ValueError(name)
+        r = load.index(("stfld", field))
+        w = save.index(("ldfld", field))
+        offset = load[r - 3][1]
+        if (
+            load[r - 1][1] != "ScanFunctions.readByteValue"
+            or save[w + 1][1] != "ScanFunctions.saveByteValue"
+            or save[w - 3][1] != offset
+        ):
+            raise ValueError(offset)
+        controls = []
+        for bind, init, validation in [(422, 397, 407), (263, 238, 248)]:
+            b = D[bind][2]
+            j = b.index(("ldstr", repr(name)))
+            ctrl = b[j - 6][1]
+            events = D[init][2]
+            label = "l" + str(124 + (rid - 656) // 2)
+            positions = {
+                v.split(".")[-1]: events[k + 2][1]
+                for k, (_, v) in enumerate(events[:-4])
+                if events[k + 4][1] == ".set_Location"
+            }
+            if positions[label] != positions[ctrl.split(".")[-1]]:
+                raise ValueError(label)
+            if (
+                not ctrl.endswith(".txtPer" + name)
+                or not b[j - 1][1].endswith(".Personality")
+                or not any(
+                    v == ctrl
+                    and events[k + 2]
+                    == ("ldftn", D[validation][0] + "." + D[validation][1])
+                    for k, (_, v) in enumerate(events)
+                )
+            ):
+                raise ValueError(ctrl)
+            controls.append(ctrl)
+        yield [
+            name,
+            rid,
+            rid + 1,
+            *controls,
+            label,
+            offset,
+            *(layout[offset] for layout in layouts),
+        ]
+
+
+table(
+    "personalidade",
+    "campo getter setter jogador treinador rotulo simbolo v8_0_0 v8_0_1 v8_0_2v1 v8_0_2v2",
+    personality_rows(),
+)

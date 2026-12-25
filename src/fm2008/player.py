@@ -2,8 +2,8 @@
 
 from dataclasses import dataclass, fields
 from struct import unpack, iter_unpack
-from types import MappingProxyType
-from typing import Mapping, Optional
+from .personality import PERSONALITY, Personality
+from typing import Optional
 
 from .loader import CONTRACT, CONTRACT_LINK, LoadError, exact, word
 from .search import Entity, Index
@@ -31,8 +31,6 @@ LAYOUTS = {
     "v8_0_2v1": PATCH_802,
     "v8_0_2v2": PATCH_802,
 }
-
-PERSONALITY = "Adaptability Ambition Loyalty Pressure Professional Sportmanship Temperament Controversy".split()
 
 
 @dataclass(frozen=True)
@@ -120,10 +118,6 @@ def _flag(mem, block, offset, tag):
     return exact(mem, block + offset, 1)[0]
 
 
-def _fields(names, data):
-    return MappingProxyType({key: n for key, n in zip(names, data) if key != "-"})
-
-
 @dataclass(frozen=True)
 class Player:
     identity: Entity
@@ -135,7 +129,7 @@ class Player:
     detailed: bool
     positions: Optional[Positions] = None
     attributes: Optional[PlayerAttributes] = None
-    personality: Optional[Mapping[str, int]] = None
+    personality: Optional[Personality] = None
     contract: Optional[Contract] = None
     loan: Optional[LoanContract] = None
     relations: Optional[tuple[Relation, ...]] = None
@@ -216,9 +210,7 @@ class Player:
                 data = exact(mem, skills + 28, 80)
                 extra["positions"] = Positions(data[:25])
                 extra["attributes"] = PlayerAttributes(data[25:])
-            traits = word(mem, person + 204)
-            if traits:
-                extra["personality"] = _fields(PERSONALITY, exact(mem, traits + 28, 8))
+            extra["personality"] = Personality.read(mem, person)
             link = word(mem, p + (160 if hybrid else CONTRACT_LINK))
             if link:
                 extra["contract"] = _contract(mem, word(mem, link))

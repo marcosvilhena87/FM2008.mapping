@@ -1,0 +1,9 @@
+campo,getter,setter,jogador,treinador,rotulo,simbolo,v8_0_0,v8_0_1,v8_0_2v1,v8_0_2v2
+Adaptability,656,657,personInformation.txtPerAdaptability,staffInformation.txtPerAdaptability,l124,Players.OffsetAdaptability,28,28,28,28
+Ambition,658,659,personInformation.txtPerAmbition,staffInformation.txtPerAmbition,l125,Players.OffsetAmbition,29,29,29,29
+Loyalty,660,661,personInformation.txtPerLoyalty,staffInformation.txtPerLoyalty,l126,Players.OffsetLoyalty,30,30,30,30
+Pressure,662,663,personInformation.txtPerPressure,staffInformation.txtPerPressure,l127,Players.OffsetPressure,31,31,31,31
+Professional,664,665,personInformation.txtPerProfessional,staffInformation.txtPerProfessional,l128,Players.OffsetProfessional,32,32,32,32
+Sportmanship,666,667,personInformation.txtPerSportmanship,staffInformation.txtPerSportmanship,l129,Players.OffsetSportmanship,33,33,33,33
+Temperament,668,669,personInformation.txtPerTemperament,staffInformation.txtPerTemperament,l130,Players.OffsetTemperament,34,34,34,34
+Controversy,670,671,personInformation.txtPerControversy,staffInformation.txtPerControversy,l131,Players.OffsetControversy,35,35,35,35
