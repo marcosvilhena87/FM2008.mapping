@@ -8,6 +8,8 @@ from typing import Mapping, Optional
 from .loader import CONTRACT, CONTRACT_LINK, LoadError, exact, word
 from .search import Entity, Index
 from .entities import read_text
+from .player_info import PlayerInfo, read_game_date
+from datetime import date
 
 
 @dataclass(frozen=True)
@@ -44,45 +46,6 @@ Influence Dirtiness Balance Bravery Consistency Aggression Agility ImpMatch Inju
 Versatility NaturalFitness Determination Composure Concentration""".split()
 )
 PERSONALITY = "Adaptability Ambition Loyalty Pressure Professional Sportmanship Temperament Controversy".split()
-
-
-@dataclass(frozen=True)
-class PlayerInfo:
-    fitness: int
-    match_experience: int
-    jadedness: int
-    home_rep: int
-    current_rep: int
-    world_rep: int
-    ca: int
-    pa: int
-    weight: int
-    height: int
-    value: int
-    asking_price: int
-    morale: int
-    preferred_moves: int
-    birth_day: int
-    birth_year: int
-    caps: int
-    youth_caps: int
-    goals: int
-    youth_goals: int
-
-    @classmethod
-    def read(cls, mem, p, hybrid):
-        # O trecho inicial do híbrido está 292 bytes antes do trecho equivalente.
-        start = p - 292 if hybrid else p
-        person = p if hybrid else p + 236
-        return cls(
-            *unpack("<8h", exact(mem, start + 8, 16)),
-            *unpack("<hh", exact(mem, start + 28, 4)),
-            *unpack("<ii", exact(mem, start + 36, 8)),
-            exact(mem, start + 72, 1)[0],
-            unpack("<Q", exact(mem, start + 208, 8))[0],
-            *unpack("<hh", exact(mem, person + 72, 4)),
-            *exact(mem, person + 91, 4)
-        )
 
 
 @dataclass(frozen=True)
@@ -190,6 +153,12 @@ class Player:
     loan: Optional[LoanContract] = None
     relations: Optional[tuple[Relation, ...]] = None
 
+    game_date: Optional[date] = None
+
+    @property
+    def age(self):
+        return self.info.age_on(self.game_date)
+
     @property
     def is_injured(self):
         return None if self.injury is None else bool(self.injury)
@@ -251,6 +220,7 @@ class Player:
         injury = _flag(mem, block, 20, layout.injury_tag)
         suspension = _flag(mem, block, 32, layout.suspension_tag)
         info = PlayerInfo.read(mem, p, hybrid)
+        game_date = read_game_date(mem, build.name)
         nation = next(iter(index.resolve(entity.nation, "nacao")), None)
         extra = {}
         if detailed:
@@ -269,6 +239,16 @@ class Player:
                     extra["loan"] = _contract(mem, word(mem, link + 4), True)
             extra["relations"] = _relations(mem, word(mem, person + 208))
         validate()
+        if read_game_date(mem, build.name) != game_date:
+            raise LoadError("A data da partida mudou durante a leitura")
         return cls(
-            entity, build.name, nation, info, injury, suspension, detailed, **extra
+            entity,
+            build.name,
+            nation,
+            info,
+            injury,
+            suspension,
+            detailed,
+            game_date=game_date,
+            **extra
         )

@@ -2,10 +2,11 @@
 
 Reconstrução modernizada do editor FMRTE 2008 para Football Manager 2008. O objetivo é preservar os comportamentos observáveis por versão e identificar separadamente cada extensão.
 
-**Fase 03.1 · Player em leitura** — No Windows com uma partida aberta, use `py -3 -m src.fm2008 --buscar "João"` e depois `py -3 -m src.fm2008 --player 12345` com o ID encontrado. Requer Python 3.9+. A homologação no jogo permanece pendente.
+**Fase 03.2 · PlayerInfo** — No Windows com uma partida aberta, use `py -3 -m src.fm2008 --buscar "João"` e depois `py -3 -m src.fm2008 --player 12345` com o ID encontrado. Requer Python 3.9+. A homologação no jogo permanece pendente.
 
 ## Guia do projeto
 
+- [PlayerInfo, calendário, idade e moedas](docs/player-info.md)
 - [Classe Player, dependências e diferenças entre builds](docs/player.md)
 - [Pesquisa por nome, ID e tela atual](docs/pesquisa.md)
 - [Uso e investigação do carregador](docs/carregamento.md)

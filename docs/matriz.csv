@@ -24,15 +24,15 @@ FM-022,Janela e bandeja,estatica,RID:138 RID:142 RID:147 RID:165,Mover minimizar
 FM-023,Página ajuda e erros,estatica,RID:172 RID:173 RID:174,Inspecionar os três destinos sem abrir páginas externas,pendente,-,-
 FM-024,Idioma,estatica,RID:66 RID:115 RID:168,Trocar idioma e verificar controles e chaves ausentes,pendente,-,-
 FM-025,Opções e persistência,estatica,RID:65 RID:68 RID:69 RID:639,Cancelar e confirmar mudança de depuração e escala e reabrir,pendente,-,-
-FM-026,Moeda,estatica,RID:67 RID:1093 RID:1094 RID:1095 RID:1096 RID:1101,Comparar libra euro e dólar com arredondamento na volta,pendente,-,-
-FM-027,Datas e idade,estatica,RID:1097 RID:1099 RID:110,Conferir aniversário e virada de ano bissexto,pendente,-,-
+FM-026,Moeda,estatica,RID:67 RID:1093 RID:1094 RID:1095 RID:1096 RID:1101 RID:422 RID:423,Comparar libra euro e dólar com arredondamento na volta,implementado,src/fm2008/player_info.py,tests/test_player_info.py
+FM-027,Datas e idade,estatica,RID:1097 RID:1099 RID:110 RID:422 RID:423 RID:1141,Conferir aniversário e virada de ano bissexto,implementado,src/fm2008/player_info.py,tests/test_player_info.py
 FM-028,Nome de jogador,estatica,RID:416 RID:417 RID:418,Trocar prenome sobrenome e apelido separadamente,pendente,-,-
-FM-029,Dados físicos e esportivos,estatica,RID:422 RID:716 RID:714 RID:715,Conferir peso altura reputações seleções CA e PA,implementado,src/fm2008/player.py,tests/test_player.py
-FM-030,Condição e moral,estatica,RID:422 RID:716 RID:715,Comparar fadiga ritmo condição e moral em dois jogadores,implementado,src/fm2008/player.py,tests/test_player.py
+FM-029,Dados físicos e esportivos,estatica,RID:422 RID:716 RID:714 RID:715 RID:397 RID:408 RID:410,Conferir peso altura reputações seleções CA e PA,implementado,src/fm2008/player_info.py,tests/test_player_info.py
+FM-030,Condição e moral,estatica,RID:422 RID:716 RID:715 RID:397 RID:407 RID:409 RID:410,Comparar fadiga ritmo condição e moral em dois jogadores,implementado,src/fm2008/player_info.py,tests/test_player_info.py
 FM-031,Personalidade,estatica,RID:422 RID:673 RID:1233,Verificar oito traços em jogador e técnico,pendente,-,-
 FM-032,Lesão individual,estatica,RID:425 RID:718 RID:749,Alternar lesão e reler após salvar,pendente,-,-
 FM-033,Suspensão individual,estatica,RID:424 RID:720 RID:749,Alternar suspensão sem alterar lesão,pendente,-,-
-FM-034,Valor e preço pedido,estatica,RID:422 RID:423,Conferir os dois valores em moedas diferentes,pendente,-,-
+FM-034,Valor e preço pedido,estatica,RID:422 RID:423 RID:698 RID:700 RID:1093 RID:1094 RID:1095 RID:1096,Conferir os dois valores em moedas diferentes,implementado,src/fm2008/player_info.py,tests/test_player_info.py
 FM-035,Atributos de jogador,estatica,RID:1133 RID:1134 RID:959,Editar um campo por grupo e conferir vizinhos nas duas escalas,pendente,-,-
 FM-036,Atalhos de posição,estatica,RID:379 RID:392 RID:393 RID:395,Testar os quinze atalhos e conferir posições secundárias,pendente,-,-
 FM-037,Movimentos em lote,estatica,RID:11 RID:12 RID:15 RID:16,Marcar e desmarcar todos e comparar os 48 itens,pendente,-,-

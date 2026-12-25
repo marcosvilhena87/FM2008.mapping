@@ -32,3 +32,7 @@ Execute `python3 -m unittest discover -s tests` para testar a rejeição de refe
 ## Player
 
 [Guia da classe e perfis](../docs/player.md). test_player.py compara os campos com o mapa extraído de FMRTE.exe e exercita jogador e jogador-técnico nas quatro builds. A reprodução do inventário também gera player.csv. A suíte não exige o binário original.
+
+## PlayerInfo
+
+[Conversores e mapa de leitura](../docs/player-info.md). test_player_info.py verifica cada campo a partir de player.csv nos perfis comum e híbrido e testa o calendário das quatro builds.

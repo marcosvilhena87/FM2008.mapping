@@ -1,6 +1,7 @@
 from argparse import ArgumentParser
 import sys
 from .player import Player
+from .player_info import RATES
 from .loader import LoadError, load
 from .windows import game
 from .search import KINDS
@@ -18,7 +19,7 @@ def display(e):
     print(f"{e.kind} [{e.slot}] ID {e.id} | {label} | {e.role}".rstrip(" |"))
 
 
-def display_player(player):
+def display_player(player, currency="GBP"):
     display(player.identity)
     info = player.info
     print("Nação", player.nation.name if player.nation else "não identificada")
@@ -26,6 +27,34 @@ def display_player(player):
     print(
         f"Condição {info.fitness} | Ritmo {info.match_experience} | Moral {info.morale}"
     )
+    print(
+        "Nascimento",
+        info.birthday or "indisponível",
+        "| Partida",
+        player.game_date or "indisponível",
+        "| Idade FMRTE",
+        player.age if player.age is not None else "indisponível",
+    )
+    civil = info.age_on(player.game_date, civil=True)
+    if civil != player.age:
+        print("Idade civil", civil)
+    print(
+        f"Fadiga {info.jadedness} | Reputação local {info.home_rep} | Atual {info.current_rep} | Mundial {info.world_rep}"
+    )
+    print(
+        f"Seleção: {info.caps} jogos, {info.goals} gols | Base: {info.youth_caps} jogos, {info.youth_goals} gols"
+    )
+    try:
+        prices = info.prices(currency)
+        print(
+            f"Valor {currency} {prices.value} | Preço pedido {currency} {prices.asking_price}"
+        )
+    except OverflowError:
+        print("Conversão fora de Int32. Valores em GBP", info.value, info.asking_price)
+    if info.outside_ui_ranges:
+        print("Fora da faixa da interface original", ", ".join(info.outside_ui_ranges))
+    if player.detailed:
+        print("Movimentos preferidos", ", ".join(info.move_keys) or "nenhum")
     states = {True: "sim", False: "não", None: "indeterminado"}
     print(f"Lesão {states[player.is_injured]} | Suspensão {states[player.is_banned]}")
     if player.detailed:
@@ -74,7 +103,15 @@ def main(argv=None):
         action="store_true",
         help="Omitir dependências detalhadas de --player",
     )
+    parser.add_argument(
+        "--moeda",
+        choices=tuple(RATES),
+        type=str.upper,
+        help="Moeda da ficha (padrão GBP)",
+    )
     args = parser.parse_args(argv)
+    if args.moeda and args.player is None:
+        parser.error("--moeda requer --player")
     if args.resumido and args.player is None:
         parser.error("--resumido requer --player")
     if (args.tipo or args.campo) and not args.buscar:
@@ -105,7 +142,8 @@ def main(argv=None):
                 )
             if args.player is not None:
                 display_player(
-                    Player.from_id(mem, index, args.player, detailed=not args.resumido)
+                    Player.from_id(mem, index, args.player, detailed=not args.resumido),
+                    args.moeda or "GBP",
                 )
             if args.atual:
                 display(current_entity(mem, result, index))

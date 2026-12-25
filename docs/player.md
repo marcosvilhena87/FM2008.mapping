@@ -82,3 +82,5 @@ A parte de identidade usa a base da pessoa, 236 bytes adiante no jogador comum. 
 - Os valores são internos. Os inteiros de 16 e 32 bits preservam sinal nos dados esportivos e financeiros. Máscaras de 64 bits são expostas sem sinal. Não há conversão de data, moeda ou escala visual dos atributos nesta etapa.
 - Antes e depois da leitura são conferidos cabeçalhos, posição no vetor, tipo, ID, nomes e nacionalidade. Isso detecta trocas de identidade, mas não garante uma leitura atômica de todos os dados.
 - A aceitação em jogo exige comparar uma partida conhecida por build com o editor original, incluindo jogador livre, emprestado, híbrido, homônimos, lesão e suspensão. Os testes automatizados utilizam memória sintética.
+
+A [Fase 03.2](player-info.md) acrescenta data da partida, idade, preços em três moedas e diagnósticos da ficha sem modificar os campos brutos.
