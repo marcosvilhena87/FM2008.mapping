@@ -1,7 +1,7 @@
 """Player do FMRTE 2008. Leitura por identidade da mesma captura do índice."""
 
-from dataclasses import dataclass
-from struct import unpack, iter_unpack
+from dataclasses import dataclass, replace
+from .relations import Relation, Relations
 from .personality import PERSONALITY, Personality
 from typing import Optional
 
@@ -34,27 +34,6 @@ LAYOUTS = {
 }
 
 
-@dataclass(frozen=True)
-class Relation:
-    reference: int
-    type1: int
-    type3: int
-    value: int
-
-
-def _relations(mem, desc):
-    if not desc:
-        return ()
-    ptr, count = unpack("<II", exact(mem, desc + 4, 8))
-    if count >= 200:
-        raise LoadError("Quantidade de relações inválida")
-    if not count:
-        return ()
-    return tuple(
-        Relation(*row) for row in iter_unpack("<IBxBB", exact(mem, ptr, 8 * count))
-    )
-
-
 def _flag(mem, block, offset, tag):
     if not block or word(mem, block + offset - 8) != tag:
         return None
@@ -75,9 +54,18 @@ class Player:
     personality: Optional[Personality] = None
     contract: Optional[Contract] = None
     loan: Optional[LoanContract] = None
-    relations: Optional[tuple[Relation, ...]] = None
+    relations: Optional[Relations] = None
 
     game_date: Optional[date] = None
+
+    def preview_relation(self, index, slot, **changes):
+        """Edita uma cópia sem misturar a identidade e o índice de capturas distintas."""
+        owner = self.identity
+        if index.at(owner.kind, owner.slot) is not owner:
+            raise LoadError("Jogador de outra captura")
+        if self.relations is None:
+            raise LoadError("Relações não carregadas")
+        return replace(self, relations=self.relations.preview(slot, index, **changes))
 
     @property
     def age(self):
@@ -155,7 +143,7 @@ class Player:
                 extra["attributes"] = PlayerAttributes(data[25:])
             extra["personality"] = Personality.read(mem, person)
             extra["contract"], extra["loan"] = read_contracts(mem, p, staff=hybrid)
-            extra["relations"] = _relations(mem, word(mem, person + 208))
+            extra["relations"] = Relations.read(mem, person)
         validate()
         if read_game_date(mem, build.name) != game_date:
             raise LoadError("A data da partida mudou durante a leitura")
