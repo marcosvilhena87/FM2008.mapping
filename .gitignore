@@ -1,0 +1,12 @@
+# Artefatos de referência e dados locais
+*.exe
+*.dll
+*.dmp
+*.fm
+/local/
+# Compilação e IDE
+bin/
+obj/
+.vs/
+*.user
+__pycache__/
