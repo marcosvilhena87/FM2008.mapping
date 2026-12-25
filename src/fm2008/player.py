@@ -1,6 +1,7 @@
 """Player do FMRTE 2008. Leitura por identidade da mesma captura do índice."""
 
 from dataclasses import dataclass, replace
+from .coach import CoachCareer
 from .preferred_moves import PreferredMoves
 from .player_capture import CaptureReads, PlayerIdentity, SkillsSnapshot
 from .relations import Relation, Relations
@@ -146,6 +147,7 @@ class Player:
         nations = index.resolve(entity.nation, "nacao") if entity.nation else ()
         nation = nations[0] if len(nations) == 1 else None
         identity = PlayerIdentity(entity, person, p - 292 if hybrid else p, *pointers, nations)
+        coach = None
         skills = None
         relations_ptr = None
         extra = {}
@@ -155,6 +157,8 @@ class Player:
                 extra["positions"] = skills.positions
                 extra["attributes"] = skills.attributes
             extra["personality"] = Personality.read(mem, person)
+            if hybrid:
+                coach = CoachCareer.read_hybrid(mem, person, skills, extra["personality"])
             extra["contract"], extra["loan"] = read_contracts(mem, p, staff=hybrid)
             relations_ptr, extra["relations"] = Relations.read_vector(mem, person)
         validate()
@@ -177,7 +181,7 @@ class Player:
             player.contract.clubs(index) if player.contract else (),
             player.loan.clubs(index) if player.loan else (),
             tuple(r.targets(index) for r in player.relations) if detailed else None,
-            status,
+            status, coach,
         )
 
 
@@ -194,6 +198,12 @@ class PlayerSnapshot:
     relation_targets: Optional[tuple[tuple[Entity, ...], ...]]
 
     status: PlayerStatus
+    coach: Optional[CoachCareer] = None
+
+    def preview_coach(self, values, scale=20):
+        if self.coach is None:
+            raise LoadError("A prévia técnica exige um jogador-técnico detalhado")
+        return replace(self, coach=self.coach.preview(values, scale))
 
     def preview_status(self, *, injured=None, banned=None):
         """Mantém a evidência inicial mesmo após várias ações locais."""

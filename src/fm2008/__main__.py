@@ -301,7 +301,11 @@ def main(argv=None):
     )
     parser.add_argument("--remover-lesao", action="store_true", help="Simular remoção de lesão")
     parser.add_argument("--remover-suspensao", action="store_true", help="Simular remoção de suspensão")
+    parser.add_argument("--atributo-tecnico", nargs=2, metavar=("CAMPO", "VALOR"),
+                        help="Simular um atributo da carreira técnica de um híbrido")
     args = parser.parse_args(argv)
+    if args.atributo_tecnico and (args.player is None or args.resumido):
+        parser.error("--atributo-tecnico exige --player sem --resumido")
     if (args.remover_lesao or args.remover_suspensao) and args.player is None:
         parser.error("Remoção individual exige --player")
     fields = {"prenome": "first", "sobrenome": "last", "apelido": "common"}
@@ -377,6 +381,26 @@ def main(argv=None):
                     index,
                     args.movimento,
                 )
+                if shot.coach:
+                    coach = shot.coach
+                    print(f"Carreira técnica | CA {coach.ca} | PA {coach.pa}")
+                    print(f"Reputação local {coach.home_rep} | atual {coach.current_rep} "
+                          f"| mundial {coach.world_rep}")
+                    if coach.attributes:
+                        values = coach.attributes.display(args.escala or 20)
+                        for key, value in values.items():
+                            print(f"  {key}={value}")
+                    else:
+                        print("Atributos técnicos indisponíveis")
+                if args.atributo_tecnico:
+                    key, value = args.atributo_tecnico
+                    scale = args.escala or 20
+                    try:
+                        preview = shot.preview_coach({key: int(value)}, scale)
+                    except (KeyError, ValueError):
+                        parser.error("Informe um atributo técnico da ficha e um valor inteiro")
+                    after = preview.coach.attributes.display(scale)[key]
+                    print(f"Prévia técnica sem gravação | {key} {values[key]} → {after}")
                 if args.remover_lesao or args.remover_suspensao:
                     preview = shot.preview_status(
                         injured=False if args.remover_lesao else None,

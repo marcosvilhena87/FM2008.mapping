@@ -1,5 +1,6 @@
 """API de leitura do Football Manager 2008."""
 
+from .coach import CoachAttributes, CoachCareer
 from .contracts import Contract, LoanContract
 from .player import Player, PlayerSnapshot
 from .player_status import PlayerStatus, StatusFlag
@@ -13,6 +14,8 @@ from .positions import Positions
 from .preferred_moves import PreferredMoves
 
 __all__ = [
+    "CoachAttributes",
+    "CoachCareer",
     "Contract",
     "LoanContract",
     "Personality",
