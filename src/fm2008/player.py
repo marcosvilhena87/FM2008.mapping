@@ -1,6 +1,6 @@
 """Player do FMRTE 2008. Leitura por identidade da mesma captura do índice."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from .relations import Relation, Relations
 from .personality import PERSONALITY, Personality
 from typing import Optional
@@ -57,6 +57,15 @@ class Player:
     relations: Optional[Relations] = None
 
     game_date: Optional[date] = None
+
+    def preview_relation(self, index, slot, **changes):
+        """Edita uma cópia sem misturar a identidade e o índice de capturas distintas."""
+        owner = self.identity
+        if index.at(owner.kind, owner.slot) is not owner:
+            raise LoadError("Jogador de outra captura")
+        if self.relations is None:
+            raise LoadError("Relações não carregadas")
+        return replace(self, relations=self.relations.preview(slot, index, **changes))
 
     @property
     def age(self):

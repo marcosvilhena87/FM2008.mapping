@@ -77,6 +77,18 @@ class Relation:
                 return {'nacao': 4, 'clube': 5}.get(teams[0].role, 7)
         return CHOICES.get((self.type1, self.type3), 7)
 
+    def original_changes(self, index=None):
+        """Diferenças previstas ao salvar uma linha recém-carregada, sem edição."""
+        choice = self.choice(index)
+        if self.type1 == 4 and choice == 7 and self.type3 in (25, 72):
+            # Não presumir o resultado da consulta de equipe se o índice falhou.
+            return None
+        text = str(self.value) if self.type1 in (1, 3) else ''
+        result = self.preview_original_save(choice, text)
+        return {key: (getattr(self, key), getattr(result, key))
+                for key in ('type1', 'type3', 'value')
+                if getattr(self, key) != getattr(result, key)}
+
     def preview_original_save(self, choice, text):
         """Simula os RIDs 554–557 com o texto final, após eventual validação."""
         first, third = CODES.get(choice, (0, 0))
@@ -103,12 +115,15 @@ class Relation:
                     or index.at(target.kind, target.slot) is not target):
                 raise ValueError("Destino incompatível ou de outra captura")
             ref = target.ptr + (236 if target.kind == 'jogador' else 0)
-            if not 0x10000 <= ref < 0xffffffff:
+            if not 0x10000 <= target.ptr < 0xffffffff or ref >= 0xffffffff:
                 raise ValueError("Referência inválida")
         if value is not None and CHOICES.get((first, third)) not in (0, 1, 2, 3):
             raise ValueError("Intensidade não disponível para este tipo")
-        return replace(self, reference=ref, type1=first, type3=third,
-                       value=self.value if value is None else validated_value(value))
+        edited = replace(self, reference=ref, type1=first, type3=third,
+                         value=self.value if value is None else validated_value(value))
+        if target is not None and edited.targets(index) != (target,):
+            raise ValueError("Referência ambígua no índice")
+        return edited
 
 
 class Relations(tuple):
@@ -131,6 +146,8 @@ class Relations(tuple):
     def read(cls, mem, person):
         desc = word(mem, person + 208)
         if not desc:
+            if word(mem, person + 208):
+                raise LoadError("Descritor de relações apareceu durante a leitura")
             return cls()
         if desc < 0x10000:
             raise LoadError("Descritor de relações inválido")
@@ -139,7 +156,9 @@ class Relations(tuple):
         if count >= 200:
             raise LoadError("Quantidade de relações inválida")
         data = exact(mem, ptr, 8 * count) if count else b''
-        if word(mem, person + 208) != desc or exact(mem, desc + 4, 8) != header:
+        if count and exact(mem, ptr, 8 * count) != data:
+            raise LoadError("Conteúdo das relações mudou durante a leitura")
+        if exact(mem, desc + 4, 8) != header or word(mem, person + 208) != desc:
             raise LoadError("Lista de relações mudou durante a leitura")
         return cls.from_bytes(data, ptr)
 
@@ -149,7 +168,19 @@ class Relations(tuple):
         return read_staff_component(mem, index, entity, reader)
 
     def writes(self):
+        if self and any(item.pointer != self[0].pointer + i * _RECORD.size
+                        for i, item in enumerate(self)):
+            raise ValueError("Vetor de relações fora de ordem ou não contíguo")
         return tuple(write for item in self for write in item.writes())
+
+    def changed_writes(self, original):
+        """Plano diferencial para duas cópias do mesmo vetor, sem acesso ao processo."""
+        if not isinstance(original, Relations) or len(original) != len(self):
+            raise ValueError("Quantidade de relações alterada")
+        for before, after in zip(original, self):
+            if before.pointer != after.pointer or before.unknown5 != after.unknown5:
+                raise ValueError("Endereço ou byte reservado alterado")
+        return tuple(new for old, new in zip(original.writes(), self.writes()) if new != old)
 
     def preview(self, slot, index=None, **changes):
         if type(slot) is not int or not 0 <= slot < len(self):

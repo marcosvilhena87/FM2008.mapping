@@ -148,6 +148,13 @@ def display_player(
             print(f"  [{slot}] {label} | {names} | ref=0x{relation.reference:08X} "
                   f"| tipos={relation.type1}/{relation.type3} | valor bruto={relation.value}")
 
+            changes = relation.original_changes(index)
+            if changes is None:
+                print("    Equipe ausente ou ambígua. Conversão original indeterminada.")
+            elif changes:
+                diff = ", ".join(f"{k} {a}->{b}" for k, (a, b) in changes.items())
+                print("    Prévia da gravação original sem edição |", diff)
+
         for label, term in (("Contrato", player.contract), ("Empréstimo", player.loan)):
             if term is None:
                 continue
