@@ -2,7 +2,8 @@
 
 from bisect import bisect_left
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import Optional
 import unicodedata
 
 KINDS = ("jogador", "comissao", "clube", "equipe", "nacao", "liga")
@@ -29,6 +30,7 @@ class Entity:
     owner: int = 0
     nation: int = 0
     league: int = 0
+    name_pointers: Optional[tuple[int, int, int]] = field(default=None, compare=False, repr=False)
 
 
 class Index:

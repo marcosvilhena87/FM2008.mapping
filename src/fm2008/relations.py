@@ -144,11 +144,16 @@ class Relations(tuple):
 
     @classmethod
     def read(cls, mem, person):
+        return cls.read_vector(mem, person)[1]
+
+    @classmethod
+    def read_vector(cls, mem, person):
+        """Retém a base até quando o vetor existe e a contagem é zero."""
         desc = word(mem, person + 208)
         if not desc:
             if word(mem, person + 208):
                 raise LoadError("Descritor de relações apareceu durante a leitura")
-            return cls()
+            return None, cls()
         if desc < 0x10000:
             raise LoadError("Descritor de relações inválido")
         header = exact(mem, desc + 4, 8)
@@ -160,7 +165,7 @@ class Relations(tuple):
             raise LoadError("Conteúdo das relações mudou durante a leitura")
         if exact(mem, desc + 4, 8) != header or word(mem, person + 208) != desc:
             raise LoadError("Lista de relações mudou durante a leitura")
-        return cls.from_bytes(data, ptr)
+        return ptr, cls.from_bytes(data, ptr)
 
     @classmethod
     def from_staff(cls, mem, index, entity):

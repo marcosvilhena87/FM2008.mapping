@@ -60,7 +60,8 @@ def build_index(mem, snapshot):
 
     def person(kind, slot, ptr, role):
         base = ptr + 236 if kind == "jogador" else ptr
-        first, last, common = (person_name(word(mem, base + n)) for n in (44, 48, 52))
+        pointers = tuple(word(mem, base + n) for n in (44, 48, 52))
+        first, last, common = map(person_name, pointers)
         nation = word(mem, base + 80)
         if nation:
             nations.setdefault(nation, None)
@@ -74,6 +75,7 @@ def build_index(mem, snapshot):
                 first=first,
                 last=last,
                 common=common,
+                name_pointers=pointers,
                 role=role,
                 nation=nation,
             )

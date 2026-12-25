@@ -29,6 +29,7 @@ class PlayerMatch(Match):
         normal, injury, ban = tags[self.private]
         self.data = {}
         self.put(0x50000, normal)
+        self.put(0x51000, normal)
         self.put(0x50000 + 48, 0xA0000)
         self.put(0xA0000 + 12, injury)
         self.put(0xA0000 + 24, ban)
@@ -58,6 +59,9 @@ class PlayerMatch(Match):
             self.put(p + 204 if hybrid else p + 440, 0xB1000)
             self.put(p + 208 if hybrid else p + 444, 0xB2000)
             self.put(p + 160 if hybrid else p + 396, 0xB3000)
+        self.write(0x42000 - 44, "5h", 1111, 2222, 3333, 97, -7)
+        self.put(0x42000 - 16, 0xC0000)
+        self.write(0xC0000 + 28, "40B", *range(1, 41))
         self.write(0xB0000 + 28, "80B", *range(28, 108))
         self.write(0xB1000 + 28, "8B", *range(1, 9))
         self.put(0xB2000 + 4, 0xB4000, 2)

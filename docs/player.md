@@ -1,5 +1,7 @@
 # Player · Fase 03.1
 
+Veja a [captura integrada e a auditoria da fase 03.8](player-snapshot.md).
+
 A [classe Player](../src/fm2008/player.py) captura o lado esportivo de uma pessoa identificada no [índice](pesquisa.md). A captura é imutável, não mantém o processo aberto e não grava dados no jogo. Inclui o jogador comum e o jogador-técnico. Os atributos da carreira de técnico pertencem ao módulo de comissão técnica.
 
 ## Consultar
@@ -48,7 +50,7 @@ Os números abaixo referenciam [MethodDef](indices/metodos.csv) do [FMRTE2008 de
 | 672, 786, 1178 | Oito traços de personalidade em outro bloco. | [Personality](personality.md) preserva os bytes 28–35 e o ponteiro de origem. |
 | 356, 363, 365–368, 1181 | Contrato principal indireto. Para o jogador comum, um segundo vínculo pode apontar para empréstimo do tipo 22335388. | [Contract e LoanContract](contracts.md) separados. O híbrido só carrega o contrato principal. |
 | 741–742, 1319–1320, 1331 | Descritor com vetor e contagem. Elementos de oito bytes com referência, dois tipos e intensidade. | Tupla de Relation. O índice pode resolver o alvo quando conhecido. |
-| 743, 749 | Dispose libera dependências. savePlayer grava vários grupos e não chama a gravação de relações. | O contexto game fecha o processo. As operações de gravação ficam fora da fase de leitura. |
+| 743, 749 | Dispose libera dependências. savePlayer grava vários grupos e não chama a gravação de relações. | O contexto game libera o identificador de acesso ao processo. As operações de gravação ficam fora da fase de leitura. |
 
 ## Diferenças entre as quatro builds
 
@@ -79,7 +81,7 @@ A parte de identidade usa a base da pessoa, 236 bytes adiante no jogador comum. 
 - O modo resumido lê identidade, informações e estados. Os grupos detalhados ficam em None. No modo completo, um vínculo nulo produz None, e uma lista de relações vazia produz uma tupla vazia. Um endereço ilegível interrompe a captura.
 - O original verifica o campo +48 nos dois perfis. No híbrido ele coincide com o ponteiro do sobrenome. A API informa estado indeterminado para o híbrido mesmo se houver coincidência de marcadores. No perfil comum exige os marcadores esperados. Não se presume que o atleta esteja saudável.
 - Relações com contagem a partir de 200 são descartadas no original. A reconstrução sinaliza erro para diferenciar inconsistência de lista vazia. O marcador de empréstimo é fixo no método 368 e exige confirmação em todas as builds.
-- Os valores são internos. Os inteiros de 16 e 32 bits preservam sinal nos dados esportivos e financeiros. Máscaras de 64 bits são expostas sem sinal. Não há conversão de data, moeda ou escala visual dos atributos nesta etapa.
+- Os valores são internos. Os inteiros de 16 e 32 bits preservam sinal nos dados esportivos e financeiros. Máscaras de 64 bits são expostas sem sinal. As conversões de data, moeda e escala são aplicadas sob demanda.
 - Antes e depois da leitura são conferidos cabeçalhos, posição no vetor, tipo, ID, nomes e nacionalidade. Isso detecta trocas de identidade, mas não garante uma leitura atômica de todos os dados.
 - A aceitação em jogo exige comparar uma partida conhecida por build com o editor original, incluindo jogador livre, emprestado, híbrido, homônimos, lesão e suspensão. Os testes automatizados utilizam memória sintética.
 
