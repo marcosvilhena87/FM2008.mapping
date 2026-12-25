@@ -372,3 +372,86 @@ table(
     "posicao controle leitura escrita atalhos v8_0_0 v8_0_1 v8_0_2v1 v8_0_2v2 grava_800 grava_801 grava_802v1 grava_802v2",
     sorted(position_rows(), key=lambda row: row[5]),
 )
+
+
+def audit_rows():
+    pairs = [
+        (326, 327),
+        (356, 357),
+        (363, 364),
+        (540, 541),
+        (672, 673),
+        (715, 716),
+        (747, 749),
+        (844, 845),
+        (958, 959),
+        (1024, 1023),
+        (1053, 1054),
+        (1059, 1060),
+        (1075, 1076),
+        (1232, 1233),
+        (1315, 1316),
+        (1331, 1332),
+    ]
+
+    def field(v):
+        if v == "LoanContract.get_AgreedPrice":
+            return D[359][2][1][1]
+        return v.replace(".get_", ".").replace(".set_", ".")
+
+    def key(op):
+        return op[1] or ("0" if op[0] == "ldarg.0" else op[0].split(".")[-1])
+
+    for load, save in pairs:
+        reads = {}
+        b = D[load][2]
+        for j, (_, v) in enumerate(b):
+            if not v.startswith("ScanFunctions.read"):
+                continue
+            k = key(b[j - 2])
+            o, f = b[j + 1]
+            if load == 326 and o == "ldc.i4.1":
+                o, f = b[j + 4]
+            if o != "stfld" and ".set_" not in f:
+                continue
+            if (
+                load == 747
+                and f == "Player.nationPointer"
+                and k == "Players.OffsetPlayerID"
+            ):
+                continue
+            reads[k] = (field(f), v.split("read")[-1])
+        if load == 747:
+            for rid, f in zip((761, 762, 763), ("first", "second", "common")):
+                helper = D[rid][2]
+                assert helper[9][1] == "ScanFunctions.read32BitsValue"
+                reads[helper[5][1]] = ("Player." + f + "NamePointer", "32BitsValue")
+        b = D[save][2]
+        seen = set()
+        for j, (_, v) in enumerate(b):
+            if not v.startswith("ScanFunctions.save"):
+                continue
+            k = key(b[j - 4])
+            f = field(b[j - 1][1])
+            w = v.split("save")[-1]
+            r, t = reads.get(k, ("-", "-"))
+            seen.add(k)
+            status = "simetrico" if (r, t) == (f, w) else "divergente"
+            if ("stfld", f) in b[:j]:
+                status = "rele_antes"
+            yield load, save, k, r, t, f, w, b[j + 1][0], status
+        for k, (r, t) in reads.items():
+            if k not in seen:
+                yield load, save, k, r, t, "-", "-", "-", "sem_gravacao_direta"
+
+
+audit = list(audit_rows())
+if sum(row[5] != "-" for row in audit) != sum(
+    v.startswith("ScanFunctions.save") for _, _, b in D.values() for _, v in b
+):
+    raise ValueError("Gravação sem auditoria")
+table(
+    "auditoria",
+    "carga salva offset lido tipo_lido gravado tipo_gravado retorno resultado",
+    audit,
+)

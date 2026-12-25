@@ -77,7 +77,7 @@ A parte de identidade usa a base da pessoa, 236 bytes adiante no jogador comum. 
 ## Decisões e limites
 
 - O modo resumido lê identidade, informações e estados. Os grupos detalhados ficam em None. No modo completo, um vínculo nulo produz None, e uma lista de relações vazia produz uma tupla vazia. Um endereço ilegível interrompe a captura.
-- O original verifica o campo +48 nos dois perfis. No híbrido ele coincide com o ponteiro do sobrenome. Sem os marcadores esperados, a API informa estado indeterminado. Não se presume que o atleta esteja saudável.
+- O original verifica o campo +48 nos dois perfis. No híbrido ele coincide com o ponteiro do sobrenome. A API informa estado indeterminado para o híbrido mesmo se houver coincidência de marcadores. No perfil comum exige os marcadores esperados. Não se presume que o atleta esteja saudável.
 - Relações com contagem a partir de 200 são descartadas no original. A reconstrução sinaliza erro para diferenciar inconsistência de lista vazia. O marcador de empréstimo é fixo no método 368 e exige confirmação em todas as builds.
 - Os valores são internos. Os inteiros de 16 e 32 bits preservam sinal nos dados esportivos e financeiros. Máscaras de 64 bits são expostas sem sinal. Não há conversão de data, moeda ou escala visual dos atributos nesta etapa.
 - Antes e depois da leitura são conferidos cabeçalhos, posição no vetor, tipo, ID, nomes e nacionalidade. Isso detecta trocas de identidade, mas não garante uma leitura atômica de todos os dados.

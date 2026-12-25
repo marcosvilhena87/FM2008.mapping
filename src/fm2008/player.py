@@ -202,8 +202,8 @@ class Player:
                     raise LoadError("Nome mudou. Refaça a pesquisa.")
 
         validate()
-        block = word(mem, p + 48)
-        # Em perfil híbrido +48 também é o sobrenome. Exigir os marcadores originais.
+        # No híbrido +48 é o sobrenome, mesmo se os bytes imitarem marcadores.
+        block = 0 if hybrid else word(mem, p + 48)
         injury = _flag(mem, block, 20, layout.injury_tag)
         suspension = _flag(mem, block, 32, layout.suspension_tag)
         info = PlayerInfo.read(mem, p, hybrid)

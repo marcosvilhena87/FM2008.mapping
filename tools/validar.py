@@ -29,6 +29,7 @@ for name, count in {
     "player": 154,
     "atributos": 54,
     "posicoes": 25,
+    "auditoria": 284,
 }.items():
     rows = index(name)
     if len(rows) != count or any(None in row or None in row.values() for row in rows):
