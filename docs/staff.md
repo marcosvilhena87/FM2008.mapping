@@ -167,3 +167,46 @@ atributos e contrato. Exercitar cada escala e os ajustes nos extremos.
 Reabrir o editor após salvar e comparar os campos omitidos no híbrido,
 os seis indicadores do humano e os vínculos contratuais. Essa etapa e a
 persistência na reconstrução continuam pendentes.
+
+## Fase 04.1 · Auditoria de compatibilidade com Player
+
+Referência da main antes do PR #3, commit 353cc75. A suíte anterior contém
+198 testes. Executados sem alterar os módulos de teste da referência,
+196 passaram localmente e dois dependem do Windows. As verificações abaixo
+integram a suíte atual de 214 testes, com 212 aprovações e as mesmas duas
+omissões locais ao fornecer o executável. O CI não inclui o binário privado.
+
+### Divergências e correções
+
+No commit 3cee7ff a ficha de comissão usava o ponteiro esportivo para
+verificar sobreposição sem conferir o intervalo endereçável. Na memória
+simulada, os valores 1 e 4294967294 passavam em StaffSnapshot e falhavam
+em PlayerSnapshot. A validação compartilhada em SkillsSnapshot.read_pointer
+agora exige que o endereço inicial seja pelo menos 65536 e que o último
+byte em +107 caiba em 32 bits. Zero indica ausência e mantém disponível
+a carreira técnica. A ficha Staff não precisa ler os 80 bytes esportivos,
+portanto um endereço dentro dos limites não comprova acesso a esses bytes.
+
+StaffSnapshot.from_id agora informa LoadError em IDs inválidos, como
+Player.from_id. O tratamento da linha de comando pode assim apresentar o
+erro de entrada sem propagar ValueError. Os erros de releitura identificam
+a ficha, pois a verificação atende aos dois tipos de consulta.
+
+### Conferência das quatro builds
+
+Os testes em tests/test_staff.py exercitam 44497, 48774, 52395 e 52512.
+As duas consultas ao híbrido usam o mesmo índice e comparam identidade,
+nomes, nacionalidade, nascimento, idade, jogos e gols, personalidade,
+contrato, clubes, bytes de relações, destinos e carreira técnica. As
+capacidades esportivas continuam independentes das técnicas.
+
+Para cada build e escala (20 e 100), as duas APIs recebem a mesma alteração
+individual em cada um dos 40 campos. Os 320 pares de resultados coincidiram.
+As prévias preservaram os dados esportivos e a memória simulada. Os testes
+incluem o maior endereço admissível, o primeiro que excede o limite e a
+ausência do bloco esportivo.
+
+A omissão de CA, PA e reputações técnicas do híbrido no RID 1233 continua
+documentada. Permanecem pendentes a observação do binding intermediário do
+RID 194 e a homologação de gravação e releitura em partidas reais. A aprovação
+do código e das simulações não substitui esses ensaios.

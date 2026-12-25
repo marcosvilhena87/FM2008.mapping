@@ -11,7 +11,7 @@ from .entities import read_staff_component
 from .loader import LoadError, exact, word
 from .personality import Personality, validated
 from .player import LAYOUTS
-from .player_capture import CaptureReads
+from .player_capture import CaptureReads, SkillsSnapshot
 from .player_info import age_on, decode_date, encode_date, read_game_date
 from .player_names import PlayerNames, preview_references
 from .relations import Relations
@@ -71,7 +71,7 @@ class StaffSnapshot:
     @classmethod
     def from_id(cls, mem, index, staff_id):
         if type(staff_id) is not int or not 0 <= staff_id <= 0xffffffff:
-            raise ValueError("ID de comissão inválido")
+            raise LoadError("ID de comissão inválido")
         hits = index.search(staff_id, "comissao")
         if len(hits) != 1:
             raise LoadError("Membro da comissão ausente ou ambíguo")
@@ -90,8 +90,9 @@ class StaffSnapshot:
             names = PlayerNames.checked(mem, p, entity)
             info = StaffInfo(*unpack("<hh", exact(mem, p+72, 4)), *exact(mem, p+91, 4))
             personality = Personality.read(mem, p)
-            skills = (word(mem, p + LAYOUTS[build].hybrid_skills)
-                      if entity.role == "jogador-tecnico" else 0)
+            skills = 0
+            if entity.role == "jogador-tecnico":
+                skills = SkillsSnapshot.read_pointer(mem, p + LAYOUTS[build].hybrid_skills)
             career = CoachCareer.read(mem, p, entity.role, personality, skills)
             contract, _ = read_contracts(mem, p, staff=True)
             clubs = contract.clubs(index) if contract else ()

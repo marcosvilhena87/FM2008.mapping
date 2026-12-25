@@ -78,6 +78,65 @@ class StaffTests(TestCase):
                         self.assertIsNone(s.manager)
                         self.assertEqual(len(s.relation_targets), 2)
 
+    def test_hybrid_shared_fields_and_independent_previews(self):
+        for case in CASES:
+            self.prepare(case)
+            before = (self.mem.data.copy(), self.mem.records.copy())
+            staff = self.read(14)
+            shot = PlayerSnapshot.from_id(self.mem, self.idx, 14)
+            player = shot.player
+            with self.subTest(build=staff.build):
+                self.assertIs(staff.identity, player.identity)
+                self.assertEqual(staff.build, player.build)
+                self.assertEqual(staff.game_date, player.game_date)
+                self.assertEqual(staff.nations, shot.identity.nations)
+                self.assertEqual(staff.info.birthday, player.info.birthday)
+                for field, value in vars(staff.info).items():
+                    self.assertEqual(value, getattr(player.info, field))
+                self.assertEqual(staff.personality, player.personality)
+                self.assertEqual(staff.clubs, shot.contract_clubs)
+                self.assertEqual(staff.relation_targets, shot.relation_targets)
+                self.assertEqual(staff.relations.to_bytes(), player.relations.to_bytes())
+                donor = self.idx.at("jogador", 0)
+                self.assertEqual(staff.preview_names(self.mem, self.idx, common=donor),
+                                 shot.preview_names(self.mem, self.idx, common=donor))
+                self.assertNotEqual(staff.career.ca, player.info.ca)
+                for scale in (20, 100):
+                    for key in COACH_FIELDS:
+                        change = {key: 90}
+                        via_staff = staff.preview(values=change, scale=scale)
+                        via_player = shot.preview_coach(change, scale=scale)
+                        self.assertEqual(via_staff.career, via_player.coach)
+                        self.assertIs(via_player.player, player)
+                        self.assertIs(via_player.skills, shot.skills)
+                self.assertEqual(staff.preview(profile="legend").career.ca, 200)
+                self.assertEqual(self.read(14), staff)
+                self.assertEqual(before, (self.mem.data, self.mem.records))
+
+    def test_shared_skills_pointer_bounds(self):
+        for case in CASES:
+            self.prepare(case)
+            addr = HYBRID - (92 if self.mem.private == 44497 else 88)
+            for invalid in (1, 0xffff, 2**32-107, 0xffffffff):
+                self.mem.put(addr, invalid)
+                for cls in (StaffSnapshot, PlayerSnapshot):
+                    with self.subTest(build=self.mem.private, ptr=invalid, api=cls.__name__):
+                        with self.assertRaisesRegex(LoadError, "habilidades"):
+                            cls.from_id(self.mem, self.idx, 14)
+            self.mem.put(addr, 0)
+            self.assertEqual(self.read(14).career,
+                             PlayerSnapshot.from_id(self.mem, self.idx, 14).coach)
+            self.mem.put(addr, 2**32-108)
+            self.mem.write(2**32-80, "80B", *range(80))
+            self.assertEqual(self.read(14).career,
+                             PlayerSnapshot.from_id(self.mem, self.idx, 14).coach)
+
+    def test_invalid_ids(self):
+        self.prepare()
+        for pid in (-1, 2**32, True, "13"):
+            with self.assertRaises(LoadError):
+                self.read(pid)
+
     def test_profiles_and_adjustment(self):
         for case in CASES:
             self.prepare(case)
