@@ -1,6 +1,6 @@
 from argparse import ArgumentParser
 import sys
-from .player import Player
+from .player import PlayerSnapshot
 from .relations import LABELS
 from .preferred_moves import LABELS as MOVES, PRESETS, PreferredMoves
 from .contracts import SQUAD, TRANSFER, LOAN
@@ -295,7 +295,19 @@ def main(argv=None):
         help="Prévia em ordem: 4000 a 4047, remover-CHAVE, todos, limpar ou "
              + ", ".join(PRESETS),
     )
+    parser.add_argument(
+        "--nome", nargs=2, action="append", default=[], metavar=("CAMPO", "ID_ORIGEM"),
+        help="Prévia local de prenome, sobrenome ou apelido de outro jogador por ID",
+    )
     args = parser.parse_args(argv)
+    fields = {"prenome": "first", "sobrenome": "last", "apelido": "common"}
+    donors = {}
+    for field, raw in args.nome:
+        if args.player is None or field not in fields or fields[field] in donors:
+            parser.error("Use --player e cada campo de --nome apenas uma vez: " + ", ".join(fields))
+        if not raw.isascii() or not raw.isdigit() or len(raw) > 10 or int(raw) > 0xffffffff:
+            parser.error("ID de origem inválido")
+        donors[fields[field]] = int(raw)
     if args.movimento:
         if args.player is None or args.resumido:
             parser.error("Movimentos exigem --player sem --resumido")
@@ -347,8 +359,9 @@ def main(argv=None):
                     file=sys.stderr,
                 )
             if args.player is not None:
+                shot = PlayerSnapshot.from_id(mem, index, args.player, detailed=not args.resumido)
                 display_player(
-                    Player.from_id(mem, index, args.player, detailed=not args.resumido),
+                    shot.player,
                     args.moeda or "GBP",
                     args.escala or 20,
                     args.perfil,
@@ -360,6 +373,21 @@ def main(argv=None):
                     index,
                     args.movimento,
                 )
+                if donors:
+                    selected = {}
+                    for key, player_id in donors.items():
+                        hits = index.search(player_id, "jogador")
+                        if len(hits) != 1:
+                            raise LoadError(f"Jogador de origem ausente ou ambíguo: {player_id}")
+                        selected[key] = hits[0]
+                    try:
+                        preview = shot.preview_names(mem, index, **selected)
+                    except ValueError as exc:
+                        raise LoadError(str(exc)) from exc
+                    print("Prévia de nomes sem gravação")
+                    for label, key in fields.items():
+                        item = getattr(preview.after, key)
+                        print(f"{label} | {item.text or '(vazio)'} | 0x{item.pointer:08X}")
             if args.atual:
                 display(current_entity(mem, result, index))
         field = {"nome": "first", "sobrenome": "last", "apelido": "common"}.get(

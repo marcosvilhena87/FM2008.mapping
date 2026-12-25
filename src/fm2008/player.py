@@ -10,7 +10,7 @@ from typing import Optional
 from .contracts import Contract, LoanContract, read_contracts
 from .loader import LoadError, exact, word
 from .search import Entity, Index
-from .entities import read_text
+from .player_names import PlayerNames, NamePart, preview_names
 from .player_attributes import ATTRIBUTES, PlayerAttributes
 from .positions import POSITIONS, Positions
 from .player_info import PlayerInfo, read_game_date
@@ -142,18 +142,7 @@ class Player:
                 raise LoadError("Tipo ou ID do jogador mudou")
             if word(mem, person + 80) != entity.nation:
                 raise LoadError("Nacionalidade mudou. Refaça a pesquisa.")
-            pointers = []
-            for offset, old in zip(
-                (44, 48, 52), (entity.first, entity.last, entity.common)
-            ):
-                name = word(mem, person + offset)
-                pointers.append(name)
-                ref = word(mem, name + 36) if name else 0
-                addr = word(mem, ref + 8) if ref else 0
-                if (read_text(mem, addr) if addr else "") != old:
-                    raise LoadError("Nome mudou. Refaça a pesquisa.")
-
-            return tuple(pointers)
+            return PlayerNames.checked(mem, person, entity).pointers
 
         pointers = validate()
         # No híbrido +48 é o sobrenome, mesmo se os bytes imitarem marcadores.
@@ -210,6 +199,23 @@ class PlayerSnapshot:
     contract_clubs: tuple[Entity, ...]
     loan_clubs: tuple[Entity, ...]
     relation_targets: Optional[tuple[tuple[Entity, ...], ...]]
+
+    @property
+    def names(self) -> PlayerNames:
+        identity = self.identity
+        e = identity.entity
+        return PlayerNames(NamePart(identity.first_ptr, e.first),
+                           NamePart(identity.last_ptr, e.last),
+                           NamePart(identity.common_ptr, e.common))
+
+    def preview_names(self, mem, index, **donors):
+        if index.snapshot is None or index.snapshot.build.name != self.player.build:
+            raise LoadError("Versão da captura incompatível")
+        if self.identity.entity is not self.player.identity:
+            raise LoadError("Identidade incompatível com a ficha")
+        expected = (LAYOUTS[self.player.build].player_tag
+                    if self.identity.entity.kind == "jogador" else index.snapshot.build.staff_types[1])
+        return preview_names(mem, index, self.identity, expected, **donors)
 
     @property
     def moves(self) -> PreferredMoves:

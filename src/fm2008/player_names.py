@@ -1,0 +1,128 @@
+"""Seletor de nomes existentes e prévia de referências, sem escrita no jogo."""
+
+from dataclasses import dataclass
+from typing import Optional
+
+from .entities import read_text
+from .loader import LoadError, word
+from .player_capture import CaptureReads
+from .search import Entity, Selection
+
+FIELDS = ('first', 'last', 'common')
+OFFSETS = (44, 48, 52)
+
+
+@dataclass(frozen=True)
+class NamePart:
+    pointer: int
+    text: str
+
+
+@dataclass(frozen=True)
+class PlayerNames:
+    first: NamePart
+    last: NamePart
+    common: NamePart
+
+    @property
+    def full_name(self):
+        return ' '.join(filter(None, (self.first.text, self.last.text))) or self.common.text
+
+    @property
+    def pointers(self):
+        return self.first.pointer, self.last.pointer, self.common.pointer
+
+    @classmethod
+    def reload(cls, mem, first, last, common):
+        """RID 748. Resolve novamente os três objetos por ponteiro."""
+        def read(ptr):
+            if type(ptr) is not int or (ptr and not 0x10000 <= ptr <= 0xffffffff - 39):
+                raise LoadError("Ponteiro de nome inválido")
+            ref = word(mem, ptr + 36) if ptr else 0
+            if ref and ref < 0x10000:
+                raise LoadError("Referência de texto inválida")
+            address = word(mem, ref + 8) if ref else 0
+            return NamePart(ptr, read_text(mem, address) if address else '')
+        return cls(read(first), read(last), read(common))
+
+    @classmethod
+    def checked(cls, mem, person, entity):
+        pointers = tuple(word(mem, person + off) for off in OFFSETS)
+        if entity.name_pointers is not None and pointers != entity.name_pointers:
+            raise LoadError("Ponteiro de nome mudou. Refaça a pesquisa.")
+        names = cls.reload(mem, *pointers)
+        if any(getattr(names, key).text != getattr(entity, key) for key in FIELDS):
+            raise LoadError("Nome mudou. Refaça a pesquisa.")
+        return names
+
+
+class NameSelection(Selection):
+    """RIDs 484–495 e 777–779. O resultado identifica o doador pelo slot."""
+    def search(self, query, field):
+        self.clear()
+        if field not in FIELDS:
+            raise ValueError("Componente de nome inválido")
+        text = str(query).strip()
+        digits = text[1:] if text[:1] in ('+', '-') else text
+        if digits.isascii() and digits.isdigit():
+            value = digits.lstrip('0') or '0'
+            if len(value) <= 10 and int(value) <= (2147483648 if text[0] == '-' else 2147483647):
+                return ()
+        return super().search(text, 'jogador', field)
+
+
+@dataclass(frozen=True)
+class NamePreview:
+    before: PlayerNames
+    after: PlayerNames
+    person: int
+
+    def changed_writes(self):
+        """Endereços e quatro bytes por referência alterada, sem gravar."""
+        return tuple((self.person + off, new.to_bytes(4, 'little'))
+                     for off, old, new in zip(OFFSETS, self.before.pointers, self.after.pointers)
+                     if old != new)
+
+
+def preview_names(source, index, identity, expected_tag, /, *, first: Optional[Entity] = None,
+                  last: Optional[Entity] = None, common: Optional[Entity] = None):
+    mem = CaptureReads(source)
+    snap = index.snapshot
+    if snap is None:
+        raise LoadError("Índice sem captura")
+    snap.validate(mem)
+
+    def checked(entity):
+        if index.at(entity.kind, entity.slot) is not entity:
+            raise LoadError("Nome de outra captura")
+        normal = entity.kind == 'jogador'
+        person = entity.ptr + 236 if normal else entity.ptr
+        vector = snap.players_vector if normal else snap.persons_vector
+        if vector and word(mem, vector + 4 * entity.slot) != entity.ptr:
+            raise LoadError("Posição do jogador mudou")
+        if word(mem, person + 20) != entity.id:
+            raise LoadError("Identidade alterada durante a seleção")
+        return PlayerNames.checked(mem, person, entity)
+
+    target = identity.entity
+    before = checked(target)
+    if (identity.person != target.ptr + (236 if target.kind == 'jogador' else 0)
+            or word(mem, target.ptr) != expected_tag
+            or word(mem, identity.person + 80) != target.nation):
+        raise LoadError("Base, tipo ou nacionalidade do jogador mudou")
+    if before.pointers != (identity.first_ptr, identity.last_ptr, identity.common_ptr):
+        raise LoadError("A captura de nomes está desatualizada")
+    parts = []
+    for key, donor in zip(FIELDS, (first, last, common)):
+        if donor is None:
+            parts.append(getattr(before, key))
+            continue
+        if not isinstance(donor, Entity) or donor.kind != 'jogador':
+            raise ValueError("Selecione um jogador da lista original")
+        part = getattr(checked(donor), key)
+        if not part.pointer or not part.text:
+            raise ValueError("Nome indisponível no jogador selecionado")
+        parts.append(part)
+    after = PlayerNames.reload(mem, *(part.pointer for part in parts))
+    mem.verify()
+    return NamePreview(before, after, identity.person)

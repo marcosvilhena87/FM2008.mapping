@@ -26,7 +26,7 @@ FM-024,Idioma,estatica,RID:66 RID:115 RID:168,Trocar idioma e verificar controle
 FM-025,Opções e persistência,estatica,RID:65 RID:68 RID:69 RID:639,Cancelar e confirmar mudança de depuração e escala e reabrir,pendente,-,-
 FM-026,Moeda,estatica,RID:67 RID:1093 RID:1094 RID:1095 RID:1096 RID:1101 RID:422 RID:423,Comparar libra euro e dólar com arredondamento na volta,implementado,src/fm2008/player_info.py,tests/test_player_info.py
 FM-027,Datas e idade,estatica,RID:1097 RID:1099 RID:110 RID:422 RID:423 RID:1141,Conferir aniversário e virada de ano bissexto,implementado,src/fm2008/player_info.py,tests/test_player_info.py
-FM-028,Nome de jogador,estatica,RID:416 RID:417 RID:418,Trocar prenome sobrenome e apelido separadamente,pendente,-,-
+FM-028,Nome de jogador,estatica,RID:416 RID:417 RID:418,Trocar prenome sobrenome e apelido separadamente,implementado,src/fm2008/player_names.py,tests/test_player_names.py
 FM-029,Dados físicos e esportivos,estatica,RID:422 RID:716 RID:714 RID:715 RID:397 RID:408 RID:410,Conferir peso altura reputações seleções CA e PA,implementado,src/fm2008/player_info.py,tests/test_player_info.py
 FM-030,Condição e moral,estatica,RID:422 RID:716 RID:715 RID:397 RID:407 RID:409 RID:410,Comparar fadiga ritmo condição e moral em dois jogadores,implementado,src/fm2008/player_info.py,tests/test_player_info.py
 FM-031,Personalidade,estatica,RID:238 RID:248 RID:263 RID:397 RID:407 RID:422 RID:653 RID:672 RID:673 RID:747 RID:749 RID:786 RID:1085 RID:1178 RID:1232 RID:1233 XML:3018,Verificar oito traços em jogador e técnico,implementado,src/fm2008/personality.py,tests/test_personality.py
