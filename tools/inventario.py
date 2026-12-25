@@ -252,3 +252,55 @@ table(
     "campo v8_0_0 v8_0_1 v8_0_2v1 v8_0_2v2",
     ([name, *(layout[name] for layout in layouts)] for name in sorted(layouts[0])),
 )
+
+
+def attribute_rows():
+    """Cruza controles, bindings, acessores e campos lidos/gravados."""
+    init = D[1112][2]
+    groups = {
+        init[i - 1][1]: init[i - 4][1].split(".")[-1]
+        for i, (_, v) in enumerate(init)
+        if v == ".Add" and ".txtPlayer" in init[i - 1][1]
+    }
+    ui = D[1133][2]
+    bindings = {
+        v.strip("'"): ui[i - 5][1]
+        for i, (op, v) in enumerate(ui)
+        if op == "ldstr" and v != "'Text'"
+    }
+    load, save = D[958][2], D[959][2]
+    loaded = {load[i + 3][1]: v for i, (op, v) in enumerate(load) if op == "ldsfld"}
+    saved = {save[i + 3][1]: v for i, (op, v) in enumerate(save) if op == "ldsfld"}
+    if len(loaded) != 54 or loaded != saved or len(bindings) != 54:
+        raise ValueError("Mapa de atributos divergente")
+    for rid in range(846, 954, 2):
+        _, getter, g = D[rid]
+        _, setter, s = D[rid + 1]
+        name = getter[4:]
+        field = g[1][1]
+        if (
+            setter != "set_" + name
+            or s[-2][1] != field
+            or g[4][0] != "div"
+            or s[4][0] != "mul"
+            or g[3][1] != s[3][1]
+            or g[3][1] != "Config.get_AttributesRangeMultiplier"
+        ):
+            raise ValueError(name)
+        offset = loaded[field]
+        control = bindings[name]
+        yield [
+            name,
+            groups[control],
+            control.split(".")[-1],
+            rid,
+            rid + 1,
+            *(layout[offset] for layout in layouts),
+        ]
+
+
+table(
+    "atributos",
+    "atributo grupo controle leitura escrita v8_0_0 v8_0_1 v8_0_2v1 v8_0_2v2",
+    sorted(attribute_rows(), key=lambda row: row[5]),
+)

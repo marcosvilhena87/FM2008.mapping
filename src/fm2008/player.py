@@ -8,6 +8,7 @@ from typing import Mapping, Optional
 from .loader import CONTRACT, CONTRACT_LINK, LoadError, exact, word
 from .search import Entity, Index
 from .entities import read_text
+from .player_attributes import ATTRIBUTES, PlayerAttributes
 from .player_info import PlayerInfo, read_game_date
 from datetime import date
 
@@ -36,15 +37,6 @@ PosWingBack PosFreeRole PosRightSide PosLeftSide PosCenterSide NewPosLeftDefende
 NewPosCenterDefender NewPosRightDefender NewPosDefCM NewPosMidLeft NewPosMidCenter
 NewPosMidRight NewPosAtcMidLeft NewPosAtcMidCenter NewPosAtcMidRight NewPosAtcCenter
 NewPosWingBL NewPosWingBR""".split()
-ATTRIBUTES = (
-    """Crossing Dribling Finishing Heading LongShots Marking OffTheBall Passing Penalty
-Tackling Creativity GkHandling GkAerialAbility GkCmdOfArea GkCommunication GkKicking
-GkThrowing - Anticipation Decision GkOneOnOnes Positioning GkReflexes FirstTouch
-Technique LeftFoot RightFoot Flair Corner TeamWork WorkRate LongThrows GkEccentricity
-GkRushingOut GkTendencyToPunch Acceleration SetPieces Strength Stamia Pace Jumping
-Influence Dirtiness Balance Bravery Consistency Aggression Agility ImpMatch InjuryProne
-Versatility NaturalFitness Determination Composure Concentration""".split()
-)
 PERSONALITY = "Adaptability Ambition Loyalty Pressure Professional Sportmanship Temperament Controversy".split()
 
 
@@ -147,7 +139,7 @@ class Player:
     suspension: Optional[int]
     detailed: bool
     positions: Optional[Mapping[str, int]] = None
-    attributes: Optional[Mapping[str, int]] = None
+    attributes: Optional[PlayerAttributes] = None
     personality: Optional[Mapping[str, int]] = None
     contract: Optional[Contract] = None
     loan: Optional[LoanContract] = None
@@ -228,7 +220,7 @@ class Player:
             if skills:
                 data = exact(mem, skills + 28, 80)
                 extra["positions"] = _fields(POSITIONS, data[:25])
-                extra["attributes"] = _fields(ATTRIBUTES, data[25:])
+                extra["attributes"] = PlayerAttributes(data[25:])
             traits = word(mem, person + 204)
             if traits:
                 extra["personality"] = _fields(PERSONALITY, exact(mem, traits + 28, 8))

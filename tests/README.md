@@ -36,3 +36,7 @@ Execute `python3 -m unittest discover -s tests` para testar a rejeição de refe
 ## PlayerInfo
 
 [Conversores e mapa de leitura](../docs/player-info.md). test_player_info.py verifica cada campo a partir de player.csv nos perfis comum e híbrido e testa o calendário das quatro builds.
+
+## PlayerAttributes
+
+[Mapa e conversões](../docs/player-attributes.md). O extrator gera atributos.csv a partir do executável. test_player_attributes.py usa esse índice para conferir os 54 atributos. As alterações simuladas são restritas a cópias locais.

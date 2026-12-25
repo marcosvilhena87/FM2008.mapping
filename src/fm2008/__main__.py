@@ -2,6 +2,7 @@ from argparse import ArgumentParser
 import sys
 from .player import Player
 from .player_info import RATES
+from .player_attributes import PROFILES, GROUPS
 from .loader import LoadError, load
 from .windows import game
 from .search import KINDS
@@ -19,7 +20,7 @@ def display(e):
     print(f"{e.kind} [{e.slot}] ID {e.id} | {label} | {e.role}".rstrip(" |"))
 
 
-def display_player(player, currency="GBP"):
+def display_player(player, currency="GBP", scale=20, profile=None, step=None):
     display(player.identity)
     info = player.info
     print("Nação", player.nation.name if player.nation else "não identificada")
@@ -58,9 +59,31 @@ def display_player(player, currency="GBP"):
     states = {True: "sim", False: "não", None: "indeterminado"}
     print(f"Lesão {states[player.is_injured]} | Suspensão {states[player.is_banned]}")
     if player.detailed:
+        attrs = player.attributes
+        if attrs is not None:
+            if profile:
+                attrs = attrs.profile(profile, scale)
+                spec = PROFILES[profile]
+                print(
+                    f"Simulação local {profile} | CA alvo {spec.ca} | PA alvo {spec.pa}"
+                )
+            elif step is not None:
+                attrs = attrs.adjust(step, scale)
+                print(f"Simulação local {step:+d}")
+            print(f"Atributos (escala {scale})")
+            for group, label in zip(
+                GROUPS, ("Técnicos", "Mentais", "Físicos", "Goleiro")
+            ):
+                print(
+                    label,
+                    " ".join(
+                        f"{k}={v}" for k, v in attrs.display(scale, group).items()
+                    ),
+                )
+        else:
+            print("Atributos indisponíveis")
         for label, values in (
             ("Posições", player.positions),
-            ("Atributos", player.attributes),
             ("Personalidade", player.personality),
         ):
             print(
@@ -109,7 +132,21 @@ def main(argv=None):
         type=str.upper,
         help="Moeda da ficha (padrão GBP)",
     )
+    parser.add_argument(
+        "--escala", type=int, choices=(20, 100), help="Escala dos atributos (padrão 20)"
+    )
+    sim = parser.add_mutually_exclusive_group()
+    sim.add_argument(
+        "--perfil", choices=tuple(PROFILES), help="Simular perfil sem gravar"
+    )
+    sim.add_argument(
+        "--ajuste", type=int, choices=(-1, 1), help="Simular ajuste coletivo sem gravar"
+    )
     args = parser.parse_args(argv)
+    if (args.escala or args.perfil or args.ajuste) and (
+        args.player is None or args.resumido
+    ):
+        parser.error("Atributos exigem --player sem --resumido")
     if args.moeda and args.player is None:
         parser.error("--moeda requer --player")
     if args.resumido and args.player is None:
@@ -144,6 +181,9 @@ def main(argv=None):
                 display_player(
                     Player.from_id(mem, index, args.player, detailed=not args.resumido),
                     args.moeda or "GBP",
+                    args.escala or 20,
+                    args.perfil,
+                    args.ajuste,
                 )
             if args.atual:
                 display(current_entity(mem, result, index))
