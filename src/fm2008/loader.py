@@ -104,6 +104,13 @@ class Snapshot:
     players: tuple[int, ...]
     persons: tuple[int, ...]
     staff_indices: tuple[int, ...]
+    nations: tuple[int, ...] = ()
+    headers: tuple[tuple[int, int, int], ...] = ()
+
+    def validate(self, mem):
+        for address, ptr, count in self.headers:
+            if header(mem, address) != (ptr, count):
+                raise LoadError("A partida mudou durante a carga")
 
 
 def exact(mem, address, size):
@@ -126,7 +133,7 @@ def header(mem, addr):
     return ptr, count
 
 
-def locate(mem, build):
+def locate(mem, build, include_nations=False):
     signatures = {
         pack("<I", marker): (name, tag)
         for name, (marker, tag) in (
@@ -135,6 +142,12 @@ def locate(mem, build):
             ("persons", build.persons),
         )
     }
+    if include_nations:
+        # RID 505. Nas quatro builds a assinatura fica 56 após a das ligas.
+        signatures[pack("<I", build.leagues[0] + 56)] = (
+            "nations",
+            build.leagues[1] + 420,
+        )
     found = {}
     tail, end = b"", None
     for start, block in mem.blocks():
@@ -165,10 +178,15 @@ def locate(mem, build):
 
 
 def load(
-    mem: Memory, version: str, private: int, progress=lambda step, name: None
+    mem: Memory,
+    version: str,
+    private: int,
+    progress=lambda step, name: None,
+    *,
+    include_nations=False,
 ) -> Snapshot:
     build = identify(version, private)
-    addresses = locate(mem, build)
+    addresses = locate(mem, build, include_nations)
     initial = {name: header(mem, addr) for name, addr in addresses.items()}
     groups = {}
     staff = []
@@ -186,8 +204,17 @@ def load(
                     staff.append(i)
         if step < 4:
             progress(step, name)
-    for name, addr in addresses.items():
-        if header(mem, addr) != initial[name]:
-            raise LoadError("A partida mudou durante a carga")
+    if "nations" in initial:
+        ptr, count = initial["nations"]
+        groups["nations"] = tuple(
+            x for x, in iter_unpack("<I", exact(mem, ptr, count * 4))
+        )
+    result = Snapshot(
+        build,
+        staff_indices=tuple(staff),
+        headers=tuple((addr, *initial[name]) for name, addr in addresses.items()),
+        **groups,
+    )
+    result.validate(mem)
     progress(4, "persons")
-    return Snapshot(build, staff_indices=tuple(staff), **groups)
+    return result

@@ -1,7 +1,7 @@
 id,funcionalidade,origem,referencias,cenario,estado,implementacao,teste
 FM-001,Carregamento,estatica,XML:btnLoad XML:0005 XML:0007 RID:132 RID:585 RID:137 RID:584 RID:586 RID:587 RID:590 RID:591 RID:607 RID:608 RID:609 RID:1176,Comparar abertura com o jogo fechado e com partida ativa,implementado,src/fm2008/windows.py,tests/test_loader.py
 FM-002,Versão,estatica,XML:0001 XML:0002 XML:0004 RID:960,Registrar identificação e reação a versão desconhecida,implementado,src/fm2008/loader.py,tests/test_loader.py
-FM-003,Pesquisa principal,estatica,XML:0034 XML:0037 RID:89 RID:94 RID:95 RID:104 RID:106 RID:107,Comparar nome e ID de jogadores clubes e técnicos incluindo homônimos e separar nações do seletor,pendente,-,-
+FM-003,Pesquisa principal,estatica,XML:0034 XML:0037 RID:89 RID:94 RID:95 RID:104 RID:106 RID:107 RID:764 RID:770 RID:774 RID:775 RID:982 RID:984 RID:997 RID:1184 RID:1185,Comparar nome e ID de jogadores clubes e técnicos incluindo homônimos e separar nações do seletor,implementado,src/fm2008/search.py,tests/test_search.py
 FM-004,Identificação do jogador,estatica,XML:0014 RID:422 RID:423,Conferir dois jogadores com mesmo nome e IDs distintos,pendente,-,-
 FM-005,Goleiros e posições,estatica,XML:0016 XML:btnPositionGK XML:btnPositionDC RID:394 RID:395 RID:1133,Comparar goleiro e zagueiro e registrar posições secundárias,pendente,-,-
 FM-006,Movimentos preferidos,estatica,XML:0017 RID:17 RID:19 RID:20,Comparar listas vazia e múltipla,pendente,-,-
@@ -15,9 +15,9 @@ FM-013,Perfis de jogador,estatica,XML:btnPlayerLegend XML:btnPlayerPoor RID:1123
 FM-014,Insatisfação,estatica,XML:btnClearUnhappy XML:2001 RID:269 RID:275 RID:276,Conferir efeito sobre motivos simultâneos em cópia,pendente,-,-
 FM-015,Progresso e erros,estatica,RID:133 RID:134 RID:135 RID:136 RID:137 RID:583 RID:611,Comparar fim da carga e falha antes de liberar edição,implementado,src/fm2008/loader.py,tests/test_loader.py
 FM-016,Salvar painel,estatica,RID:131 RID:5,Alterar duas telas e conferir qual persiste ao salvar,pendente,-,-
-FM-017,Selecionar e limpar resultados,estatica,RID:108 RID:166 RID:167,Selecionar dois resultados e conferir ambas as listas após limpar,pendente,-,-
-FM-018,Seletor auxiliar,estatica,RID:484 RID:485 RID:486 RID:495 RID:496,Pesquisar nação por ID e nome e comparar aceitar com cancelar,pendente,-,-
-FM-019,Objeto atual do jogo,estatica,RID:169 RID:1098,Alternar jogador equipe nação e liga no jogo e consultar a tela atual,pendente,-,-
+FM-017,Selecionar e limpar resultados,estatica,RID:108 RID:166 RID:167,Selecionar dois resultados e conferir ambas as listas após limpar,implementado,src/fm2008/search.py,tests/test_search.py
+FM-018,Seletor auxiliar,estatica,RID:484 RID:485 RID:486 RID:495 RID:496 RID:513 RID:514 RID:777 RID:778 RID:779,Pesquisar nação por ID e nome e comparar aceitar com cancelar,implementado,src/fm2008/search.py,tests/test_search.py
+FM-019,Objeto atual do jogo,estatica,RID:169 RID:1098 RID:297 RID:515 RID:773 RID:781 RID:1003 RID:1005,Alternar jogador equipe nação e liga no jogo e consultar a tela atual,implementado,src/fm2008/entities.py,tests/test_search.py
 FM-020,Árvore e navegação,estatica,RID:109 RID:110 RID:116 RID:170 RID:171,Testar extremos da árvore e troca de entidade na mesma seção,pendente,-,-
 FM-021,Links de contexto,estatica,RID:1090 RID:1091 RID:1092,Comparar cabeçalho com e sem clube nação ou liga,pendente,-,-
 FM-022,Janela e bandeja,estatica,RID:138 RID:142 RID:147 RID:165,Mover minimizar restaurar e fechar,pendente,-,-

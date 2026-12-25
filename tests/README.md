@@ -24,3 +24,7 @@ Execute `python3 -m unittest discover -s tests` para testar a rejeição de refe
 ## Carregamento
 
 [Guia e critérios por build](../docs/carregamento.md). Os testes de integração nativa são executados somente no Windows.
+
+## Pesquisa
+
+[Consulta e API](../docs/pesquisa.md). test_search.py percorre a carga, decodificação, indexação e consulta sobre dados sintéticos nas quatro builds. Inclui homônimos, perfis híbridos, dados parciais, troca de captura e CLI.

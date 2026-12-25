@@ -1,0 +1,168 @@
+"""Leitura das identidades e referências do editor original."""
+
+from functools import lru_cache
+from .loader import LoadError, exact, word
+from .search import Entity, Index
+
+# RIDs 991–994 e 1098: tipos da equipe de clube, seleção e tela atual.
+PROFILES = {
+    "v8_0_0": (22478172, 22606716, 0x023DD7CC),
+    "v8_0_1": (22638220, 22767268, 0x019043DC),
+    "v8_0_2v1": (22715916, 22848852, 0x0191C57C),
+    "v8_0_2v2": (22715916, 22848868, 0x0191C57C),
+}
+
+
+def read_text(mem, ptr):
+    """UTF-16LE com terminador alinhado e limite de 512 unidades."""
+    data = bytearray()
+    while len(data) < 1024:
+        # Não atravessar a fronteira de página depois do terminador.
+        at = ptr + len(data)
+        size = min(32, 4096 - at % 4096, 1024 - len(data))
+        if at % 2:
+            raise LoadError("Texto desalinhado")
+        block = exact(mem, at, size)
+        for j in range(0, len(block), 2):
+            if block[j : j + 2] == b"\0\0":
+                data.extend(block[:j])
+                return data.decode("utf-16-le")
+        data.extend(block)
+    raise LoadError("Nome sem terminador")
+
+
+def current_entity(mem, snapshot, index):
+    if index.snapshot is not snapshot:
+        raise LoadError("Índice de outra captura")
+    snapshot.validate(mem)
+    return index.current(word(mem, PROFILES[snapshot.build.name][2]))
+
+
+def build_index(mem, snapshot):
+    snapshot.validate(mem)
+    club_type, nation_type, _ = PROFILES[snapshot.build.name]
+    rows = []
+    issues = []
+    nations = {}
+    owners = {}
+    errors = (LoadError, OSError, UnicodeError)
+
+    @lru_cache(maxsize=32768)
+    def text(ref):
+        if not ref:
+            return ""
+        address = word(mem, ref + 8)
+        return read_text(mem, address) if address else ""
+
+    @lru_cache(maxsize=32768)
+    def person_name(ptr):
+        return text(word(mem, ptr + 36)) if ptr else ""
+
+    def person(kind, slot, ptr, role):
+        base = ptr + 236 if kind == "jogador" else ptr
+        first, last, common = (person_name(word(mem, base + n)) for n in (44, 48, 52))
+        nation = word(mem, base + 80)
+        if nation:
+            nations.setdefault(nation, None)
+        rows.append(
+            Entity(
+                kind,
+                word(mem, base + 20),
+                ptr,
+                slot,
+                " ".join(filter(None, (first, last))) or common,
+                first=first,
+                last=last,
+                common=common,
+                role=role,
+                nation=nation,
+            )
+        )
+
+    def attempt(kind, slot, func, *args):
+        try:
+            func(*args)
+        except errors as exc:
+            issues.append((kind, slot, str(exc)))
+
+    def staff(slot, ptr):
+        tag = word(mem, ptr)
+        roles = ("tecnico", "jogador-tecnico", "treinador-humano")
+        if tag not in snapshot.build.staff_types:
+            raise LoadError("Tipo de pessoa alterado")
+        person("comissao", slot, ptr, roles[snapshot.build.staff_types.index(tag)])
+
+    def team(slot, ptr):
+        tag = word(mem, ptr)
+        if tag not in (club_type, nation_type):
+            raise LoadError("Tipo de equipe desconhecido")
+        owner = word(mem, ptr + 56)
+        if not owner:
+            raise LoadError("Equipe sem vínculo")
+        kind = "clube" if tag == club_type else "nacao"
+        if (kind, owner) not in owners:
+            name = text(word(mem, owner + 40))
+            short = text(word(mem, owner + 56)) if kind == "clube" else ""
+            nation = word(mem, owner + 220) if kind == "clube" else 0
+            if nation:
+                nations.setdefault(nation, None)
+            if kind == "nacao":
+                nations.setdefault(owner, None)
+            else:
+                rows.append(
+                    Entity(
+                        kind,
+                        word(mem, owner + 20),
+                        owner,
+                        slot,
+                        name or short,
+                        short,
+                        nation=nation,
+                    )
+                )
+            owners[kind, owner] = (name or short, short)
+        name, short = owners[kind, owner]
+        rows.append(
+            Entity(
+                "equipe",
+                word(mem, ptr + 20),
+                ptr,
+                slot,
+                name,
+                short,
+                role=kind,
+                owner=owner,
+                league=word(mem, ptr + 84),
+            )
+        )
+
+    def simple(kind, slot, ptr, field):
+        rows.append(
+            Entity(kind, word(mem, ptr + 20), ptr, slot, text(word(mem, ptr + field)))
+        )
+
+    for i, p in enumerate(snapshot.players[:-1]):
+        if p:
+            attempt("jogador", i, person, "jogador", i, p, "jogador")
+    for i in snapshot.staff_indices:
+        attempt("comissao", i, staff, i, snapshot.persons[i])
+    for i, p in enumerate(snapshot.teams[:-1]):
+        if p:
+            attempt("equipe", i, team, i, p)
+    for i, p in enumerate(snapshot.leagues[:-1]):
+        if p:
+            attempt("liga", i, simple, "liga", i, p, 60)
+    for i, p in enumerate(snapshot.nations[:-1]):
+        if p:
+            nations[p] = i
+    next_slot = len(snapshot.nations)
+    for p, slot in nations.items():
+        if slot is None:
+            slot = next_slot
+            next_slot += 1
+        attempt("nacao", slot, simple, "nacao", slot, p, 40)
+
+    snapshot.validate(mem)
+    if not rows and issues:
+        raise LoadError("Nenhuma identidade legível: " + issues[0][2])
+    return Index(rows, issues, snapshot=snapshot)
