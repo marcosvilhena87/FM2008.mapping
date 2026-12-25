@@ -299,7 +299,11 @@ def main(argv=None):
         "--nome", nargs=2, action="append", default=[], metavar=("CAMPO", "ID_ORIGEM"),
         help="Prévia local de prenome, sobrenome ou apelido de outro jogador por ID",
     )
+    parser.add_argument("--remover-lesao", action="store_true", help="Simular remoção de lesão")
+    parser.add_argument("--remover-suspensao", action="store_true", help="Simular remoção de suspensão")
     args = parser.parse_args(argv)
+    if (args.remover_lesao or args.remover_suspensao) and args.player is None:
+        parser.error("Remoção individual exige --player")
     fields = {"prenome": "first", "sobrenome": "last", "apelido": "common"}
     donors = {}
     for field, raw in args.nome:
@@ -373,6 +377,16 @@ def main(argv=None):
                     index,
                     args.movimento,
                 )
+                if args.remover_lesao or args.remover_suspensao:
+                    preview = shot.preview_status(
+                        injured=False if args.remover_lesao else None,
+                        banned=False if args.remover_suspensao else None)
+                    plan = preview.status_plan(mem, index)
+                    print(f"Prévia local sem gravação | {len(plan)} byte(s) alterado(s)")
+                    if args.remover_lesao:
+                        print("Lesão |", shot.status.describe(shot.status.injury))
+                    if args.remover_suspensao:
+                        print("Suspensão |", shot.status.describe(shot.status.suspension))
                 if donors:
                     selected = {}
                     for key, player_id in donors.items():

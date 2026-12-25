@@ -2,6 +2,7 @@
 
 from .contracts import Contract, LoanContract
 from .player import Player, PlayerSnapshot
+from .player_status import PlayerStatus, StatusFlag
 from .player_names import NamePart, PlayerNames, NameSelection, NamePreview
 from .player_capture import PlayerIdentity, SkillsSnapshot
 from .relations import Relation, Relations
@@ -22,6 +23,8 @@ __all__ = [
     "NamePreview",
     "PlayerIdentity",
     "PlayerSnapshot",
+    "PlayerStatus",
+    "StatusFlag",
     "SkillsSnapshot",
     "Relation",
     "Relations",

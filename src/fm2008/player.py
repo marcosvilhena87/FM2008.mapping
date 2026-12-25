@@ -8,7 +8,8 @@ from .personality import PERSONALITY, Personality
 from typing import Optional
 
 from .contracts import Contract, LoanContract, read_contracts
-from .loader import LoadError, exact, word
+from .loader import LoadError, word
+from .player_status import PlayerStatus
 from .search import Entity, Index
 from .player_names import PlayerNames, NamePart, preview_names
 from .player_attributes import ATTRIBUTES, PlayerAttributes
@@ -34,12 +35,6 @@ LAYOUTS = {
     "v8_0_2v1": PATCH_802,
     "v8_0_2v2": PATCH_802,
 }
-
-
-def _flag(mem, block, offset, tag):
-    if not block or word(mem, block + offset - 8) != tag:
-        return None
-    return exact(mem, block + offset, 1)[0]
 
 
 @dataclass(frozen=True)
@@ -145,10 +140,7 @@ class Player:
             return PlayerNames.checked(mem, person, entity).pointers
 
         pointers = validate()
-        # No híbrido +48 é o sobrenome, mesmo se os bytes imitarem marcadores.
-        block = 0 if hybrid else word(mem, p + 48)
-        injury = _flag(mem, block, 20, layout.injury_tag)
-        suspension = _flag(mem, block, 32, layout.suspension_tag)
+        status = PlayerStatus.read(mem, p, hybrid, layout)
         info = PlayerInfo.read(mem, p, hybrid)
         game_date = read_game_date(mem, build.name)
         nations = index.resolve(entity.nation, "nacao") if entity.nation else ()
@@ -174,8 +166,8 @@ class Player:
             build.name,
             nation,
             info,
-            injury,
-            suspension,
+            status.injury.raw,
+            status.suspension.raw,
             detailed,
             game_date=game_date,
             **extra
@@ -185,6 +177,7 @@ class Player:
             player.contract.clubs(index) if player.contract else (),
             player.loan.clubs(index) if player.loan else (),
             tuple(r.targets(index) for r in player.relations) if detailed else None,
+            status,
         )
 
 
@@ -199,6 +192,19 @@ class PlayerSnapshot:
     contract_clubs: tuple[Entity, ...]
     loan_clubs: tuple[Entity, ...]
     relation_targets: Optional[tuple[tuple[Entity, ...], ...]]
+
+    status: PlayerStatus
+
+    def preview_status(self, *, injured=None, banned=None):
+        """Mantém a evidência inicial mesmo após várias ações locais."""
+        return replace(self, player=self.player.preview_status(injured=injured, banned=banned))
+
+    def status_plan(self, mem, index):
+        fresh = self.read(mem, index, self.player.identity, detailed=False)
+        if (fresh.identity != self.identity or fresh.player.build != self.player.build
+                or fresh.status != self.status):
+            raise LoadError("Identidade ou estados mudaram. Refaça a captura.")
+        return self.status.differences(self.player)
 
     @property
     def names(self) -> PlayerNames:
