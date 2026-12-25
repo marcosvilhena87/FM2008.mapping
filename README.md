@@ -2,10 +2,11 @@
 
 Reconstrução modernizada do editor FMRTE 2008 para Football Manager 2008. O objetivo é preservar os comportamentos observáveis por versão e identificar separadamente cada extensão.
 
-**Fase 00.1 · Estrutura inicial** — 14 itens com evidência de interface, nenhum comportamento homologado. Ainda não há editor executável.
+**Fase 00.2 · Inventário estático** — 59 cenários documentados. A validação com o jogo está pendente. Ainda não há editor executável.
 
 ## Guia do projeto
 
+- [Inventário funcional e índices de evidência](docs/inventario.md)
 - [Referência e escopo](docs/referencia.md)
 - [Matriz de rastreabilidade](docs/matriz.csv)
 - [Método de investigação](docs/metodo.md)
@@ -16,7 +17,7 @@ Reconstrução modernizada do editor FMRTE 2008 para Football Manager 2008. O ob
 
 | Fase | Entrega | Critério de conclusão |
 | --- | --- | --- |
-| 00.2 | Inventário completo | Classificar menus, ações e recursos dos dois idiomas e registrar divergências |
+| 00.2 | Inventário estático concluído | Conferir os índices e as divergências documentadas |
 | 01 | Carregamento | Reproduzir detecção e falhas por versão em modo de leitura |
 | 02 | Pesquisa | Comparar resultados por nome e ID para cada entidade |
 | 03 | Entidades | Conferir campos, relações e conversões por versão |

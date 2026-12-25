@@ -5,3 +5,18 @@ Execute `python3 tools/validar.py` com Python 3.9 ou posterior. A verificação 
 Para FM-003, prepare dois jogadores homônimos, um clube e uma nação. Registre os resultados da referência para nome completo, ID individual e consulta sem resultado. Compare conjuntos de IDs, ordem e contagem. Repita após trocar de partida para detectar índices obsoletos.
 
 Separe testes unitários com dados sintéticos, integração por versão e comparação manual com o editor. Vincule cada teste ao ID correspondente.
+
+## Reproduzir a auditoria estática da Fase 00.2
+
+Use uma cópia da [revisão de referência](https://github.com/marcosvilhena87/FMRTE2008/tree/cac57cad924126c40d4a7afdcc79fb1e4ffe22de) em local/FMRTE2008. O extrator confere os identificadores Git do executável, dos dois XML de idioma e de config.xml. Para a barra compara apenas nomes de arquivos. A contagem de registros em validar.py corresponde a esta revisão.
+
+```sh
+python3 -m pip install dnfile==0.18.0 dncil==1.0.2
+python3 tools/inventario.py local/FMRTE2008 local/indices
+diff -ru docs/indices local/indices
+python3 tools/validar.py
+```
+
+A extração lê metadados e instruções sem iniciar o aplicativo. O validador da matriz usa somente a biblioteca padrão. Ele confere os índices, os vínculos e os estados. Não valida a semântica dos manipuladores.
+
+Execute `python3 -m unittest discover -s tests` para testar a rejeição de referências ausentes, duplicação de IDs e promoção prematura de estado em cópias temporárias.

@@ -1,0 +1,213 @@
+"""Extrai índices estáticos da revisão documentada, sem executar o editor."""
+
+from pathlib import Path
+import csv
+import hashlib
+import sys
+import xml.etree.ElementTree as ET
+
+import dnfile
+from dncil.cil.body.reader import read_method_body_from_bytes
+
+source = Path(sys.argv[1])
+out = Path(sys.argv[2])
+out.mkdir(parents=True, exist_ok=True)
+for name, expected in {
+    "FMRTE.exe": "2b156045198cc43e6314301a3799ef6d15756a7d",
+    "Languages/english.xml": "b0824c3895cd0bb4393ec82eb2a150e3692af5bb",
+    "Languages/portugues.xml": "1e190b3f6695b92e91a701f1b3c59530fda083bc",
+    "config.xml": "0592c3e7f58922f64d6c48205ade2f524d731505",
+}.items():
+    data = (source / name).read_bytes()
+    if hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest() != expected:
+        raise SystemExit(f"Revisão diferente em {name}")
+
+pe = dnfile.dnPE(str(source / "FMRTE.exe"))
+t = pe.net.mdtables
+owner = {
+    id(m.row): str(c.TypeName) for c in t.TypeDef for m in c.MethodList + c.FieldList
+}
+
+
+def token(v):
+    if not hasattr(v, "value"):
+        return str(v or "")
+    n = v.value >> 24
+    i = v.value & 0xFFFFFF
+    if n == 112:
+        return repr(pe.net.user_strings.get(i).value)
+    r = t.tables[n].rows[i - 1]
+    return (
+        owner.get(id(r), "") + "." + str(getattr(r, "Name", getattr(r, "TypeName", "")))
+    )
+
+
+D = {}
+refs, calls = {}, {}
+for i, m in enumerate(t.MethodDef, 1):
+    if not m.Rva:
+        continue
+    b = read_method_body_from_bytes(pe.get_data(m.Rva))
+    for x in b.instructions:
+        op = x.opcode.name
+        if (
+            op in ("ldftn", "ldvirtftn", "call", "callvirt", "newobj")
+            and x.operand.value >> 24 == 6
+        ):
+            index = refs if op.startswith("ld") else calls
+            index.setdefault(x.operand.value & 0xFFFFFF, set()).add(i)
+    D[i] = (
+        owner[id(m)],
+        str(m.Name),
+        [(x.opcode.name, token(x.operand)) for x in b.instructions],
+    )
+
+
+def table(name, header, rows):
+    with (out / (name + ".csv")).open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(header.split())
+        writer.writerows(rows)
+
+
+def compact(values):
+    return " ".join(dict.fromkeys(values)) or "-"
+
+
+def sources(opcodes):
+    result = {}
+    for rid, (cls, method, body) in D.items():
+        for op, value in body:
+            if op in opcodes:
+                result.setdefault(value, set()).add(rid)
+    return result
+
+
+def ids(index, key):
+    return compact(str(x) for x in sorted(index.get(key, [])))
+
+
+strings = sources({"ldstr"})
+fields = sources({"ldfld", "ldflda", "stfld"})
+ui = {c for c, m, b in D.values() if m == "InitializeComponent"}
+events, methods, controls, props = [], [], [], []
+for rid, (c, m, b) in D.items():
+    key = rid
+    methods.append([rid, c, m, len(b), ids(refs, key), ids(calls, key)])
+    if c in ui and (key in refs or "Click" in m.split("_")[-1]):
+        events.append(
+            [
+                rid,
+                c,
+                m,
+                ids(refs, key),
+                "vazio" if len(b) == 1 and b[0][0] == "ret" else "corpo",
+                compact(
+                    v
+                    for o, v in b
+                    if o in ("call", "callvirt", "newobj") and not v.startswith(".")
+                ),
+                compact(
+                    v.split(".", 1)[1]
+                    for o, v in b
+                    if o == "ldfld" and v.startswith(c + ".")
+                ),
+            ]
+        )
+    if m == "InitializeComponent":
+        for field in dict.fromkeys(
+            v for o, v in b if o == "stfld" and v.startswith(c + ".")
+        ):
+            controls.append([c, field.split(".", 1)[1], rid, ids(fields, field)])
+for row in t.TypeDef:
+    c = str(row.TypeName)
+    access = {str(x.row.Name): x.row_index for x in row.MethodList}
+    for prop in sorted({m[4:] for m in access if m.startswith(("get_", "set_"))}):
+        props.append(
+            [
+                c,
+                prop,
+                access.get("get_" + prop, "-"),
+                access.get("set_" + prop, "-"),
+                ids(strings, repr(prop)),
+            ]
+        )
+table("metodos", "rid tipo metodo instrucoes delegados_em chamadas_em", methods)
+table(
+    "eventos",
+    "rid tipo metodo delegados_em corpo chamadas_internas campos_lidos",
+    events,
+)
+table("campos_ui", "tipo campo inicializador usos", controls)
+table("propriedades", "tipo propriedade leitura escrita literal_em", props)
+
+
+def language(name):
+    items = ET.parse(source / "Languages" / (name + ".xml")).iter("DictionaryEntry")
+    keys = [x.attrib["key"] for x in items]
+    if len(keys) != len(set(keys)):
+        raise ValueError("Chave duplicada")
+    return set(keys)
+
+
+en, pt = language("english"), language("portugues")
+names = {x[1] for x in controls}
+table(
+    "idiomas",
+    "chave ingles portugues literal_em campo_homonimo",
+    (
+        [
+            k or "(vazia)",
+            int(k in en),
+            int(k in pt),
+            ids(strings, repr(k)) if k else "-",
+            int(k in names),
+        ]
+        for k in sorted(en | pt)
+    ),
+)
+table("recursos", "recurso", ([str(x.Name)] for x in t.ManifestResource))
+
+table(
+    "barra",
+    "arquivo literal_em",
+    (
+        [
+            p.name,
+            ids(
+                strings,
+                repr(chr(92) + "images" + chr(92) + "toolbar" + chr(92) + p.name),
+            ),
+        ]
+        for p in sorted((source / "images" / "toolbar").iterdir())
+        if p.is_file()
+    ),
+)
+
+shortcuts = []
+for rid in range(22, 31):
+    _, method, body = D[rid]
+    mask = next(int(v) for op, v in body if op.startswith("ldc"))
+    shortcuts.append(
+        [
+            rid,
+            method,
+            "marcar",
+            compact(str(4000 + i) for i in range(64) if mask & (1 << i)),
+        ]
+    )
+for rid in range(379, 394):
+    _, method, body = D[rid]
+    shortcuts.append(
+        [
+            rid,
+            method,
+            "valor 20",
+            compact(
+                v.split(".")[1]
+                for op, v in body
+                if op == "ldfld" and v.startswith("playersPositions.txt")
+            ),
+        ]
+    )
+table("atalhos", "rid metodo efeito alvos", shortcuts)

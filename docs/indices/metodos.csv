@@ -1,0 +1,1376 @@
+rid,tipo,metodo,instrucoes,delegados_em,chamadas_em
+1,commonUserControl,Dispose,12,-,8 183 211 230 237 265 370 396 560 562 1087 1111 1135 1147 1156
+2,commonUserControl,InitializeComponent,7,-,3
+3,commonUserControl,.ctor,5,-,10 185 213 232 239 267 372 398 542 564 1079 1113 1137 1149 1158
+4,commonUserControl,load,1,-,117 118 119 120 121 122 123 124 125 126 127 128 129 130
+5,commonUserControl,save,1,-,131 1152
+6,commonUserControl,unLoad,1,-,-
+7,commonUserControl,loadLang,3,-,19 205 234 263 279 394 422 577 1083 1133 1138 1154 1161
+8,playersPrefMoves,Dispose,12,-,-
+9,playersPrefMoves,InitializeComponent,865,-,10
+10,playersPrefMoves,.ctor,5,-,125
+11,playersPrefMoves,btnSelectAllPrefMoves_Click,3,9,-
+12,playersPrefMoves,btnDeselectAllPrefMoves_Click,3,9,-
+13,playersPrefMoves,selectAll,19,-,11
+14,playersPrefMoves,deselectAll,19,-,12 19
+15,playersPrefMoves,getPrefMovesValue,58,-,20
+16,playersPrefMoves,setPrefMovesValue,27,-,19 22 23 24 25 26 27 28 29 30
+17,playersPrefMoves,fillPrefMoves,347,-,18
+18,playersPrefMoves,initPlayersPrefMoves,23,-,19
+19,playersPrefMoves,load,33,-,-
+20,playersPrefMoves,save,10,-,-
+21,playersPrefMoves,BitArrayToByteArray,68,-,15
+22,playersPrefMoves,btnPresetIker_Click,4,9,-
+23,playersPrefMoves,btnPresetDaniAlves_Click,4,9,-
+24,playersPrefMoves,btnPresetCarvalho_Click,5,9,-
+25,playersPrefMoves,btnPresetTerry_Click,4,9,-
+26,playersPrefMoves,btnPresetFabregas_Click,5,9,-
+27,playersPrefMoves,btnPresetKaka_Click,5,9,-
+28,playersPrefMoves,btnPresetRonaldo_Click,4,9,-
+29,playersPrefMoves,btnPresetMessi_Click,4,9,-
+30,playersPrefMoves,btnPresetRooney_Click,5,9,-
+31,clickableLabel,Dispose,12,-,-
+32,clickableLabel,InitializeComponent,100,-,55
+33,clickableLabel,get_Index,3,-,60
+34,clickableLabel,set_Index,4,-,84 1091 1092
+35,clickableLabel,get_Type,3,-,-
+36,clickableLabel,set_Type,4,-,84 1091 1092
+37,clickableLabel,get_Clickable,3,-,60
+38,clickableLabel,set_Clickable,4,-,84 1090 1091 1092
+39,clickableLabel,get_LabelText,4,-,110 1089 1090 1091 1092
+40,clickableLabel,set_LabelText,5,-,84 86 110 1089 1090 1091 1092
+41,clickableLabel,get_LabelFont,4,-,-
+42,clickableLabel,set_LabelFont,5,-,84
+43,clickableLabel,get_LabelForeColor,4,-,-
+44,clickableLabel,set_LabelForeColor,5,-,84
+45,clickableLabel,get_LabelLinkColor,4,-,-
+46,clickableLabel,set_LabelLinkColor,5,-,84 1089 1090 1091 1092
+47,clickableLabel,get_LabelMouseHoverColor,4,-,-
+48,clickableLabel,set_LabelMouseHoverColor,5,-,84 1089 1090 1091 1092
+49,clickableLabel,get_LabelLinkBehavior,4,-,-
+50,clickableLabel,set_LabelLinkBehavior,5,-,84 1089 1090 1091 1092
+51,clickableLabel,get_LabelBackColor,4,-,-
+52,clickableLabel,set_LabelBackColor,5,-,84
+53,clickableLabel,get_LabelTextAlign,4,-,-
+54,clickableLabel,set_LabelTextAlign,5,-,84
+55,clickableLabel,.ctor,5,-,84
+56,clickableLabel,get_LabelLinkArea,4,-,-
+57,clickableLabel,set_LabelLinkArea,5,-,84 1089 1090 1091 1092
+58,clickableLabel,get_LabelAutoSize,4,-,-
+59,clickableLabel,set_LabelAutoSize,5,-,84
+60,clickableLabel,label_LinkClicked,16,32,-
+61,clickableLabel,label_MouseMove,7,32,-
+62,frmOptions,Dispose,12,-,-
+63,frmOptions,InitializeComponent,394,-,64
+64,frmOptions,.ctor,9,-,168
+65,frmOptions,frmOptions_Load,43,63,-
+66,frmOptions,loadAllLangNames,118,-,65
+67,frmOptions,loadAllCurrenciesNames,13,-,65
+68,frmOptions,btnOtpOk_Click,37,63,-
+69,frmOptions,btnOpCancel_Click,4,63,-
+70,frmOptions,cmbLang_SelectedIndexChanged,1,63,-
+71,frmOptions,chkDebug_CheckedChanged,1,63,-
+72,Resources,.ctor,3,-,-
+73,Resources,get_ResourceManager,14,-,-
+74,Resources,get_Culture,2,-,-
+75,Resources,set_Culture,3,-,-
+76,frmLoading,Dispose,12,-,-
+77,frmLoading,InitializeComponent,137,-,78
+78,frmLoading,.ctor,5,-,-
+79,frmLoading,frmLoading_Load,1,77,-
+80,frmLoading,closeMe,7,-,-
+81,frmLoading,startLoading,9,-,-
+82,frmLoading,setLoadText,5,-,-
+83,frmMain,Dispose,12,-,-
+84,frmMain,InitializeComponent,2321,-,85
+85,frmMain,.ctor,5,-,499
+86,frmMain,Form1_Load,84,84,-
+87,frmMain,button1_Click,68,-,-
+88,frmMain,button3_Click,1,-,-
+89,frmMain,btnSearch_Click,31,84,-
+90,frmMain,searchNationsByID,62,-,-
+91,frmMain,searchClubByID,63,-,94
+92,frmMain,searchPlayersByID,63,-,94
+93,frmMain,searchStaffByID,63,-,94
+94,frmMain,searchByID,10,-,89
+95,frmMain,searchByName,75,-,89
+96,frmMain,workerSearchStaff_RunWorkerCompleted,33,95,-
+97,frmMain,workerSearchNations_RunWorkerCompleted,5,-,-
+98,frmMain,workerSearchPlayers_RunWorkerCompleted,33,95,-
+99,frmMain,workerSearchClubs_RunWorkerCompleted,33,95,-
+100,frmMain,workerSearchNations_DoWork,3,-,-
+101,frmMain,workerSearchPlayers_DoWork,3,95,-
+102,frmMain,workerSearchClubs_DoWork,3,95,-
+103,frmMain,workerSearchStaff_DoWork,3,95,-
+104,frmMain,searchStaffBy,65,-,103
+105,frmMain,searchNations,64,-,100
+106,frmMain,searchPlayers,65,-,101
+107,frmMain,searchClubs,65,-,102
+108,frmMain,listSearchResult_SelectedIndexChanged,27,84,-
+109,frmMain,mantainCurrentScreen,70,-,110
+110,frmMain,fillTreeView,961,-,60 167 169
+111,frmMain,getListSearchResultItemMemoryIndex,20,-,167
+112,frmMain,getListSearchResultItemType,20,-,108 167
+113,frmMain,loadConfig,3,-,86
+114,frmMain,loadControlsStrings,47,-,7 114 115 168 186 261 270 373 420 565 1082 1114 1160
+115,frmMain,loadLanguage,21,-,86 168
+116,frmMain,treeView_AfterSelect,386,84,-
+117,frmMain,addStaffDetails,45,-,116
+118,frmMain,addStaffAttributes,45,-,116
+119,frmMain,addClubAffiliations,45,-,116
+120,frmMain,addClubPlayers,45,-,116
+121,frmMain,addCloneCenter,45,-,116
+122,frmMain,addRelations,48,-,116
+123,frmMain,addPlayerAttributes,48,-,116
+124,frmMain,addPlayerPositions,48,-,116
+125,frmMain,addPlayerPrefMoves,51,-,116
+126,frmMain,addContractInformation,51,-,116
+127,frmMain,addNationInformation,48,-,116
+128,frmMain,addLeagueStandings,45,-,116
+129,frmMain,addPlayerInformation,44,-,116
+130,frmMain,addClubInformation,48,-,116
+131,frmMain,btnSave_Click,36,84,-
+132,frmMain,btnLoad_Click,105,84,-
+133,frmMain,ScanFunctions_ScanProgressChanged,4,132,-
+134,frmMain,initLoadingBar,29,-,132
+135,frmMain,finishLoadingBar,5,-,86 136 137
+136,frmMain,scanProgressBarDisable,27,136,132
+137,frmMain,ScanFunctions_ScanProgressCompleted,26,132,-
+138,frmMain,frmMain_MouseMove,66,84,61
+139,frmMain,clickableNation_Click,1,-,-
+140,frmMain,btnLoad_MouseHover,9,84,-
+141,frmMain,btnLoad_MouseLeave,9,84,-
+142,frmMain,picClose_Click,3,84,-
+143,frmMain,picClose_MouseHover,12,84,-
+144,frmMain,picClose_MouseLeave,12,84,-
+145,frmMain,picMinimize_MouseEnter,12,84,-
+146,frmMain,picMinimize_MouseLeave,12,84,-
+147,frmMain,picMinimize_Click,4,84,-
+148,frmMain,btnPrevNode_MouseDown,12,84,-
+149,frmMain,btnPrevNode_MouseEnter,12,84,-
+150,frmMain,btnPrevNode_MouseLeave,12,84,-
+151,frmMain,btnPrevNode_MouseUp,12,84,-
+152,frmMain,btnNextNode_MouseDown,12,84,-
+153,frmMain,btnNextNode_MouseEnter,12,84,-
+154,frmMain,btnNextNode_MouseLeave,12,84,-
+155,frmMain,btnNextNode_MouseUp,12,84,-
+156,frmMain,btnCurrentPerson_MouseDown,12,84,-
+157,frmMain,btnCurrentPerson_MouseEnter,12,84,-
+158,frmMain,btnCurrentPerson_MouseLeave,12,84,-
+159,frmMain,btnCurrentPerson_MouseUp,12,84,-
+160,frmMain,btnOptions_MouseDown,12,84,-
+161,frmMain,btnOptions_MouseLeave,12,84,-
+162,frmMain,btnOptions_MouseEnter,12,84,-
+163,frmMain,btnOptions_MouseUp,12,84,-
+164,frmMain,loadButtons,23,-,86
+165,frmMain,trayIcon_MouseDoubleClick,5,84,-
+166,frmMain,btnClearList_Click,9,84,-
+167,frmMain,listItems_SelectedIndexChanged,23,84,-
+168,frmMain,btnOptions_Click,41,84,-
+169,frmMain,btnCurrentPerson_Click,55,84,-
+170,frmMain,btnNextNode_Click,26,84,-
+171,frmMain,btnPrevNode_Click,26,84,-
+172,frmMain,btnHomePage_Click,7,84,-
+173,frmMain,btnHelp_Click,7,84,-
+174,frmMain,btnBugReport_Click,7,84,-
+183,staffAttributes,Dispose,12,-,-
+184,staffAttributes,InitializeComponent,5174,-,185
+185,staffAttributes,.ctor,5,-,118
+186,staffAttributes,loadLang,3,-,-
+187,staffAttributes,txt_enterEvent,26,184,-
+188,staffAttributes,txt_leaveEvent,14,184,-
+189,staffAttributes,txt_validatedEvent,50,184,-
+190,staffAttributes,colorizeAllTexts,32,-,190
+191,staffAttributes,colorizeTextBox,62,-,189 190
+192,staffAttributes,playersAttributes_Load,1,184,-
+193,staffAttributes,changePlayerAttributes,45,-,193 195 197 198 199 200 201 202
+194,staffAttributes,incPlayerAttributes,64,-,194 203 204
+195,staffAttributes,btnPlayerLegend_Click,9,184,-
+196,staffAttributes,changeCAandPA,9,-,195 197 198 199 200 201 202
+197,staffAttributes,btnPlayerWClass_Click,9,184,-
+198,staffAttributes,btnPlayerInter_Click,9,184,-
+199,staffAttributes,btnPlayerPro_Click,9,184,-
+200,staffAttributes,btnPlayerAverage_Click,9,184,-
+201,staffAttributes,btnPlayerPoor_Click,9,184,-
+202,staffAttributes,btnPlayerVeryPoor_Click,9,184,-
+203,staffAttributes,btnPlayerIncOne_Click,5,184,-
+204,staffAttributes,btnPlayerDecOne_Click,5,184,-
+205,staffAttributes,load,583,-,-
+206,staffAttributes,save,7,-,-
+207,staffAttributes,textBox2_TextChanged,1,184,-
+208,staffAttributes,txtMAX20_enterEvent,21,184,-
+209,staffAttributes,colorizeMAX20TextBox,55,-,210
+210,staffAttributes,txtMAX20_validatedEvent,43,184,-
+211,clubsAffiliations,Dispose,12,-,-
+212,clubsAffiliations,InitializeComponent,677,-,213
+213,clubsAffiliations,.ctor,5,-,119
+214,clubsAffiliations,cmbAffs_SelectedIndexChanged,12,212,-
+215,clubsAffiliations,showAff,135,-,214 216
+216,clubsAffiliations,load,83,-,-
+217,clubsAffiliations,save,107,-,-
+218,clubsAffiliations,getMainBenefictVal,12,-,217
+219,clubsAffiliations,getBenefitsVal,33,-,217
+220,clubsAffiliations,selectMainBenefit,58,-,215
+221,clubsAffiliations,selectBenefits,55,-,215
+222,clubsAffiliations,saveLangStrings,65,-,-
+223,clubsAffiliations,fillBenefitsList,89,-,215
+224,clubsAffiliations,fillMainBenefitCombo,79,-,215
+225,clubsAffiliations,txtMoney_enterEvent,12,212,-
+226,clubsAffiliations,txt_leaveEvent,12,212,-
+227,clubsAffiliations,txtNumericOnly_KeyPressEvent,38,212,-
+228,clubsAffiliations,btnSearchMainClub_Click,42,212,-
+229,clubsAffiliations,btnSearchOtherClub_Click,42,212,-
+230,leagueStandings,Dispose,12,-,-
+231,leagueStandings,InitializeComponent,769,-,232
+232,leagueStandings,.ctor,8,-,128
+233,leagueStandings,loadLang,46,-,-
+234,leagueStandings,load,17,-,-
+235,leagueStandings,save,4,-,-
+236,leagueStandings,dataGridView1_CellContentClick,1,231,-
+237,staffInformation,Dispose,15,-,-
+238,staffInformation,InitializeComponent,3335,-,239
+239,staffInformation,.ctor,5,-,117
+240,staffInformation,fillNationsCombo,58,-,263
+241,staffInformation,txtMAX1000_enterEvent,21,238,-
+242,staffInformation,txtMAX20_enterEvent,21,238,-
+243,staffInformation,txtMaxMin1000_enterEvent,21,-,-
+244,staffInformation,txtMoney_enterEvent,23,-,-
+245,staffInformation,txt_enterEvent,18,238,-
+246,staffInformation,txtMAX200_enterEvent,21,238,-
+247,staffInformation,txt_leaveEvent,18,238,-
+248,staffInformation,txtMAX20_validatedEvent,32,238,-
+249,staffInformation,txtMAX200_validatedEvent,32,238,-
+250,staffInformation,txtMaxMin1000_validatedEvent,32,-,-
+251,staffInformation,txtMAX10000_validatedEvent,32,238,-
+252,staffInformation,colorizeAllTexts,128,-,252
+253,staffInformation,colorizeTextBox,45,-,252
+254,staffInformation,colorizeTextBoxMAXMIN1000,45,-,252
+255,staffInformation,colorizeTextBoxMAX10000,45,-,252
+256,staffInformation,colorizeTextBoxMAX200,45,-,252
+257,staffInformation,btnPlayerFirstName_Click,31,238,-
+258,staffInformation,btnPlayerLastName_Click,31,238,-
+259,staffInformation,btnPlayerCommonName_Click,31,238,-
+260,staffInformation,personInformation_Load,1,238,-
+261,staffInformation,loadLang,8,-,-
+262,staffInformation,unLoad,19,-,-
+263,staffInformation,load,476,-,-
+264,staffInformation,save,37,-,-
+265,contractsInformation,Dispose,12,-,-
+266,contractsInformation,InitializeComponent,2144,-,267
+267,contractsInformation,.ctor,5,-,126
+268,contractsInformation,saveUnhappyStrings,257,-,-
+269,contractsInformation,fillUnhappyCheckList,459,-,279
+270,contractsInformation,loadLang,15,-,-
+271,contractsInformation,getUnhappyCksValue,36,-,281
+272,contractsInformation,setUnhappyCksValue,27,-,279
+273,contractsInformation,contractsInformation_Load,1,266,-
+274,contractsInformation,BitArrayToByteArray,68,-,271
+275,contractsInformation,btnClearUnhappy_Click,19,266,-
+276,contractsInformation,btnSetAllUnhappy_Click,19,266,-
+277,contractsInformation,txt_enterEvent,12,266,-
+278,contractsInformation,txt_leaveEvent,12,266,-
+279,contractsInformation,load,410,-,-
+280,contractsInformation,SetVisible,85,-,279
+281,contractsInformation,save,285,-,-
+282,contractsInformation,readPlayerTransfStatus,126,-,279
+283,contractsInformation,fillPlayerStatusCombos,121,-,270
+284,contractsInformation,cmbContrTransfStatus_SelectedIndexChanged,27,266,-
+285,contractsInformation,txtContrWage_TextChanged,1,266,-
+286,contractsInformation,grpContractDetails_Enter,1,266,-
+287,Leagues,get_LeaguesListPtr,2,-,-
+288,Leagues,set_LeaguesListPtr,3,-,-
+289,Leagues,get_LeaguesListSize,2,-,297
+290,Leagues,set_LeaguesListSize,3,-,-
+291,Leagues,loadLeaguesOffsets_8_0_2v2,23,-,293
+292,Leagues,initLeaguesList,15,-,608
+293,Leagues,getLeaguesListsOffset,27,-,591
+294,Leagues,getLeaguePtrAtIndex,9,-,110 234
+295,Leagues,getLeagueIdAtIndex,16,-,-
+296,Leagues,getLeagueNameAtIndex,16,-,-
+297,Leagues,getLeagueIndexByPtr,26,-,110 169
+298,Leagues,getLeagueNameAtPtr,7,-,303 1028
+299,Leagues,getNameAtPtr,13,-,296 298
+300,Leagues,.ctor,3,-,-
+301,Leagues,.cctor,5,-,-
+302,League,get_Id,3,-,-
+303,League,get_Name,4,-,110
+304,League,.ctor,6,-,110 234
+305,League,loadLeague,72,-,304
+306,League,saveLeague,23,-,235
+307,Standing,get_Position,3,-,-
+308,Standing,get_TeamPtr,3,-,-
+309,Standing,set_TeamPtr,4,-,-
+310,Standing,get_TeamName,4,-,-
+311,Standing,get_TotalPts,3,-,-
+312,Standing,set_TotalPts,4,-,-
+313,Standing,get_GoalsAllowed,3,-,-
+314,Standing,set_GoalsAllowed,4,-,-
+315,Standing,get_GoalsScored,3,-,-
+316,Standing,set_GoalsScored,4,-,-
+317,Standing,get_Draws,3,-,-
+318,Standing,set_Draws,4,-,-
+319,Standing,get_Losts,3,-,-
+320,Standing,set_Losts,4,-,-
+321,Standing,get_Wins,3,-,-
+322,Standing,set_Wins,4,-,-
+323,Standing,get_GamesPlayed,3,-,-
+324,Standing,set_GamesPlayed,4,-,-
+325,Standing,.ctor,6,-,305
+326,Standing,loadStanding,63,-,325
+327,Standing,saveStandings,57,-,306
+328,Contract,get_Salario,3,-,279 364
+329,Contract,set_Salario,4,-,281 363
+330,Contract,get_DataInicioDM,3,-,279 364
+331,Contract,set_DataInicioDM,4,-,281 363
+332,Contract,get_DataInicioAno,3,-,279 364
+333,Contract,set_DataInicioAno,4,-,281 363
+334,Contract,get_DataFimDM,3,-,279 364
+335,Contract,set_DataFimDM,4,-,281 363
+336,Contract,get_DataFimAno,3,-,279 364
+337,Contract,set_DataFimAno,4,-,281 363
+338,Contract,get_SquadStatus,3,-,279
+339,Contract,set_SquadStatus,4,-,281
+340,Contract,get_TransfLoanStatus,3,-,279
+341,Contract,set_TransfLoanStatus,4,-,284
+342,Contract,get_Unhappy,3,-,279
+343,Contract,set_Unhappy,4,-,281 1146
+344,Contract,get_Happiness,3,-,279
+345,Contract,set_Happiness,4,-,281 1146
+346,Contract,get_SquadNumber,3,-,279
+347,Contract,set_SquadNumber,4,-,281
+348,Contract,get_ApearsBonus,3,-,279
+349,Contract,set_ApearsBonus,4,-,281
+350,Contract,get_GoalBonus,3,-,279
+351,Contract,set_GoalBonus,4,-,281
+352,Contract,get_CleanSheetBonus,3,-,279
+353,Contract,set_CleanSheetBonus,4,-,281
+354,Contract,.ctor,3,-,361 362 747 1232
+355,Contract,.ctor,7,-,-
+356,Contract,loadContract,93,-,355 361 747 1232
+357,Contract,saveContract,97,-,281 749 1233
+358,Contract,getClubPointer,2,-,-
+359,LoanContract,get_AgreedPrice,3,-,279 364
+360,LoanContract,set_AgreedPrice,4,-,281
+361,LoanContract,.ctor,10,-,-
+362,LoanContract,.ctor,3,-,747
+363,LoanContract,loadContract,61,-,-
+364,LoanContract,saveContract,49,-,-
+365,Contracts,loadOffsets_8_0_2v2,35,-,366
+366,Contracts,initContracts,13,-,585
+367,Contracts,getDirectContractPlayerPtr,14,-,747
+368,Contracts,getDirectLoanPlayerPtr,24,-,747
+369,Contracts,.ctor,3,-,-
+370,playersPositions,Dispose,12,-,-
+371,playersPositions,InitializeComponent,3911,-,372
+372,playersPositions,.ctor,5,-,124
+373,playersPositions,loadLang,13,-,-
+374,playersPositions,txt_enterEvent,21,371,-
+375,playersPositions,txt_leaveEvent,14,371,-
+376,playersPositions,txt_validatedEvent,35,371,-
+377,playersPositions,colorizeTextBox,45,-,376 378
+378,playersPositions,colorizeAllTexts,32,-,378 394
+379,playersPositions,btnPositionAC_Click,24,371,-
+380,playersPositions,btnPositionMAE_Click,24,371,-
+381,playersPositions,btnPositionMAC_Click,24,371,-
+382,playersPositions,btnPositionMAD_Click,24,371,-
+383,playersPositions,btnPositionME_Click,24,371,-
+384,playersPositions,btnPositionMC_Click,24,371,-
+385,playersPositions,btnPositionMD_Click,24,371,-
+386,playersPositions,btnPositionAlaE_Click,24,371,-
+387,playersPositions,btnPositionAlaD_Click,24,371,-
+388,playersPositions,btnPositionMDC_Click,24,371,-
+389,playersPositions,btnPositionDE_Click,24,371,-
+390,playersPositions,btnPositionDD_Click,24,371,-
+391,playersPositions,btnPositionDC_Click,24,371,-
+392,playersPositions,btnPositionSw_Click,14,371,-
+393,playersPositions,btnPositionGK_Click,14,371,-
+394,playersPositions,load,360,-,-
+395,playersPositions,save,7,-,-
+396,personInformation,Dispose,15,-,-
+397,personInformation,InitializeComponent,3641,-,398
+398,personInformation,.ctor,5,-,129
+399,personInformation,fillNationsCombo,58,-,422
+400,personInformation,txtMAX1000_enterEvent,21,397,-
+401,personInformation,txtMAX20_enterEvent,21,397,-
+402,personInformation,txtMaxMin1000_enterEvent,21,397,-
+403,personInformation,txtMoney_enterEvent,23,397,-
+404,personInformation,txt_enterEvent,18,397,-
+405,personInformation,txtMAX200_enterEvent,21,397,-
+406,personInformation,txt_leaveEvent,18,397,-
+407,personInformation,txtMAX20_validatedEvent,32,397,-
+408,personInformation,txtMAX200_validatedEvent,32,397,-
+409,personInformation,txtMaxMin1000_validatedEvent,32,397,-
+410,personInformation,txtMAX10000_validatedEvent,32,397,-
+411,personInformation,colorizeAllTexts,128,-,411
+412,personInformation,colorizeTextBox,45,-,411
+413,personInformation,colorizeTextBoxMAXMIN1000,45,-,411
+414,personInformation,colorizeTextBoxMAX10000,45,-,411
+415,personInformation,colorizeTextBoxMAX200,45,-,411
+416,personInformation,btnPlayerFirstName_Click,34,397,-
+417,personInformation,btnPlayerLastName_Click,34,397,-
+418,personInformation,btnPlayerCommonName_Click,34,397,-
+419,personInformation,personInformation_Load,1,397,-
+420,personInformation,loadLang,18,-,-
+421,personInformation,unLoad,26,-,-
+422,personInformation,load,554,-,-
+423,personInformation,save,105,-,-
+424,personInformation,chk_Ban_CheckedChanged,7,397,-
+425,personInformation,chk_Injury_CheckedChanged,7,397,-
+426,CustomXmlSerializer,get_CDataStorage,3,-,446 457
+427,CustomXmlSerializer,set_CDataStorage,4,-,-
+428,CustomXmlSerializer,get_IgnoreWarnings,3,-,459
+429,CustomXmlSerializer,set_IgnoreWarnings,4,-,-
+430,CustomXmlSerializer,get_IncludeClassNameAttribute,3,-,455
+431,CustomXmlSerializer,set_IncludeClassNameAttribute,4,-,-
+432,CustomXmlSerializer,get_Method,3,-,434
+433,CustomXmlSerializer,set_Method,4,-,-
+434,CustomXmlSerializer,get_BindingCriteria,12,-,447 448 458 459
+435,CustomXmlSerializer,ReadXml,178,-,436 437 439 447 448 449 451 636 651
+436,CustomXmlSerializer,ReadXml,10,-,-
+437,CustomXmlSerializer,ReadXml,10,-,-
+438,CustomXmlSerializer,ReadXml,24,-,-
+439,CustomXmlSerializer,ReadXml,14,-,438
+440,CustomXmlSerializer,WriteDocument,9,-,-
+441,CustomXmlSerializer,WriteFile,6,-,-
+442,CustomXmlSerializer,WriteFile,23,-,441 624 639
+443,CustomXmlSerializer,WriteString,5,-,440 442
+444,CustomXmlSerializer,WriteText,14,-,443
+445,CustomXmlSerializer,WriteXml,6,-,444 446 458 459 464 637 652
+446,CustomXmlSerializer,WriteXml,149,-,445 458 459
+447,CustomXmlSerializer,ReadFields,147,-,435
+448,CustomXmlSerializer,ReadProperties,149,-,435
+449,CustomXmlSerializer,ReadChildren,231,-,435 447 448
+450,CustomXmlSerializer,IsNumeric,12,-,453
+451,CustomXmlSerializer,ReadArray,128,-,435
+452,CustomXmlSerializer,CreateArray,586,-,447 448 449 451
+453,CustomXmlSerializer,ReadIndexes,52,-,451 452
+454,CustomXmlSerializer,WriteKey,24,-,446
+455,CustomXmlSerializer,WriteClassName,14,-,446
+456,CustomXmlSerializer,WriteClassName,8,-,458 459
+457,CustomXmlSerializer,WriteString,30,-,458 459
+458,CustomXmlSerializer,WriteFields,112,-,446
+459,CustomXmlSerializer,WriteProperties,142,-,446
+460,CustomXmlSerializer,GetArraySize,36,-,446 451
+461,CustomXmlSerializer,GetArrayType,11,-,446 451
+462,CustomXmlSerializer,GetArrayPoint,35,-,464
+463,CustomXmlSerializer,WriteArray,7,-,446
+464,CustomXmlSerializer,WriteArray,70,-,463 464
+465,CustomXmlSerializer,MoveToRootNode,52,-,435
+466,CustomXmlSerializer,MoveToValueNode,46,-,435 447 448
+467,CustomXmlSerializer,MoveToNextNode,16,-,435 449 451
+468,CustomXmlSerializer,MoveToNextTag,39,-,435 447 448 449 451
+469,CustomXmlSerializer,GetAttributes,41,-,435 447 448 449 451
+470,CustomXmlSerializer,IsDataType,5,-,435 446 447 448 451 458 459 472 473
+471,CustomXmlSerializer,IsDataType,392,-,435 470 473
+472,CustomXmlSerializer,CreateClass,109,-,447 448
+473,CustomXmlSerializer,InstantiateMember,60,-,449 451 472
+474,CustomXmlSerializer,SaveValue,588,-,435
+475,CustomXmlSerializer,SaveValue,698,-,447
+476,CustomXmlSerializer,SaveValue,756,-,448
+477,CustomXmlSerializer,ExecuteAddMethod,72,-,449
+478,CustomXmlSerializer,ExecuteEnqueueMethod,72,-,449
+479,CustomXmlSerializer,ExecutePushMethod,72,-,449
+480,CustomXmlSerializer,ExecuteClearMethod,37,-,449
+481,CustomXmlSerializer,.ctor,9,-,624 636 637 639 651 652
+482,searchForm,.ctor,5,-,228 229 257 258 259 416 417 418 550 551 552 1084
+483,searchForm,searchForm_Load,1,498,-
+484,searchForm,btnSearch_Click,43,498,-
+485,searchForm,searchByName,33,-,484
+486,searchForm,searchByID,28,-,484
+487,searchForm,searchNationsByID,51,-,486
+488,searchForm,searchNationsByName,53,-,485
+489,searchForm,searchPlayersByID,83,-,486
+490,searchForm,searchPlayersByName,83,-,485
+491,searchForm,searchPlayerByName,69,-,485
+492,searchForm,searchClubByID,51,-,486
+493,searchForm,searchClubByName,53,-,485
+494,searchForm,listSearchResult_SelectedIndexChanged,1,498,-
+495,searchForm,btnOK_Click,25,498,-
+496,searchForm,btnReject_Click,4,498,-
+497,searchForm,Dispose,12,-,-
+498,searchForm,InitializeComponent,355,-,482
+499,Program,Main,6,-,-
+500,Nations,get_NationsListSize,2,-,513 514 515
+501,Nations,set_NationsListSize,3,-,-
+502,Nations,get_NationsListPtr,2,-,-
+503,Nations,set_NationsListPtr,3,-,-
+504,Nations,loadNationsOffsets_8_0_2v2,17,-,505 991 992 993 994
+505,Nations,getNationsListsOffset,27,-,588
+506,Nations,initNationsList,15,-,610
+507,Nations,getNationIdAtIndex,16,-,514
+508,Nations,getNationPtrAtIndex,9,-,515
+509,Nations,getNationNameAtPtr,7,-,110 551 553 1029 1141
+510,Nations,getNationIdAtPtr,7,-,-
+511,Nations,getNationNameAtIndex,16,-,513 514
+512,Nations,getNameAtPtr,13,-,509 511
+513,Nations,searchNationByName,42,-,105
+514,Nations,searchNationByID,32,-,90
+515,Nations,getNationIndexByPtr,20,-,169
+516,Nations,.ctor,3,-,-
+517,Nations,.cctor,5,-,-
+518,Nation,.ctor,12,-,110 1161
+519,Nation,loadNation,60,-,518
+520,Nation,saveNation,10,-,1162
+521,NationInformation,get_NationName,3,-,110 1161
+522,NationInformation,set_NationName,4,-,-
+523,NationInformation,get_NationImportance,3,-,1161
+524,NationInformation,set_NationImportance,4,-,1162
+525,NationInformation,get_NationEUMember,3,-,1161
+526,NationInformation,set_NationEUMember,4,-,1162
+527,NationInformation,get_NationDevelopment,3,-,1161
+528,NationInformation,set_NationDevelopment,4,-,1162
+529,NationInformation,get_NationEconomicFactor,3,-,-
+530,NationInformation,set_NationEconomicFactor,4,-,-
+531,NationInformation,get_NationLeagueStandard,3,-,-
+532,NationInformation,set_NationLeagueStandard,4,-,-
+533,NationInformation,get_NationRep,3,-,-
+534,NationInformation,set_NationRep,4,-,-
+535,NationInformation,get_NationID,3,-,-
+536,NationInformation,set_NationID,4,-,-
+537,NationInformation,get_Pointer,3,-,-
+538,NationInformation,set_Pointer,4,-,-
+539,NationInformation,.ctor,6,-,519
+540,NationInformation,loadNationInfo,52,-,539
+541,NationInformation,saveNationInfo,49,-,520
+542,relation,.ctor,5,-,1154
+543,relation,relation_Leave,10,561,-
+544,relation,relation_Enter,21,561,-
+545,relation,initRelation,3,-,553
+546,relation,fillCombos,71,-,545 553
+547,relation,relation_Load,1,561,-
+548,relation,cmbType_SelectedIndexChanged,106,561,-
+549,relation,btnSelect_Click,30,561,-
+550,relation,searchPlayer,51,-,549
+551,relation,searchNation,34,-,549
+552,relation,searchClub,31,-,549
+553,relation,load,234,-,1154
+554,relation,getType1,32,-,557
+555,relation,getType3,41,-,557
+556,relation,getVal,21,-,557
+557,relation,save,19,-,-
+558,relation,txtMAX100_enterEvent,13,561,-
+559,relation,txtMAX100_validatedEvent,32,561,-
+560,relation,Dispose,12,-,-
+561,relation,InitializeComponent,329,-,542
+562,clubInformation,Dispose,12,-,-
+563,clubInformation,InitializeComponent,2847,-,564
+564,clubInformation,.ctor,5,-,130
+565,clubInformation,loadLang,53,-,-
+566,clubInformation,txtMoney_enterEvent,12,563,-
+567,clubInformation,txtMAX200000_enterEvent,12,563,-
+568,clubInformation,txtMAX20_enterEvent,12,563,-
+569,clubInformation,txtMAX100_enterEvent,12,563,-
+570,clubInformation,txt_enterEvent,1,563,-
+571,clubInformation,txt_leaveEvent,12,563,-
+572,clubInformation,txtMAX200000_validatedEvent,32,563,-
+573,clubInformation,txtMAX20_validatedEvent,32,563,-
+574,clubInformation,txtNumericOnly_KeyPressEvent,104,563,-
+575,clubInformation,txtMAX100_validatedEvent,32,563,-
+576,clubInformation,fillClubsCombos,26,-,577
+577,clubInformation,load,440,-,-
+578,clubInformation,save,152,-,-
+579,ScanFunctions,add_ScanProgressChanged,6,-,132
+580,ScanFunctions,remove_ScanProgressChanged,6,-,-
+581,ScanFunctions,add_ScanProgressCompleted,6,-,132
+582,ScanFunctions,remove_ScanProgressCompleted,6,-,-
+583,ScanFunctions,initVars,7,-,585
+584,ScanFunctions,listProcesses,42,-,585
+585,ScanFunctions,loadFMProcess,69,-,87 132
+586,ScanFunctions,startLoadingPersons,45,-,585
+587,ScanFunctions,startLoadingPlayers,10,-,585
+588,ScanFunctions,startLoadingNations,45,-,-
+589,ScanFunctions,startLoadingClubs,45,-,-
+590,ScanFunctions,startLoadingTeams,45,-,585
+591,ScanFunctions,startLoadingLeagues,45,-,585
+592,ScanFunctions,scan_ScanCanceled,1,586 588 589 590 591,-
+593,ScanFunctions,scan_ScanProgressChanged,1,586 588 589 590 591,-
+594,ScanFunctions,readStringValue,73,-,299 512 771 980
+595,ScanFunctions,compareStringValueAtPtr,48,-,770
+596,ScanFunctions,readStringValue2,80,-,-
+597,ScanFunctions,readByteValue,26,-,305 326 356 519 540 672 715 747 844 958 1024 1053 1056 1075 1078 1232 1315 1331
+598,ScanFunctions,read16BitsValue,26,-,326 356 363 540 715 1053 1054 1059 1099 1232
+599,ScanFunctions,read32BitsValue,26,-,292 294 295 296 297 299 305 326 356 363 367 368 506 507 508 510 511 512 519 540 587 606 607 608 609 610 715 747 749 757 759 760 761 762 763 764 765 766 767 768 769 770 771 780 781 782 783 784 785 786 787 968 971 972 975 976 977 978 979 980 995 997 999 1000 1001 1002 1003 1004 1005 1022 1024 1053 1056 1059 1075 1078 1098 1174 1176 1177 1178 1179 1180 1181 1182 1183 1186 1187 1188 1189 1190 1191 1232 1331
+600,ScanFunctions,readXBytesValue,24,-,-
+601,ScanFunctions,read64BitsValue,26,-,356 715
+602,ScanFunctions,save64BitsValue,20,-,357 716
+603,ScanFunctions,save32BitsValue,20,-,357 364 716 749 1023 1054 1060 1076 1233 1332
+604,ScanFunctions,save16BitsValue,20,-,327 357 364 541 716 1054 1060 1233
+605,ScanFunctions,saveByteValue,20,-,327 357 541 673 716 749 845 959 1023 1054 1076 1233 1316 1332
+606,ScanFunctions,startLoadingClubs_ScanCompleted,39,589,-
+607,ScanFunctions,startLoadingTeams_ScanCompleted,39,590,-
+608,ScanFunctions,startLoadingLeagues_ScanCompleted,39,591,-
+609,ScanFunctions,startLoadingPersons_ScanCompleted,39,586,-
+610,ScanFunctions,startLoadingNations_ScanCompleted,39,588,-
+611,ScanFunctions,incZonesLoaded,34,-,587 606 607 608 609 610
+612,ScanFunctions,ScanFunctions_ScanProgressCompleted,1,-,-
+613,ScanFunctions,decZonesLoaded,11,-,-
+614,ScanFunctions,.cctor,7,-,-
+623,Multilang,loadFile,39,-,625
+624,Multilang,saveFile,45,-,-
+625,Multilang,changeLang,7,-,115
+626,Multilang,initLang,3,-,627 628
+627,Multilang,getString,18,-,17 18 65 86 87 91 92 93 95 96 98 99 104 106 107 110 114 115 131 132 137 187 208 220 223 224 228 229 233 241 242 243 244 246 257 258 259 261 269 270 283 373 374 400 401 402 403 405 416 417 418 420 544 546 548 550 551 552 553 558 565 576 1080 1081 1082 1084 1085 1114 1115 1138 1140 1153 1159 1160
+628,Multilang,setString,26,-,222 268
+629,Multilang,.cctor,1,-,-
+630,Language,.ctor,9,-,66 623 626
+631,Language,get_Name,3,-,66
+632,Language,set_Name,4,-,624
+633,Language,get_Strings,3,-,627 628
+634,Language,set_Strings,6,-,-
+635,Language,GetSchema,2,-,-
+636,Language,ReadXml,8,-,66 623
+637,Language,WriteXml,7,-,624
+638,AppConfig,loadConfig,37,-,113
+639,AppConfig,saveConfig,41,-,68
+640,AppConfig,.cctor,5,-,-
+641,Config,.ctor,15,-,638 640
+642,Config,get_LangFile,3,-,66 115
+643,Config,set_LangFile,4,-,68
+644,Config,get_Currency,3,-,67 215 217 244 279 281 403 422 423 577 578
+645,Config,set_Currency,4,-,68
+646,Config,get_Debug,3,-,65 66 87 132 1345 1347
+647,Config,set_Debug,4,-,68
+648,Config,get_AttributesRangeMultiplier,3,-,65 187 189 191 846 847 848 849 850 851 852 853 854 855 856 857 858 859 860 861 862 863 864 865 866 867 868 869 870 871 872 873 874 875 876 877 878 879 880 881 882 883 884 885 886 887 888 889 890 891 892 893 894 895 896 897 898 899 900 901 902 903 904 905 906 907 908 909 910 911 912 913 914 915 916 917 918 919 920 921 922 923 924 925 926 927 928 929 930 931 932 933 934 935 936 937 938 939 940 941 942 943 944 945 946 947 948 949 950 951 952 953 1115 1117 1119 1123 1125 1126 1127 1128 1129 1130 1260 1261 1286 1287 1288 1289 1290 1291 1292 1293 1294 1295 1296 1297 1298 1299 1300 1301 1302 1303 1304 1305 1306 1307 1308 1309 1310 1311 1312 1313
+649,Config,set_AttributesRangeMultiplier,4,-,68
+650,Config,GetSchema,2,-,-
+651,Config,ReadXml,8,-,638
+652,Config,WriteXml,7,-,639
+653,Personality,.ctor,6,-,747 1232
+654,Personality,get_Pointer,3,-,1085
+655,Personality,set_Pointer,4,-,1085
+656,Personality,get_Adaptability,3,-,-
+657,Personality,set_Adaptability,4,-,-
+658,Personality,get_Ambition,3,-,-
+659,Personality,set_Ambition,4,-,-
+660,Personality,get_Loyalty,3,-,-
+661,Personality,set_Loyalty,4,-,-
+662,Personality,get_Pressure,3,-,-
+663,Personality,set_Pressure,4,-,-
+664,Personality,get_Professional,3,-,-
+665,Personality,set_Professional,4,-,-
+666,Personality,get_Sportmanship,3,-,-
+667,Personality,set_Sportmanship,4,-,-
+668,Personality,get_Temperament,3,-,-
+669,Personality,set_Temperament,4,-,-
+670,Personality,get_Controversy,3,-,-
+671,Personality,set_Controversy,4,-,-
+672,Personality,loadPersonality,52,-,653
+673,Personality,savePersonality,65,-,749 1233
+674,PlayerInfo,get_PrefMoves,3,-,19
+675,PlayerInfo,set_PrefMoves,4,-,20
+676,PlayerInfo,get_Fitness,3,-,-
+677,PlayerInfo,set_Fitness,4,-,1146
+678,PlayerInfo,get_MatchEx,3,-,-
+679,PlayerInfo,set_MatchEx,4,-,1146
+680,PlayerInfo,get_Jadeness,3,-,-
+681,PlayerInfo,set_Jadeness,4,-,-
+682,PlayerInfo,get_HomeRep,3,-,-
+683,PlayerInfo,set_HomeRep,4,-,-
+684,PlayerInfo,get_CurRep,3,-,-
+685,PlayerInfo,set_CurRep,4,-,-
+686,PlayerInfo,get_WorldRep,3,-,-
+687,PlayerInfo,set_WorldRep,4,-,-
+688,PlayerInfo,get_Ca,3,-,1141
+689,PlayerInfo,set_Ca,4,-,1124
+690,PlayerInfo,get_Pa,3,-,1141
+691,PlayerInfo,set_Pa,4,-,1124
+692,PlayerInfo,get_Peso,3,-,1085
+693,PlayerInfo,set_Peso,4,-,1085
+694,PlayerInfo,get_Altura,3,-,1085
+695,PlayerInfo,set_Altura,4,-,1085
+696,PlayerInfo,get_Morale,3,-,-
+697,PlayerInfo,set_Morale,4,-,1146
+698,PlayerInfo,get_Value,3,-,422 1085
+699,PlayerInfo,set_Value,4,-,423 1085
+700,PlayerInfo,get_AskValue,3,-,422 1085
+701,PlayerInfo,set_AskValue,4,-,423 1085
+702,PlayerInfo,get_DiaMesNasc,3,-,110 422 1085 1141
+703,PlayerInfo,set_DiaMesNasc,4,-,423 1085
+704,PlayerInfo,get_AnoNasc,3,-,110 422 1085 1141
+705,PlayerInfo,set_AnoNasc,4,-,423 1085
+706,PlayerInfo,get_IntCaps,3,-,1085 1141
+707,PlayerInfo,set_IntCaps,4,-,1085
+708,PlayerInfo,get_IntGoals,3,-,1085 1141
+709,PlayerInfo,set_IntGoals,4,-,1085
+710,PlayerInfo,get_SubCaps,3,-,1085 1141
+711,PlayerInfo,set_SubCaps,4,-,1085
+712,PlayerInfo,get_SubGoals,3,-,1085 1141
+713,PlayerInfo,set_SubGoals,4,-,1085
+714,PlayerInfo,.ctor,9,-,747
+715,PlayerInfo,loadPlayerInfo,249,-,714
+716,PlayerInfo,savePlayerInfo,326,-,749
+717,Player,get_IsInjured,7,-,422
+718,Player,set_IsInjured,9,-,425 1144
+719,Player,get_IsBaned,7,-,422
+720,Player,set_IsBaned,9,-,424 1145
+721,Player,get_Pointer,3,-,1085 1141
+722,Player,set_Pointer,4,-,1085
+723,Player,get_PlayerID,3,-,422
+724,Player,set_PlayerID,4,-,-
+725,Player,get_FirstNamePointer,3,-,1085
+726,Player,set_FirstNamePointer,4,-,416 1085
+727,Player,get_SecondNamePointer,3,-,1085
+728,Player,set_SecondNamePointer,4,-,417 1085
+729,Player,get_CommonNamePointer,3,-,1085
+730,Player,set_CommonNamePointer,4,-,418 1085
+731,Player,get_NationPointer,3,-,110 422 1085 1141
+732,Player,set_NationPointer,4,-,423 1085
+733,Player,get_NationID,3,-,1085
+734,Player,set_NationID,4,-,1085
+735,Player,get_FirsName,3,-,110 416 422 1141
+736,Player,set_FirsName,4,-,747 748
+737,Player,get_SecondName,3,-,110 417 422 1141
+738,Player,set_SecondName,4,-,747 748
+739,Player,get_CommonName,3,-,110 418 422 1141
+740,Player,set_CommonName,4,-,747 748
+741,Player,get_RelationsPtr,4,-,-
+742,Player,get_RelationsTotal,4,-,-
+743,Player,Dispose,21,-,421
+744,Player,.ctor,10,-,19 110 279 422 1078 1083 1085 1124 1154
+745,Player,.ctor,10,-,-
+746,Player,.ctor,10,-,19 279 422 1154
+747,Player,loadPlayer,239,-,744 745 746
+748,Player,reloadPlayerNames,22,-,416 417 418
+749,Player,savePlayer,105,-,20 423 1085 1144 1145 1146
+750,Players,get_PlayersListSize,2,-,772 773 774 775 776 777 778 779
+751,Players,set_PlayersListSize,3,-,-
+752,Players,get_PlayersListPtr,2,-,-
+753,Players,set_PlayersListPtr,3,-,-
+754,Players,loadplayersOffsets_8_0_2v2,247,-,758
+755,Players,loadplayersOffsets_8_0_1,247,-,758
+756,Players,loadplayersOffsets_8_0_0,247,-,758
+757,Players,initPlayersList,13,-,587
+758,Players,getPlayersListsOffset,19,-,587
+759,Players,getPlayersIdAtIndex,16,-,774
+760,Players,getFirstNameAtIndex,27,-,774 775 776 777 1084
+761,Players,getFirstNamePtr,15,-,747 777
+762,Players,getLastNamePtr,15,-,747 778
+763,Players,getCommonNamePtr,15,-,747 779
+764,Players,checkNamesMatchingAtIndex,118,-,775 776
+765,Players,checkPlayerFirstNameMatchingAtIndex,28,-,777
+766,Players,checkPlayerLastNameMatchingAtIndex,28,-,778
+767,Players,checkPlayerCommonNameMatchingAtIndex,28,-,779
+768,Players,getLastNameAtIndex,27,-,774 775 776 778 1084
+769,Players,getCommonNameAtIndex,31,-,774 775 776 779 1084
+770,Players,getCompareNameAtPtr,19,-,764 765 766 767
+771,Players,getNameAtPtr,18,-,747 748 760 768 769 1186 1187 1188 1189 1190 1191 1228 1229 1230
+772,Players,getPlayerIndexByPlayerPtr,20,-,1142 1143
+773,Players,getPlayerIndexByPlayerUsedPtr,20,-,169 1084
+774,Players,searchPlayerById,72,-,92 489
+775,Players,searchPlayerByName,70,-,106 490
+776,Players,searchPlayerByNameReturnPtr,73,-,-
+777,Players,searchPlayerFirstName,40,-,491
+778,Players,searchPlayerLastName,40,-,491
+779,Players,searchPlayerCommonName,40,-,491
+780,Players,getPlayerPtrAtIndex,9,-,19 110 279 394 422 772 776 777 778 779 1083 1085 1124 1133 1154
+781,Players,getPlayerPtrUsedAtIndex,11,-,489 490 773
+782,Players,getPlayerPersonalityPtrAtIndex,14,-,-
+783,Players,getPlayerAttributesAndPositionsPtrAtIndex,14,-,-
+784,Players,getStaffPlayerAttributesAndPositions,7,-,843 957
+785,Players,getPlayerAttributesAndPositions,7,-,842 843 956 957
+786,Players,getPlayerPersonalityPtr,7,-,747
+787,Players,checkIfPtrIsPlayer,10,-,1078
+788,Players,.ctor,3,-,-
+789,Players,.cctor,5,-,-
+790,Positions,get_Pointer,3,-,1085
+791,Positions,set_Pointer,4,-,1085
+792,Positions,get_NewPosAtcMidRight,3,-,-
+793,Positions,set_NewPosAtcMidRight,4,-,-
+794,Positions,get_NewPosAtcMidCenter,3,-,-
+795,Positions,set_NewPosAtcMidCenter,4,-,-
+796,Positions,get_NewPosAtcCenter,3,-,-
+797,Positions,set_NewPosAtcCenter,4,-,-
+798,Positions,get_NewPosWingBL,3,-,-
+799,Positions,set_NewPosWingBL,4,-,-
+800,Positions,get_NewPosWingBR,3,-,-
+801,Positions,set_NewPosWingBR,4,-,-
+802,Positions,get_NewPosAtcMidLeft,3,-,-
+803,Positions,set_NewPosAtcMidLeft,4,-,-
+804,Positions,get_NewPosMidRight,3,-,-
+805,Positions,set_NewPosMidRight,4,-,-
+806,Positions,get_NewPosMidCenter,3,-,-
+807,Positions,set_NewPosMidCenter,4,-,-
+808,Positions,get_NewPosMidLeft,3,-,-
+809,Positions,set_NewPosMidLeft,4,-,-
+810,Positions,get_NewPosDefCM,3,-,-
+811,Positions,set_NewPosDefCM,4,-,-
+812,Positions,get_NewPosRightDefender,3,-,-
+813,Positions,set_NewPosRightDefender,4,-,-
+814,Positions,get_NewPosCenterDefender,3,-,-
+815,Positions,set_NewPosCenterDefender,4,-,-
+816,Positions,get_NewPosLeftDefender,3,-,-
+817,Positions,set_NewPosLeftDefender,4,-,-
+818,Positions,get_PosCenterSide,3,-,-
+819,Positions,set_PosCenterSide,4,-,-
+820,Positions,get_PosLeftSide,3,-,-
+821,Positions,set_PosLeftSide,4,-,-
+822,Positions,get_PosRightSide,3,-,-
+823,Positions,set_PosRightSide,4,-,-
+824,Positions,get_PosFreeRole,3,-,-
+825,Positions,set_PosFreeRole,4,-,-
+826,Positions,get_PosWingBack,3,-,-
+827,Positions,set_PosWingBack,4,-,-
+828,Positions,get_PosAtacker,3,-,-
+829,Positions,set_PosAtacker,4,-,-
+830,Positions,get_PosAtcMid,3,-,-
+831,Positions,set_PosAtcMid,4,-,-
+832,Positions,get_PosMidfielder,3,-,-
+833,Positions,set_PosMidfielder,4,-,-
+834,Positions,get_PosDefMid,3,-,-
+835,Positions,set_PosDefMid,4,-,-
+836,Positions,get_PosDefender,3,-,-
+837,Positions,set_PosDefender,4,-,-
+838,Positions,get_PosSweeper,3,-,-
+839,Positions,set_PosSweeper,4,-,-
+840,Positions,get_PosGK,3,-,-
+841,Positions,set_PosGK,4,-,-
+842,Positions,.ctor,11,-,394
+843,Positions,.ctor,19,-,394 747
+844,Positions,loadPositions,176,-,842 843
+845,Positions,savePositions,201,-,395 749
+846,PlayerAttributes,get_Concentration,7,-,-
+847,PlayerAttributes,set_Concentration,8,-,-
+848,PlayerAttributes,get_Composure,7,-,-
+849,PlayerAttributes,set_Composure,8,-,-
+850,PlayerAttributes,get_Determination,7,-,-
+851,PlayerAttributes,set_Determination,8,-,-
+852,PlayerAttributes,get_NaturalFitness,7,-,-
+853,PlayerAttributes,set_NaturalFitness,8,-,-
+854,PlayerAttributes,get_Versatility,7,-,-
+855,PlayerAttributes,set_Versatility,8,-,-
+856,PlayerAttributes,get_InjuryProne,7,-,-
+857,PlayerAttributes,set_InjuryProne,8,-,-
+858,PlayerAttributes,get_ImpMatch,7,-,-
+859,PlayerAttributes,set_ImpMatch,8,-,-
+860,PlayerAttributes,get_Agility,7,-,-
+861,PlayerAttributes,set_Agility,8,-,-
+862,PlayerAttributes,get_Aggression,7,-,-
+863,PlayerAttributes,set_Aggression,8,-,-
+864,PlayerAttributes,get_Consistency,7,-,-
+865,PlayerAttributes,set_Consistency,8,-,-
+866,PlayerAttributes,get_Bravery,7,-,-
+867,PlayerAttributes,set_Bravery,8,-,-
+868,PlayerAttributes,get_Balance,7,-,-
+869,PlayerAttributes,set_Balance,8,-,-
+870,PlayerAttributes,get_Dirtiness,7,-,-
+871,PlayerAttributes,set_Dirtiness,8,-,-
+872,PlayerAttributes,get_Influence,7,-,-
+873,PlayerAttributes,set_Influence,8,-,-
+874,PlayerAttributes,get_Jumping,7,-,-
+875,PlayerAttributes,set_Jumping,8,-,-
+876,PlayerAttributes,get_Pace,7,-,-
+877,PlayerAttributes,set_Pace,8,-,-
+878,PlayerAttributes,get_Stamia,7,-,-
+879,PlayerAttributes,set_Stamia,8,-,-
+880,PlayerAttributes,get_Strength,7,-,-
+881,PlayerAttributes,set_Strength,8,-,-
+882,PlayerAttributes,get_SetPieces,7,-,-
+883,PlayerAttributes,set_SetPieces,8,-,-
+884,PlayerAttributes,get_Acceleration,7,-,-
+885,PlayerAttributes,set_Acceleration,8,-,-
+886,PlayerAttributes,get_LongThrows,7,-,-
+887,PlayerAttributes,set_LongThrows,8,-,-
+888,PlayerAttributes,get_WorkRate,7,-,-
+889,PlayerAttributes,set_WorkRate,8,-,-
+890,PlayerAttributes,get_TeamWork,7,-,-
+891,PlayerAttributes,set_TeamWork,8,-,-
+892,PlayerAttributes,get_Corner,7,-,-
+893,PlayerAttributes,set_Corner,8,-,-
+894,PlayerAttributes,get_Flair,7,-,-
+895,PlayerAttributes,set_Flair,8,-,-
+896,PlayerAttributes,get_RightFoot,7,-,-
+897,PlayerAttributes,set_RightFoot,8,-,-
+898,PlayerAttributes,get_LeftFoot,7,-,-
+899,PlayerAttributes,set_LeftFoot,8,-,-
+900,PlayerAttributes,get_Technique,7,-,-
+901,PlayerAttributes,set_Technique,8,-,-
+902,PlayerAttributes,get_FirstTouch,7,-,-
+903,PlayerAttributes,set_FirstTouch,8,-,-
+904,PlayerAttributes,get_Positioning,7,-,-
+905,PlayerAttributes,set_Positioning,8,-,-
+906,PlayerAttributes,get_Decision,7,-,-
+907,PlayerAttributes,set_Decision,8,-,-
+908,PlayerAttributes,get_Anticipation,7,-,-
+909,PlayerAttributes,set_Anticipation,8,-,-
+910,PlayerAttributes,get_Creativity,7,-,-
+911,PlayerAttributes,set_Creativity,8,-,-
+912,PlayerAttributes,get_Tackling,7,-,-
+913,PlayerAttributes,set_Tackling,8,-,-
+914,PlayerAttributes,get_Penalty,7,-,-
+915,PlayerAttributes,set_Penalty,8,-,-
+916,PlayerAttributes,get_Passing,7,-,-
+917,PlayerAttributes,set_Passing,8,-,-
+918,PlayerAttributes,get_OffTheBall,7,-,-
+919,PlayerAttributes,set_OffTheBall,8,-,-
+920,PlayerAttributes,get_Marking,7,-,-
+921,PlayerAttributes,set_Marking,8,-,-
+922,PlayerAttributes,get_LongShots,7,-,-
+923,PlayerAttributes,set_LongShots,8,-,-
+924,PlayerAttributes,get_Heading,7,-,-
+925,PlayerAttributes,set_Heading,8,-,-
+926,PlayerAttributes,get_Finishing,7,-,-
+927,PlayerAttributes,set_Finishing,8,-,-
+928,PlayerAttributes,get_Dribling,7,-,-
+929,PlayerAttributes,set_Dribling,8,-,-
+930,PlayerAttributes,get_Crossing,7,-,-
+931,PlayerAttributes,set_Crossing,8,-,-
+932,PlayerAttributes,get_GkOneOnOnes,7,-,-
+933,PlayerAttributes,set_GkOneOnOnes,8,-,-
+934,PlayerAttributes,get_GkReflexes,7,-,-
+935,PlayerAttributes,set_GkReflexes,8,-,-
+936,PlayerAttributes,get_GkTendencyToPunch,7,-,-
+937,PlayerAttributes,set_GkTendencyToPunch,8,-,-
+938,PlayerAttributes,get_GkRushingOut,7,-,-
+939,PlayerAttributes,set_GkRushingOut,8,-,-
+940,PlayerAttributes,get_GkEccentricity,7,-,-
+941,PlayerAttributes,set_GkEccentricity,8,-,-
+942,PlayerAttributes,get_GkThrowing,7,-,-
+943,PlayerAttributes,set_GkThrowing,8,-,-
+944,PlayerAttributes,get_GkKicking,7,-,-
+945,PlayerAttributes,set_GkKicking,8,-,-
+946,PlayerAttributes,get_GkCommunication,7,-,-
+947,PlayerAttributes,set_GkCommunication,8,-,-
+948,PlayerAttributes,get_GkCmdOfArea,7,-,-
+949,PlayerAttributes,set_GkCmdOfArea,8,-,-
+950,PlayerAttributes,get_GkAerialAbility,7,-,-
+951,PlayerAttributes,set_GkAerialAbility,8,-,-
+952,PlayerAttributes,get_GkHandling,7,-,-
+953,PlayerAttributes,set_GkHandling,8,-,-
+954,PlayerAttributes,get_PID,3,-,-
+955,PlayerAttributes,set_PID,4,-,-
+956,PlayerAttributes,.ctor,11,-,1133
+957,PlayerAttributes,.ctor,19,-,747 1133
+958,PlayerAttributes,loadAttributes,379,-,956 957
+959,PlayerAttributes,saveAttributes,433,-,749 1134
+960,GameSetup,SetGameVersion,101,-,585
+961,GameSetup,.ctor,3,-,-
+962,GameSetup,.cctor,3,-,-
+963,Clubs,get_ClubsListSize,2,-,970 981 983
+964,Clubs,set_ClubsListSize,3,-,-
+965,Clubs,get_ClubsListPtr,2,-,-
+966,Clubs,set_ClubsListPtr,3,-,-
+967,Clubs,loadClubsOffsets_8_0_2v2,61,-,969 991 992 993 994
+968,Clubs,initClubsList,15,-,606
+969,Clubs,getClubsListsOffset,28,-,589
+970,Clubs,getClubIndexByPtr,20,-,-
+971,Clubs,getClubIdAtIndex,16,-,983
+972,Clubs,getClubPtrAtIndex,9,-,970 981 983
+973,Clubs,getClubLongNameAtPtr,7,-,110 1027
+974,Clubs,getClubShortNameAtPtr,7,-,110 215 216 279 552 553 1001 1026
+975,Clubs,getClubNationPtrByClubPtr,7,-,-
+976,Clubs,getClubLongNameAtIndex,20,-,981 983
+977,Clubs,getTeamLongNameAtIndex,21,-,982 984
+978,Clubs,getTeamShortNameAtIndex,21,-,982 984
+979,Clubs,getClubShortNameAtIndex,20,-,981 983
+980,Clubs,getNameAtPtr,13,-,540 973 974 976 977 978 979 1065
+981,Clubs,searchClubByName,57,-,-
+982,Clubs,searchTeamByName,68,-,107 488 493
+983,Clubs,searchClubByID,42,-,-
+984,Clubs,searchTeamByID,39,-,91 487 492
+985,Clubs,.ctor,3,-,-
+986,Clubs,.cctor,5,-,-
+987,Teams,get_TeamsListSize,2,-,240 399 982 984
+988,Teams,set_TeamsListSize,3,-,-
+989,Teams,get_TeamsListPtr,2,-,977 978
+990,Teams,set_TeamsListPtr,3,-,-
+991,Teams,loadTeamsOffsets_8_0_2v2,45,-,996
+992,Teams,loadTeamsOffsets_8_0_2v1,45,-,996
+993,Teams,loadTeamsOffsets_8_0_0,45,-,996
+994,Teams,loadTeamsOffsets_8_0_1,45,-,996
+995,Teams,initTeamsList,15,-,607
+996,Teams,getTeamsListsOffset,27,-,590
+997,Teams,getClubIdAtIndex,16,-,984 998
+998,Teams,getClubIndexByID,20,-,-
+999,Teams,getTeamPtrAtIndex,9,-,110 216 228 229 240 399 551 552 577 982 1138 1161
+1000,Teams,getClubPtrByTeamPtr,7,-,228 229 240 399 518 551 552 982 1052
+1001,Teams,getClubNameByTeamPTR,8,-,228 229 240 310 399 553
+1002,Teams,getTeamIndexByClubPtr,33,-,110 982
+1003,Teams,getTeamIndexByTeamPtr,28,-,169 553
+1004,Teams,isTeamANation,19,-,240 399 487 488 492 493 553
+1005,Teams,getTeamTypeAtIndex,24,-,110 169
+1006,Teams,.ctor,3,-,-
+1007,Teams,.cctor,5,-,-
+1008,ClubFinances,get_WageUsed,3,-,577
+1009,ClubFinances,set_WageUsed,4,-,578
+1010,ClubFinances,get_WageBudget,3,-,577
+1011,ClubFinances,set_WageBudget,4,-,578
+1012,ClubFinances,get_AvaiablePercentage,3,-,-
+1013,ClubFinances,set_AvaiablePercentage,4,-,-
+1014,ClubFinances,get_TransferBudget,3,-,577
+1015,ClubFinances,set_TransferBudget,4,-,578
+1016,ClubFinances,get_BudgetRemain,3,-,577
+1017,ClubFinances,set_BudgetRemain,4,-,578
+1018,ClubFinances,get_Cash,3,-,577
+1019,ClubFinances,set_Cash,4,-,578
+1020,ClubFinances,get_Pointer,3,-,1023
+1021,ClubFinances,set_Pointer,4,-,-
+1022,ClubFinances,checkAndLoadClubFinances,20,-,1053
+1023,ClubFinances,saveFinances,39,-,1054
+1024,ClubFinances,loadClubFinances,43,-,1022
+1025,ClubFinances,.ctor,3,-,1053
+1026,Club,get_ShortName,4,-,110
+1027,Club,get_LongName,4,-,110 1138
+1028,Club,get_LeagueName,9,-,110
+1029,Club,get_NationName,4,-,110
+1030,Club,get_LastPosition,3,-,-
+1031,Club,set_LastPosition,4,-,-
+1032,Club,get_Reputation,3,-,-
+1033,Club,set_Reputation,4,-,-
+1034,Club,get_ClubID,3,-,-
+1035,Club,set_ClubID,4,-,-
+1036,Club,get_MaximumAttend,3,-,-
+1037,Club,set_MaximumAttend,4,-,-
+1038,Club,get_MinimumAttend,3,-,-
+1039,Club,set_MinimumAttend,4,-,-
+1040,Club,get_AverageAttend,3,-,-
+1041,Club,set_AverageAttend,4,-,-
+1042,Club,get_Facilities,3,-,-
+1043,Club,set_Facilities,4,-,-
+1044,Club,get_ProfessionalStatus,3,-,577
+1045,Club,set_ProfessionalStatus,4,-,578
+1046,Club,get_Morale,3,-,-
+1047,Club,set_Morale,4,-,-
+1048,Club,get_YouthSetup,3,-,-
+1049,Club,set_YouthSetup,4,-,-
+1050,Club,get_YouthAcademy,3,-,-
+1051,Club,set_YouthAcademy,4,-,-
+1052,Club,.ctor,14,-,110 216 577 1138
+1053,Club,loadClubInfo,169,-,1052
+1054,Club,saveClubInfo,94,-,578
+1055,Affiliations,.ctor,6,-,1053
+1056,Affiliations,loadAffiliations,53,-,1055
+1057,Affiliations,saveAffiliations,23,-,217 1054
+1058,Affiliation,.ctor,6,-,1056
+1059,Affiliation,loadAffiliation,54,-,1058
+1060,Affiliation,saveAffiliation,57,-,1057
+1061,Stadium,get_PitchLength,3,-,-
+1062,Stadium,set_PitchLength,4,-,-
+1063,Stadium,get_PitchWidth,3,-,-
+1064,Stadium,set_PitchWidth,4,-,-
+1065,Stadium,get_Name,4,-,-
+1066,Stadium,get_ExpCap,3,-,-
+1067,Stadium,set_ExpCap,4,-,-
+1068,Stadium,get_UsedCap,3,-,-
+1069,Stadium,set_UsedCap,4,-,-
+1070,Stadium,get_Seating,3,-,-
+1071,Stadium,set_Seating,4,-,-
+1072,Stadium,get_Capacity,3,-,-
+1073,Stadium,set_Capacity,4,-,-
+1074,Stadium,.ctor,6,-,519 1053
+1075,Stadium,loadStadium,45,-,1074
+1076,Stadium,saveStadium,49,-,520 1054
+1077,PlayersList,.ctor,6,-,519 1053
+1078,PlayersList,loadList,53,-,1077
+1079,cloneCenter,.ctor,5,-,121
+1080,cloneCenter,cloneCenter_Load,57,1088,-
+1081,cloneCenter,fillChkSettings,131,-,1080
+1082,cloneCenter,loadLang,8,-,-
+1083,cloneCenter,load,12,-,-
+1084,cloneCenter,btnCloneCentAddPlayer_Click,58,1088,-
+1085,cloneCenter,btnClone_Click,273,1088,-
+1086,cloneCenter,btnCloneCentRemPlayer_Click,13,1088,-
+1087,cloneCenter,Dispose,12,-,-
+1088,cloneCenter,InitializeComponent,512,-,1079
+1089,Common,setTopPanelDefault,26,-,86
+1090,Common,setTopPanelClickable,29,-,110
+1091,Common,setNationClickable,35,-,110
+1092,Common,setClubClickable,64,-,110
+1093,Common,poundToEuro,9,-,215 279 281 422 577
+1094,Common,poundToDollar,9,-,215 279 281 422 577
+1095,Common,euroToPound,9,-,217 423 578
+1096,Common,dollarToPound,9,-,217 423 578
+1097,Common,dataCalculation,19,-,110 215 263 279 422 1099 1141
+1098,Common,getCurrentScreenID,28,-,169
+1099,Common,getCurrentTimeStamp,103,-,110 1141
+1100,Common,.ctor,3,-,-
+1101,Common,.cctor,5,-,-
+1102,SortByKeyComparer`2,Compare,7,-,-
+1103,SortByKeyComparer`2,.ctor,3,-,-
+1104,SortByValueComparer`2,Compare,7,-,-
+1105,SortByValueComparer`2,.ctor,3,-,-
+1106,ValuePair,.ctor,9,-,283
+1107,ValuePair,get_Val,3,-,-
+1108,ValuePair,set_Val,4,-,-
+1109,ValuePair,get_Key,3,-,-
+1110,ValuePair,set_Key,4,-,-
+1111,playersAttributes,Dispose,12,-,-
+1112,playersAttributes,InitializeComponent,7084,-,1113
+1113,playersAttributes,.ctor,5,-,123
+1114,playersAttributes,loadLang,23,-,-
+1115,playersAttributes,txt_enterEvent,26,1112,-
+1116,playersAttributes,txt_leaveEvent,14,1112,-
+1117,playersAttributes,txt_validatedEvent,50,1112,-
+1118,playersAttributes,colorizeAllTexts,32,-,1118 1133
+1119,playersAttributes,colorizeTextBox,62,-,1117 1118
+1120,playersAttributes,playersAttributes_Load,1,1112,-
+1121,playersAttributes,changePlayerAttributes,45,-,1121 1123 1125 1126 1127 1128 1129 1130
+1122,playersAttributes,incPlayerAttributes,64,-,1122 1131 1132
+1123,playersAttributes,btnPlayerLegend_Click,28,1112,-
+1124,playersAttributes,changeCAandPA,42,-,1123 1125 1126 1127 1128 1129 1130
+1125,playersAttributes,btnPlayerWClass_Click,28,1112,-
+1126,playersAttributes,btnPlayerInter_Click,28,1112,-
+1127,playersAttributes,btnPlayerPro_Click,28,1112,-
+1128,playersAttributes,btnPlayerAverage_Click,28,1112,-
+1129,playersAttributes,btnPlayerPoor_Click,18,1112,-
+1130,playersAttributes,btnPlayerVeryPoor_Click,18,1112,-
+1131,playersAttributes,btnPlayerIncOne_Click,5,1112,-
+1132,playersAttributes,btnPlayerDecOne_Click,5,1112,-
+1133,playersAttributes,load,737,-,-
+1134,playersAttributes,save,7,-,-
+1135,clubsPlayers,Dispose,12,-,-
+1136,clubsPlayers,InitializeComponent,708,-,1137
+1137,clubsPlayers,.ctor,5,-,120
+1138,clubsPlayers,load,176,-,-
+1139,clubsPlayers,dataPlayers_CellContentClick,1,-,-
+1140,clubsPlayers,loadLang,100,-,-
+1141,clubsPlayers,cmbTeams_SelectedIndexChanged,266,1136,-
+1142,clubsPlayers,dataPlayers_CellDoubleClick,36,1136,-
+1143,clubsPlayers,btnListAll_Click,53,1136,-
+1144,clubsPlayers,btnHealAll_Click,63,1136,-
+1145,clubsPlayers,btnUnbanAll_Click,63,1136,-
+1146,clubsPlayers,btnInspireTeam_Click,117,1136,-
+1147,relations,Dispose,12,-,-
+1148,relations,InitializeComponent,151,-,1149
+1149,relations,.ctor,5,-,122
+1150,relations,relations_Load,1,1148,-
+1151,relations,initRelationsScreen,1,-,-
+1152,relations,saveRelations,28,-,1155
+1153,relations,loadLang,6,-,-
+1154,relations,load,82,-,-
+1155,relations,save,3,-,-
+1156,nationsInformation,Dispose,12,-,-
+1157,nationsInformation,InitializeComponent,1475,-,1158
+1158,nationsInformation,.ctor,5,-,127
+1159,nationsInformation,fillNationsCombos,76,-,1161
+1160,nationsInformation,loadLang,48,-,-
+1161,nationsInformation,load,206,-,-
+1162,nationsInformation,save,34,-,-
+1163,Settings,get_Default,2,-,-
+1164,Settings,.ctor,3,-,1165
+1165,Settings,.cctor,5,-,-
+1166,Persons,get_ListSize,2,-,-
+1167,Persons,set_ListSize,3,-,-
+1168,Persons,get_ListPtr,2,-,-
+1169,Persons,set_ListPtr,3,-,-
+1170,Persons,loadOffsets_8_0_2v2,213,-,1175
+1171,Persons,loadOffsets_8_0_2v1,213,-,1175
+1172,Persons,loadOffsets_8_0_1,213,-,1175
+1173,Persons,loadOffsets_8_0_0,213,-,1175
+1174,Persons,initPersonsList,16,-,609
+1175,Persons,getPersonsListsOffset,19,-,586
+1176,Persons,listAllStaffIds,51,-,1174
+1177,Persons,getCoachTypeByIndex,29,-,110 205 263 279 394 1124 1133 1154
+1178,Persons,getCoachPersonalityPtr,7,-,747 1232
+1179,Persons,getCoachAttributesPtr,7,-,1232
+1180,Persons,getGamerAttributesPtr,7,-,1232
+1181,Persons,getDirectContractCoachPtr,14,-,747 1232
+1182,Persons,getCoachIDbyIndex,14,-,1184
+1183,Persons,getCoachPtrAtIndex,9,-,19 110 205 263 279 394 422 489 490 1124 1133 1154
+1184,Persons,searchCoachById,81,-,93 489
+1185,Persons,searchStaffByName,145,-,104 490
+1186,Persons,getCoachFirstNameAtIndex,27,-,1184 1185
+1187,Persons,getCoachFirstNameAtPtr,18,-,550 553
+1188,Persons,getCoachLastNameAtPtr,18,-,550 553
+1189,Persons,getCoachCommonNameAtPtr,18,-,550 553
+1190,Persons,getCoachLastNameAtIndex,27,-,1184 1185
+1191,Persons,getCoachCommonNameAtIndex,27,-,1184 1185
+1192,Persons,.ctor,3,-,-
+1193,Persons,.cctor,7,-,-
+1194,Coach,get_FinancialControl,3,-,-
+1195,Coach,set_FinancialControl,4,-,-
+1196,Coach,get_SquadDiscipline,3,-,-
+1197,Coach,set_SquadDiscipline,4,-,-
+1198,Coach,get_Loaylty,3,-,-
+1199,Coach,set_Loaylty,4,-,-
+1200,Coach,get_TacticalConsitency,3,-,-
+1201,Coach,set_TacticalConsitency,4,-,-
+1202,Coach,get_DomesticPlayerBias,3,-,-
+1203,Coach,set_DomesticPlayerBias,4,-,-
+1204,Coach,get_HandsOnAproach,3,-,1233
+1205,Coach,set_HandsOnAproach,4,-,1232
+1206,Coach,get_HomeRep,3,-,-
+1207,Coach,set_HomeRep,4,-,-
+1208,Coach,get_CurRep,3,-,-
+1209,Coach,set_CurRep,4,-,-
+1210,Coach,get_WorldRep,3,-,-
+1211,Coach,set_WorldRep,4,-,-
+1212,Coach,get_Ca,3,-,-
+1213,Coach,set_Ca,4,-,196
+1214,Coach,get_Pa,3,-,-
+1215,Coach,set_Pa,4,-,196
+1216,Coach,get_DiaMesNasc,3,-,110 263
+1217,Coach,set_DiaMesNasc,4,-,264
+1218,Coach,get_AnoNasc,3,-,110 263
+1219,Coach,set_AnoNasc,4,-,264
+1220,Coach,get_IntCaps,3,-,-
+1221,Coach,set_IntCaps,4,-,-
+1222,Coach,get_IntGoals,3,-,-
+1223,Coach,set_IntGoals,4,-,-
+1224,Coach,get_SubCaps,3,-,-
+1225,Coach,set_SubCaps,4,-,-
+1226,Coach,get_SubGoals,3,-,-
+1227,Coach,set_SubGoals,4,-,-
+1228,Coach,get_FirstName,6,-,110 257 263
+1229,Coach,get_LastName,6,-,110 258 263
+1230,Coach,get_CommonName,6,-,110 259 263
+1231,Coach,.ctor,7,-,110 205 263 279 1124 1154
+1232,Coach,loadCoach,263,-,1231
+1233,Coach,saveCoach,234,-,206 264
+1234,CoachAttributes,get_CoachAttackTrend,3,-,-
+1235,CoachAttributes,set_CoachAttackTrend,4,-,-
+1236,CoachAttributes,get_CoachBusiness,3,-,-
+1237,CoachAttributes,set_CoachBusiness,4,-,-
+1238,CoachAttributes,get_CoachTechnique,3,-,-
+1239,CoachAttributes,set_CoachTechnique,4,-,-
+1240,CoachAttributes,get_CoachDirectness,3,-,-
+1241,CoachAttributes,set_CoachDirectness,4,-,-
+1242,CoachAttributes,get_CoachDiscipline,3,-,-
+1243,CoachAttributes,set_CoachDiscipline,4,-,-
+1244,CoachAttributes,get_CoachFreeRoles,3,-,-
+1245,CoachAttributes,set_CoachFreeRoles,4,-,-
+1246,CoachAttributes,get_CoachInterference,3,-,-
+1247,CoachAttributes,set_CoachInterference,4,-,-
+1248,CoachAttributes,get_CoachMarking,3,-,-
+1249,CoachAttributes,set_CoachMarking,4,-,-
+1250,CoachAttributes,get_CoachOffside,3,-,-
+1251,CoachAttributes,set_CoachOffside,4,-,-
+1252,CoachAttributes,get_CoachPatience,3,-,-
+1253,CoachAttributes,set_CoachPatience,4,-,-
+1254,CoachAttributes,get_CoachPressing,3,-,-
+1255,CoachAttributes,set_CoachPressing,4,-,-
+1256,CoachAttributes,get_CoachResources,3,-,-
+1257,CoachAttributes,set_CoachResources,4,-,-
+1258,CoachAttributes,get_CoachYoungsters,3,-,-
+1259,CoachAttributes,set_CoachYoungsters,4,-,-
+1260,CoachAttributes,get_CoachDetermination,7,-,-
+1261,CoachAttributes,set_CoachDetermination,8,-,-
+1262,CoachAttributes,get_CoachBuyingPlayer,3,-,-
+1263,CoachAttributes,set_CoachBuyingPlayer,4,-,-
+1264,CoachAttributes,get_CoachMindGames,3,-,-
+1265,CoachAttributes,set_CoachMindGames,4,-,-
+1266,CoachAttributes,get_CoachSittingBack,3,-,-
+1267,CoachAttributes,set_CoachSittingBack,4,-,-
+1268,CoachAttributes,get_CoachPlaymaker,3,-,-
+1269,CoachAttributes,set_CoachPlaymaker,4,-,-
+1270,CoachAttributes,get_CoachUseOfSubs,3,-,-
+1271,CoachAttributes,set_CoachUseOfSubs,4,-,-
+1272,CoachAttributes,get_CoachDepth,3,-,-
+1273,CoachAttributes,set_CoachDepth,4,-,-
+1274,CoachAttributes,get_CoachFlamboyancy,3,-,-
+1275,CoachAttributes,set_CoachFlamboyancy,4,-,-
+1276,CoachAttributes,get_CoachFlexibility,3,-,-
+1277,CoachAttributes,set_CoachFlexibility,4,-,-
+1278,CoachAttributes,get_CoachTrainHard,3,-,-
+1279,CoachAttributes,set_CoachTrainHard,4,-,-
+1280,CoachAttributes,get_CoachRotation,3,-,-
+1281,CoachAttributes,set_CoachRotation,4,-,-
+1282,CoachAttributes,get_CoachTempo,3,-,-
+1283,CoachAttributes,set_CoachTempo,4,-,-
+1284,CoachAttributes,get_CoachWidth,3,-,-
+1285,CoachAttributes,set_CoachWidth,4,-,-
+1286,CoachAttributes,get_CoachOutfield,7,-,-
+1287,CoachAttributes,set_CoachOutfield,8,-,-
+1288,CoachAttributes,get_CoachGoalkeepers,7,-,-
+1289,CoachAttributes,set_CoachGoalkeepers,8,-,-
+1290,CoachAttributes,get_CoachJudgingCA,7,-,-
+1291,CoachAttributes,set_CoachJudgingCA,8,-,-
+1292,CoachAttributes,get_CoachJudgingPA,7,-,-
+1293,CoachAttributes,set_CoachJudgingPA,8,-,-
+1294,CoachAttributes,get_CoachManHandle,7,-,-
+1295,CoachAttributes,set_CoachManHandle,8,-,-
+1296,CoachAttributes,get_CoachMotivating,7,-,-
+1297,CoachAttributes,set_CoachMotivating,8,-,-
+1298,CoachAttributes,get_CoachPhysio,7,-,-
+1299,CoachAttributes,set_CoachPhysio,8,-,-
+1300,CoachAttributes,get_CoachTactics,7,-,-
+1301,CoachAttributes,set_CoachTactics,8,-,-
+1302,CoachAttributes,get_CoachAttacking,7,-,-
+1303,CoachAttributes,set_CoachAttacking,8,-,-
+1304,CoachAttributes,get_CoachDefending,7,-,-
+1305,CoachAttributes,set_CoachDefending,8,-,-
+1306,CoachAttributes,get_CoachFitness,7,-,-
+1307,CoachAttributes,set_CoachFitness,8,-,-
+1308,CoachAttributes,get_CoachMental,7,-,-
+1309,CoachAttributes,set_CoachMental,8,-,-
+1310,CoachAttributes,get_CoachTechnical,7,-,-
+1311,CoachAttributes,set_CoachTechnical,8,-,-
+1312,CoachAttributes,get_CoachTactical,7,-,-
+1313,CoachAttributes,set_CoachTactical,8,-,-
+1314,CoachAttributes,.ctor,6,-,1232
+1315,CoachAttributes,loadCoachAttributes,244,-,1314
+1316,CoachAttributes,saveCoachAttributes,321,-,1233
+1317,Relations,get_TotalRelations,3,-,742 1154
+1318,Relations,set_TotalRelations,4,-,-
+1319,Relations,.ctor,22,-,747 1232
+1320,Relations,loadRelations,35,-,1319
+1321,Relations,saveRelations,29,-,-
+1322,Relation,get_Type1,3,-,553
+1323,Relation,set_Type1,4,-,557
+1324,Relation,get_Type3,3,-,553
+1325,Relation,set_Type3,4,-,557
+1326,Relation,get_Value,3,-,553
+1327,Relation,set_Value,4,-,557
+1328,Relation,get_ReferencePtr,3,-,550 551 552 553
+1329,Relation,set_ReferencePtr,4,-,550 551 552
+1330,Relation,.ctor,6,-,1320
+1331,Relation,loadRelation,26,-,1330
+1332,Relation,saveRelation,31,-,557 1321
+1333,RegularMemoryScan,add_ScanProgressChanged,8,-,586 588 589 590 591
+1334,RegularMemoryScan,remove_ScanProgressChanged,8,-,-
+1335,RegularMemoryScan,add_ScanCompleted,8,-,586 588 589 590 591
+1336,RegularMemoryScan,remove_ScanCompleted,8,-,-
+1337,RegularMemoryScan,add_ScanCanceled,8,-,586 588 589 590 591
+1338,RegularMemoryScan,remove_ScanCanceled,8,-,-
+1339,RegularMemoryScan,.ctor,18,-,586 588 589 590 591
+1340,RegularMemoryScan,StartScanForInt16,29,-,-
+1341,RegularMemoryScan,StartScanForInt32,29,-,586 588 589 590 591
+1342,RegularMemoryScan,StartScanForInt64,29,-,-
+1343,RegularMemoryScan,CancelScan,11,-,-
+1344,RegularMemoryScan,Int16Scaner,223,1340,-
+1345,RegularMemoryScan,Int32Scaner,183,1341,-
+1346,RegularMemoryScan,Int32ScanerX,264,-,-
+1347,RegularMemoryScan,Int64Scaner,227,1342,-
+1348,RegularMemoryScan,Int64ScanerX,264,-,-
+1361,IrregularMemoryScan,add_ScanProgressChanged,8,-,-
+1362,IrregularMemoryScan,remove_ScanProgressChanged,8,-,-
+1363,IrregularMemoryScan,add_ScanCompleted,8,-,-
+1364,IrregularMemoryScan,remove_ScanCompleted,8,-,-
+1365,IrregularMemoryScan,add_ScanCanceled,8,-,-
+1366,IrregularMemoryScan,remove_ScanCanceled,8,-,-
+1367,IrregularMemoryScan,.ctor,13,-,-
+1368,IrregularMemoryScan,StartScanForInt16,29,-,-
+1369,IrregularMemoryScan,StartScanForInt32,29,-,-
+1370,IrregularMemoryScan,StartScanForInt64,29,-,-
+1371,IrregularMemoryScan,CancelScan,11,-,-
+1372,IrregularMemoryScan,Int16Scaner,87,1368,-
+1373,IrregularMemoryScan,Int32Scaner,87,1369,-
+1374,IrregularMemoryScan,Int64Scaner,87,1370,-
+1387,MemoryFreeze,get_FreezedMemoryAddresses,46,-,-
+1388,MemoryFreeze,.ctor,22,-,-
+1389,MemoryFreeze,AddMemoryAddress,15,-,-
+1390,MemoryFreeze,AddMemoryAddress,15,-,-
+1391,MemoryFreeze,AddMemoryAddress,15,-,-
+1392,MemoryFreeze,StartFreezing,8,-,-
+1393,MemoryFreeze,StopFreezing,4,-,-
+1394,MemoryFreeze,timer_Elapsed,91,1388,-
+1395,MemoryRecords,get_Address,3,-,-
+1396,MemoryRecords,get_Value,3,-,-
+1397,MemoryRecords,get_Type,3,-,-
+1398,ScanProgressChangedEventArgs,.ctor,6,-,611 1344 1345 1346 1347 1348 1372 1373 1374
+1399,ScanProgressChangedEventArgs,set_Progress,4,-,-
+1400,ScanProgressChangedEventArgs,get_Progress,3,-,-
+1401,ScanCompletedEventArgs,.ctor,6,-,1344 1345 1346 1347 1348 1372 1373 1374
+1402,ScanCompletedEventArgs,set_MemoryAddresses,4,-,-
+1403,ScanCompletedEventArgs,get_MemoryAddresses,3,-,606 607 608 609 610
+1404,ScanCanceledEventArgs,.ctor,3,-,1340 1341 1342 1343 1368 1369 1370 1371
+1405,ProcessMemoryReader,.ctor,6,-,594 595 596 597 598 599 600 601 602 603 604 605 1339 1367 1388
+1406,ProcessMemoryReader,get_ReadProcess,3,-,-
+1407,ProcessMemoryReader,set_ReadProcess,4,-,594 595 596 597 598 599 600 601 602 603 604 605 1339 1367 1388
+1408,ProcessMemoryReader,getMemRange,58,-,1345 1346 1347 1348
+1409,ProcessMemoryReader,OpenProcess,11,-,594 595 596 597 598 599 600 601 602 603 604 605 1344 1345 1346 1347 1348 1372 1373 1374 1394
+1410,ProcessMemoryReader,CloseHandle,20,-,594 595 596 597 598 599 600 601 602 603 604 605 1344 1345 1346 1347 1348 1372 1373 1374 1394
+1411,ProcessMemoryReader,ReadProcessMemory,20,-,594 595 596 597 598 599 600 601 1344 1345 1346 1347 1348 1372 1373 1374
+1412,ProcessMemoryReader,WriteProcessMemoryByte,17,-,605
+1413,ProcessMemoryReader,WriteProcessMemory,15,-,602 603 604 1394
+1414,ProcessMemoryReader,.cctor,7,-,-
+1421,ProcessMemoryReaderApi,.ctor,3,-,-

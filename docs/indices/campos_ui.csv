@@ -1,0 +1,675 @@
+tipo,campo,inicializador,usos
+commonUserControl,components,2,1 2
+playersPrefMoves,chkPlayersPrefMoves,9,9 13 14 15 16 17
+playersPrefMoves,grpBoxPrefMoves,9,9 18
+playersPrefMoves,btnDeselectAllPrefMoves,9,9 18
+playersPrefMoves,btnSelectAllPrefMoves,9,9 18
+playersPrefMoves,grpPrefMovesPresets,9,9 18
+playersPrefMoves,btnPresetRooney,9,9
+playersPrefMoves,btnPresetMessi,9,9
+playersPrefMoves,btnPresetRonaldo,9,9
+playersPrefMoves,btnPresetKaka,9,9
+playersPrefMoves,btnPresetFabregas,9,9
+playersPrefMoves,btnPresetTerry,9,9
+playersPrefMoves,btnPresetCarvalho,9,9
+playersPrefMoves,btnPresetDaniAlves,9,9
+playersPrefMoves,btnPresetIker,9,9
+clickableLabel,label,32,32 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 56 57 58 59
+frmOptions,cmbCurrency,63,63 67 68
+frmOptions,cmbLang,63,63 66 68
+frmOptions,btnOtpOk,63,63
+frmOptions,btnOpCancel,63,63
+frmOptions,l401,63,63
+frmOptions,l402,63,63
+frmOptions,chkDebug,63,63 65 68
+frmOptions,label1,63,63
+frmOptions,cmbAttributesVal,63,63 65 68
+frmLoading,progressBar,77,77 81
+frmLoading,lblLoading,77,77 80 82
+frmMain,components,84,83 84
+frmMain,tabControl1,84,84
+frmMain,tabEditor,84,84
+frmMain,listItems,84,84 108 166 167 1142 1143
+frmMain,btnClearList,84,84 115
+frmMain,treeView,84,84 109 110 116 170 171
+frmMain,txtSearch,84,84 89 104 105 106 107
+frmMain,btnSearch,84,84
+frmMain,listSearchResult,84,84 89 90 91 92 93 104 105 106 107 108 166 167
+frmMain,panelEditor,84,84 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 168
+frmMain,panelEditType,84,84 137
+frmMain,btnOptions,84,84 115 160 161 162 163 164
+frmMain,loadButtonPics,84,84 140 141
+frmMain,trayIcon,84,84 137
+frmMain,statusBar,84,84 95 134 137
+frmMain,statusLabel,84,84 86 95 96 97 98 99 131 134 187 188 208 241 242 243 244 245 246 247 374 375 400 401 402 403 404 405 406 543 544 558 1115 1116
+frmMain,statusProgBar,84,84 95 96 98 99 133 134 135
+frmMain,panelTopBar,84,84
+frmMain,picMinimize,84,84 145 146
+frmMain,picClose,84,84 143 144
+frmMain,pictureBox1,84,84
+frmMain,panelToolBar,84,84 86
+frmMain,label1,84,84
+frmMain,btnBugReport,84,84 86
+frmMain,btnHomePage,84,84 86
+frmMain,btnPrevNode,84,84 148 149 150 151
+frmMain,btnNextNode,84,84 152 153 154 155
+frmMain,btnCurrentPerson,84,84 115 156 157 158 159 164
+frmMain,btnHelp,84,84 86
+frmMain,btnSaveChanges,84,84
+frmMain,btnLoad,84,84 140 141
+frmMain,topBarSubPanel,84,84
+frmMain,toolbarTips,84,84 86
+frmMain,lblGameVersion,84,84 132
+frmMain,clickableClub,84,84 86 110
+frmMain,clickableNation,84,84 86 110 1092
+frmMain,clickTitle,84,84 86 110
+staffAttributes,btnPlayerLegend,184,184
+staffAttributes,btnPlayerWClass,184,184
+staffAttributes,btnPlayerPro,184,184
+staffAttributes,btnPlayerInter,184,184
+staffAttributes,btnPlayerDecOne,184,184
+staffAttributes,btnPlayerVeryPoor,184,184
+staffAttributes,btnPlayerPoor,184,184
+staffAttributes,btnPlayerAverage,184,184
+staffAttributes,btnPlayerIncOne,184,184
+staffAttributes,txtStaffCoachAttackTrend,184,184 205
+staffAttributes,lblStaffCoachAttackTrend,184,184
+staffAttributes,txtStaffCoachBusiness,184,184 205
+staffAttributes,lblStaffCoachBusiness,184,184
+staffAttributes,txtStaffCoachTechnique,184,184 205
+staffAttributes,lblStaffCoachTechnique,184,184
+staffAttributes,txtStaffCoachFreeRoles,184,184 205
+staffAttributes,lblStaffCoachFreeRoles,184,184
+staffAttributes,txtStaffCoachDiscipline,184,184 205
+staffAttributes,lblStaffCoachDiscipline,184,184
+staffAttributes,txtStaffCoachDirectness,184,184 205
+staffAttributes,lblStaffCoachDirectness,184,184
+staffAttributes,txtStaffCoachResources,184,184 205
+staffAttributes,lblStaffCoachResources,184,184
+staffAttributes,txtStaffCoachPressing,184,184 205
+staffAttributes,lblStaffCoachPressing,184,184
+staffAttributes,txtStaffCoachPatience,184,184 205
+staffAttributes,lblStaffCoachPatience,184,184
+staffAttributes,txtStaffCoachOffside,184,184 205
+staffAttributes,lblStaffCoachOffside,184,184
+staffAttributes,txtStaffCoachMarking,184,184 205
+staffAttributes,lblStaffCoachMarking,184,184
+staffAttributes,txtStaffCoachInterference,184,184 205
+staffAttributes,lblStaffCoachInterference,184,184
+staffAttributes,txtStaffCoachMindGames,184,184 205
+staffAttributes,lblStaffCoachMindGames,184,184
+staffAttributes,txtStaffCoachBuyingPlayer,184,184 205
+staffAttributes,lblStaffCoachBuyingPlayer,184,184
+staffAttributes,txtStaffCoachDetermination,184,184 205
+staffAttributes,lblStaffCoachDetermination,184,184
+staffAttributes,txtStaffCoachYoungsters,184,184 205
+staffAttributes,lblStaffCoachYoungsters,184,184
+staffAttributes,txtStaffCoachMotivating,184,184 205
+staffAttributes,lblStaffCoachMotivating,184,184
+staffAttributes,txtStaffCoachManHandle,184,184 205
+staffAttributes,lblStaffCoachManHandle,184,184
+staffAttributes,txtStaffCoachJudgingPA,184,184 205
+staffAttributes,lblStaffCoachJudgingPA,184,184
+staffAttributes,txtStaffCoachJudgingCA,184,184 205
+staffAttributes,lblStaffCoachJudgingCA,184,184
+staffAttributes,txtStaffCoachGoalkeepers,184,184 205
+staffAttributes,lblStaffCoachGoalkeepers,184,184
+staffAttributes,txtStaffCoachOutfield,184,184 205
+staffAttributes,lblStaffCoachOutfield,184,184
+staffAttributes,txtStaffCoachWidth,184,184 205
+staffAttributes,lblStaffCoachWidth,184,184
+staffAttributes,txtStaffCoachTempo,184,184 205
+staffAttributes,lblStaffCoachTempo,184,184
+staffAttributes,txtStaffCoachRotation,184,184 205
+staffAttributes,lblStaffCoachRotation,184,184
+staffAttributes,txtStaffCoachTrainHard,184,184 205
+staffAttributes,lblStaffCoachTrainHard,184,184
+staffAttributes,txtStaffCoachFlexibility,184,184 205
+staffAttributes,lblStaffCoachFlexibility,184,184
+staffAttributes,txtStaffCoachFlamboyancy,184,184 205
+staffAttributes,lblStaffCoachFlamboyancy,184,184
+staffAttributes,txtStaffCoachDepth,184,184 205
+staffAttributes,lblStaffCoachDepth,184,184
+staffAttributes,txtStaffCoachUseOfSubs,184,184 205
+staffAttributes,lblStaffCoachUseOfSubs,184,184
+staffAttributes,txtStaffCoachPlaymaker,184,184 205
+staffAttributes,lblStaffCoachPlaymaker,184,184
+staffAttributes,txtStaffCoachSittingBack,184,184 205
+staffAttributes,lblStaffCoachSittingBack,184,184
+staffAttributes,txtStaffCoachTactical,184,184 205
+staffAttributes,lblStaffCoachTactical,184,184
+staffAttributes,txtStaffCoachTechnical,184,184 205
+staffAttributes,lblStaffCoachTechnical,184,184
+staffAttributes,txtStaffCoachMental,184,184 205
+staffAttributes,lblStaffCoachMental,184,184
+staffAttributes,txtStaffCoachFitness,184,184 205
+staffAttributes,lblStaffCoachFitness,184,184
+staffAttributes,txtStaffCoachDefending,184,184 205
+staffAttributes,lblStaffCoachDefending,184,184
+staffAttributes,txtStaffCoachAttacking,184,184 205
+staffAttributes,lblStaffCoachAttacking,184,184
+staffAttributes,txtStaffCoachTactics,184,184 205
+staffAttributes,lblStaffCoachTactics,184,184
+staffAttributes,txtStaffCoachPhysio,184,184 205
+staffAttributes,lblStaffCoachPhysio,184,184
+clubsAffiliations,lblMainClub,212,212
+clubsAffiliations,lblOtherClub,212,212
+clubsAffiliations,cmbAffs,212,212 214 215 216 217 228 229
+clubsAffiliations,dateAffStartDate,212,212 215 217
+clubsAffiliations,lblAffStartDate,212,212
+clubsAffiliations,lblClubAffAnualPayment,212,212
+clubsAffiliations,txtClubAffAnualPayment,212,212 215 217
+clubsAffiliations,lblAffType,212,212
+clubsAffiliations,lblAffMainBenefit,212,212
+clubsAffiliations,cksAffsBenefits,212,212 219 221 223
+clubsAffiliations,cksAffsMainBenefit,212,212 218 220 224
+clubsAffiliations,btnSearchMainClub,212,212
+clubsAffiliations,txtMainClub,212,212 215 228
+clubsAffiliations,txtOtherClub,212,212 215 229
+clubsAffiliations,btnSearchOtherClub,212,212
+leagueStandings,components,231,230 231
+leagueStandings,dataStandings,231,231 234
+leagueStandings,colPosition,231,231 233
+leagueStandings,colTeamName,231,231 233
+leagueStandings,colGames,231,231 233
+leagueStandings,colWons,231,231 233
+leagueStandings,colDraws,231,231 233
+leagueStandings,colLosts,231,231 233
+leagueStandings,colGoalsScored,231,231 233
+leagueStandings,colGoalsAllowed,231,231 233
+leagueStandings,colPoints,231,231 233
+leagueStandings,positionDataGridViewTextBoxColumn,231,231
+leagueStandings,teamPtrDataGridViewTextBoxColumn,231,231
+leagueStandings,teamNameDataGridViewTextBoxColumn,231,231
+leagueStandings,totalPtsDataGridViewTextBoxColumn,231,231
+leagueStandings,goalsAllowedDataGridViewTextBoxColumn,231,231
+leagueStandings,goalsScoredDataGridViewTextBoxColumn,231,231
+leagueStandings,drawsDataGridViewTextBoxColumn,231,231
+leagueStandings,lostsDataGridViewTextBoxColumn,231,231
+leagueStandings,winsDataGridViewTextBoxColumn,231,231
+leagueStandings,gamesPlayedDataGridViewTextBoxColumn,231,231
+leagueStandings,standingBindingSource,231,231
+staffInformation,txtDomesticPlayers,238,238 263
+staffInformation,txtPID,238,238 263
+staffInformation,txtHandsOnAproach,238,238 263
+staffInformation,txtClubPlayerLoyalty,238,238 263
+staffInformation,txtTacConsitency,238,238 263
+staffInformation,grpPlayerPersonality,238,238 261
+staffInformation,txtPerAdaptability,238,238 263
+staffInformation,txtPerAmbition,238,238 263
+staffInformation,txtPerTemperament,238,238 263
+staffInformation,txtPerControversy,238,238 263
+staffInformation,l126,238,238
+staffInformation,l127,238,238
+staffInformation,l124,238,238
+staffInformation,l125,238,238
+staffInformation,txtPerSportmanship,238,238 263
+staffInformation,l130,238,238
+staffInformation,txtPerProfessional,238,238 263
+staffInformation,l131,238,238
+staffInformation,l129,238,238
+staffInformation,l128,238,238
+staffInformation,txtPerLoyalty,238,238 263
+staffInformation,txtPerPressure,238,238 263
+staffInformation,txtPlayerDOB,238,238 263 264
+staffInformation,cmbPlayerNation,238,238 240 263 264
+staffInformation,txtCurRep,238,238 263
+staffInformation,txtHomeRep,238,238 263
+staffInformation,txtWorldRep,238,238 263
+staffInformation,txtCA,238,238 263
+staffInformation,txtPA,238,238 263
+staffInformation,txtFinancControl,238,238 263
+staffInformation,txtSquadDiscp,238,238 263
+staffInformation,l123,238,238
+staffInformation,l122,238,238
+staffInformation,l121,238,238
+staffInformation,l120,238,238
+staffInformation,l101,238,238
+staffInformation,l103,238,238
+staffInformation,l104,238,238
+staffInformation,l102,238,238
+staffInformation,l107,238,238
+staffInformation,l108,238,238
+staffInformation,l109,238,238
+staffInformation,txtSubGoals,238,238 263
+staffInformation,lblFinancialControl,238,238 263
+staffInformation,txtSubCaps,238,238 263
+staffInformation,lblSquadDiscipline,238,238 263
+staffInformation,l118,238,238
+staffInformation,lblLoaylty,238,238 263
+staffInformation,l117,238,238
+staffInformation,lblTacticalConsitency,238,238 263
+staffInformation,txtIntCaps,238,238 263
+staffInformation,txtIntGoals,238,238 263
+staffInformation,l106,238,238
+staffInformation,l105,238,238
+staffInformation,lblHandsOnAproach,238,238 263
+staffInformation,lblDomesticPlayerBias,238,238 263
+staffInformation,btnPlayerFirstName,238,238
+staffInformation,txtPlayerFirstName,238,238 257 263
+staffInformation,btnPlayerLastName,238,238
+staffInformation,txtPlayerLastName,238,238 258 263
+staffInformation,btnPlayerCommonName,238,238
+staffInformation,txtPlayerCommonName,238,238 259 263
+contractsInformation,grpContractDetails,266,266 270
+contractsInformation,btnSetAllUnhappy,266,266 280
+contractsInformation,btnClearUnhappy,266,266 280
+contractsInformation,cksUnhappy,266,266 269 271 272 275 276 279 280
+contractsInformation,cmbContrLoanStatus,266,266 280 282 283 284
+contractsInformation,cmbContrSquadStatus,266,266 279 280 281 283
+contractsInformation,cmbContrTransfStatus,266,266 280 282 283 284
+contractsInformation,txtContrCleanBonus,266,266 279 280 281
+contractsInformation,txtContrClubID,266,266 279
+contractsInformation,txtContrGoalBonus,266,266 279 280 281
+contractsInformation,txtContrDataFim,266,266 279 281
+contractsInformation,txtContrWage,266,266 279 281
+contractsInformation,txtContrApBonus,266,266 279 280 281
+contractsInformation,txtContrSquadNum,266,266 279 280 281
+contractsInformation,txtContrDataInic,266,266 279 281
+contractsInformation,txtContrHappiness,266,266 279 280 281
+contractsInformation,l202,266,266
+contractsInformation,l213,266,266 280
+contractsInformation,l212,266,266 280
+contractsInformation,l211,266,266 280
+contractsInformation,l204,266,266
+contractsInformation,l210,266,266 280
+contractsInformation,l209,266,266 280
+contractsInformation,l203,266,266
+contractsInformation,l208,266,266 280
+contractsInformation,l205,266,266 280
+contractsInformation,l201,266,266
+contractsInformation,l206,266,266 280
+contractsInformation,l207,266,266 280
+contractsInformation,grpEmprestimo,266,266 270 279
+contractsInformation,l217,266,266
+contractsInformation,txtLoanDataFim,266,266 279 281
+contractsInformation,l214,266,266
+contractsInformation,l216,266,266
+contractsInformation,l215,266,266
+contractsInformation,txtLoanDataInic,266,266 279 281
+contractsInformation,txtLoanClubID,266,266 279
+contractsInformation,txtLoanAgreedPrice,266,266 279 281
+contractsInformation,txtLoanWage,266,266 279 281
+contractsInformation,l218,266,266
+playersPositions,grpBoxPlayerNewPositions,371,371 373
+playersPositions,txtPlayerNewPosWingBR,371,371 387 394
+playersPositions,txtPlayerNewPosWingBL,371,371 386 394
+playersPositions,label50,371,371
+playersPositions,label51,371,371
+playersPositions,txtPlayerNewPosLeftDefender,371,371 389 394
+playersPositions,txtPlayerNewPosCenterDefender,371,371 391 394
+playersPositions,txtPlayerNewPosRightDefender,371,371 390 394
+playersPositions,txtPlayerNewPosDefCM,371,371 388 394
+playersPositions,txtPlayerNewPosAtcCenter,371,371 379 394
+playersPositions,txtPlayerNewPosMidLeft,371,371 383 394
+playersPositions,txtPlayerNewPosMidRight,371,371 385 394
+playersPositions,txtPlayerNewPosMidCenter,371,371 384 394
+playersPositions,txtPlayerNewPosAtcMidLeft,371,371 380 394
+playersPositions,txtPlayerNewPosAtcMidRight,371,371 382 394
+playersPositions,txtPlayerNewPosAtcMidCenter,371,371 381 394
+playersPositions,label54,371,371
+playersPositions,label55,371,371
+playersPositions,label56,371,371
+playersPositions,label57,371,371
+playersPositions,label62,371,371
+playersPositions,label67,371,371
+playersPositions,label68,371,371
+playersPositions,label69,371,371
+playersPositions,label70,371,371
+playersPositions,label71,371,371
+playersPositions,label72,371,371
+playersPositions,grpBoxPlayerPositions,371,371 373
+playersPositions,txtPlayerPosGK,371,371 393 394
+playersPositions,txtPlayerPosSweeper,371,371 392 394
+playersPositions,txtPlayerPosDefender,371,371 391 394
+playersPositions,txtPlayerPosCenterSide,371,371 394
+playersPositions,txtPlayerPosDefMid,371,371 388 394
+playersPositions,txtPlayerPosLeftSide,371,371 389 394
+playersPositions,txtPlayerPosMidfielder,371,371 383 384 385 394
+playersPositions,txtPlayerPosAtacker,371,371 379 394
+playersPositions,txtPlayerPosAtcMid,371,371 380 381 382 394
+playersPositions,txtPlayerPosWingBack,371,371 386 387 394
+playersPositions,txtPlayerPosFreeRole,371,371 394
+playersPositions,txtPlayerPosRightSide,371,371 390 394
+playersPositions,label73,371,371
+playersPositions,label74,371,371
+playersPositions,label75,371,371
+playersPositions,label80,371,371
+playersPositions,label81,371,371
+playersPositions,label82,371,371
+playersPositions,label83,371,371
+playersPositions,label84,371,371
+playersPositions,label85,371,371
+playersPositions,label86,371,371
+playersPositions,label87,371,371
+playersPositions,label88,371,371
+playersPositions,btnPositionAC,371,371
+playersPositions,btnPositionMAD,371,371
+playersPositions,btnPositionMAC,371,371
+playersPositions,btnPositionMAE,371,371
+playersPositions,btnPositionDD,371,371
+playersPositions,btnPositionDC,371,371
+playersPositions,btnPositionDE,371,371
+playersPositions,btnPositionAlaD,371,371
+playersPositions,btnPositionMDC,371,371
+playersPositions,btnPositionAlaE,371,371
+playersPositions,btnPositionSw,371,371
+playersPositions,btnPositionMD,371,371
+playersPositions,btnPositionMC,371,371
+playersPositions,btnPositionME,371,371
+playersPositions,btnPositionGK,371,371
+personInformation,txtMorale,397,397 422
+personInformation,txtFitness,397,397 422
+personInformation,txtPID,397,397 422
+personInformation,txtJadeness,397,397 422
+personInformation,txtMatchExerc,397,397 422
+personInformation,txtValue,397,397 422 423
+personInformation,txtAskValue,397,397 422 423
+personInformation,grpPlayerPersonality,397,397 420
+personInformation,txtPerAdaptability,397,397 422
+personInformation,txtPerAmbition,397,397 422
+personInformation,txtPerTemperament,397,397 422
+personInformation,txtPerControversy,397,397 422
+personInformation,l126,397,397
+personInformation,l127,397,397
+personInformation,l124,397,397
+personInformation,l125,397,397
+personInformation,txtPerSportmanship,397,397 422
+personInformation,l130,397,397
+personInformation,txtPerProfessional,397,397 422
+personInformation,l131,397,397
+personInformation,l129,397,397
+personInformation,l128,397,397
+personInformation,txtPerLoyalty,397,397 422
+personInformation,txtPerPressure,397,397 422
+personInformation,txtPlayerDOB,397,397 422 423
+personInformation,cmbPlayerNation,397,397 399 422 423
+personInformation,txtCurRep,397,397 422
+personInformation,txtHomeRep,397,397 422
+personInformation,txtWorldRep,397,397 422
+personInformation,txtCA,397,397 422
+personInformation,txtPA,397,397 422
+personInformation,txtPeso,397,397 422
+personInformation,txtAltura,397,397 422
+personInformation,l123,397,397
+personInformation,l122,397,397
+personInformation,l121,397,397
+personInformation,l120,397,397
+personInformation,l101,397,397
+personInformation,l119,397,397
+personInformation,l103,397,397
+personInformation,l104,397,397
+personInformation,l102,397,397
+personInformation,l107,397,397
+personInformation,l108,397,397
+personInformation,l109,397,397
+personInformation,txtSubGoals,397,397 422
+personInformation,l110,397,397
+personInformation,txtSubCaps,397,397 422
+personInformation,l111,397,397
+personInformation,l118,397,397
+personInformation,l112,397,397
+personInformation,l117,397,397
+personInformation,l113,397,397
+personInformation,txtIntCaps,397,397 422
+personInformation,txtIntGoals,397,397 422
+personInformation,l106,397,397
+personInformation,l105,397,397
+personInformation,l116,397,397
+personInformation,l115,397,397
+personInformation,l114,397,397
+personInformation,btnPlayerFirstName,397,397
+personInformation,txtPlayerFirstName,397,397 416 422
+personInformation,btnPlayerLastName,397,397
+personInformation,txtPlayerLastName,397,397 417 422
+personInformation,btnPlayerCommonName,397,397
+personInformation,txtPlayerCommonName,397,397 418 422
+personInformation,chk_Ban,397,397 420 422 424
+personInformation,chk_Injury,397,397 420 422 425
+searchForm,lblSearchDesc,498,228 229 257 258 259 416 417 418 498 550 551 552 1084
+searchForm,txtSearch,498,484 488 493 498
+searchForm,btnSearch,498,498
+searchForm,btnOK,498,498
+searchForm,btnReject,498,498
+searchForm,listSearchResult,498,484 487 488 489 490 491 492 493 495 498
+relation,cmbType,561,544 546 548 549 553 554 555 561
+relation,lblType,561,546 561
+relation,lblClubOrPlayer,561,548 553 561
+relation,btnSelect,561,561
+relation,txtPlayerName,561,548 550 551 552 553 561
+relation,txtVal,561,548 553 556 561
+relation,lblVal,561,546 548 561
+clubInformation,grpBoxClubFinances,563,563 565 577
+clubInformation,txtClub_cash,563,563 577 578
+clubInformation,txtClub_budgetRemain,563,563 577 578
+clubInformation,txtClub_transferBudget,563,563 577 578
+clubInformation,txtClub_avaiablePercentage,563,563 577
+clubInformation,txtClub_wageBudget,563,563 577 578
+clubInformation,txtClub_wageUsed,563,563 577 578
+clubInformation,l513,563,563
+clubInformation,label76,563,563
+clubInformation,label77,563,563
+clubInformation,l514,563,563
+clubInformation,l515,563,563
+clubInformation,l516,563,563
+clubInformation,grpBoxClubInfo,563,563 565
+clubInformation,cmbClub_professionalStatus,563,563 576 577 578
+clubInformation,chkBoxClub_youthAcademy,563,563 577
+clubInformation,txtClub_maximumAttend,563,563 577
+clubInformation,l512,563,563
+clubInformation,txtTeam_League,563,563 577
+clubInformation,txtTeam_LastPosition,563,563 577
+clubInformation,txtClub_NationName,563,563 577
+clubInformation,txtClub_minimumAttend,563,563 577
+clubInformation,txtTeam_reputation,563,563 577
+clubInformation,txtClub_youthSetup,563,563 577
+clubInformation,txtClub_facilities,563,563 577
+clubInformation,txtClub_morale,563,563 577
+clubInformation,txtClub_averageAttend,563,563 577
+clubInformation,l501,563,563
+clubInformation,l506,563,563
+clubInformation,l507,563,563
+clubInformation,l510,563,563
+clubInformation,l509,563,563
+clubInformation,l505,563,563
+clubInformation,l511,563,563
+clubInformation,l502,563,563
+clubInformation,lblClubNation,563,563
+clubInformation,l504,563,563
+clubInformation,l508,563,563
+clubInformation,grpStadium,563,563 565
+clubInformation,txtPicthLen,563,563 577
+clubInformation,lblPitchLen,563,563 565
+clubInformation,txtStadiumName,563,563 577
+clubInformation,txtStadiumCap,563,563 577
+clubInformation,txtStadiumSeating,563,563 577
+clubInformation,txtStadiumUsedCap,563,563 577
+clubInformation,txtStadiumExpCap,563,563 577
+clubInformation,txtPitchW,563,563 577
+clubInformation,lblStadiumName,563,563 565
+clubInformation,lblPitchW,563,563 565
+clubInformation,lblStadiumExpCap,563,563 565
+clubInformation,lblStadiumCapacity,563,563 565
+clubInformation,lblStadiumSeating,563,563 565
+clubInformation,lblStadiumUsedCap,563,563 565
+cloneCenter,pictureBox1,1088,1088
+cloneCenter,lblCloneCenterTitle,1088,1082 1088
+cloneCenter,listPlayers,1088,1080 1084 1085 1086 1088
+cloneCenter,grpBoxPlayersList,1088,1080 1088
+cloneCenter,btnClone,1088,1080 1088
+cloneCenter,btnCloneCentRemPlayer,1088,1080 1088
+cloneCenter,btnCloneCentAddPlayer,1088,1080 1088
+cloneCenter,grpBoxCloneSettings,1088,1080 1088
+cloneCenter,cksListCloneSettings,1088,1081 1085 1088
+playersAttributes,grpBoxPlayerFisAtt,1112,1112 1114
+playersAttributes,txtPlayerAcceleration,1112,1112 1133
+playersAttributes,txtPlayerStrength,1112,1112 1133
+playersAttributes,txtPlayerStamia,1112,1112 1133
+playersAttributes,txtPlayerPace,1112,1112 1133
+playersAttributes,txtPlayerRightFoot,1112,1112 1133
+playersAttributes,txtPlayerJumping,1112,1112 1133
+playersAttributes,txtPlayerInjuryProne,1112,1112 1123 1125 1126 1127 1128 1133
+playersAttributes,txtPlayerBalance,1112,1112 1133
+playersAttributes,txtPlayerNaturalFitness,1112,1112 1133
+playersAttributes,txtPlayerAgility,1112,1112 1133
+playersAttributes,txtPlayerLeftFoot,1112,1112 1133
+playersAttributes,label49,1112,1112
+playersAttributes,label52,1112,1112
+playersAttributes,label53,1112,1112
+playersAttributes,label58,1112,1112
+playersAttributes,label59,1112,1112
+playersAttributes,label60,1112,1112
+playersAttributes,label61,1112,1112
+playersAttributes,label63,1112,1112
+playersAttributes,label64,1112,1112
+playersAttributes,label65,1112,1112
+playersAttributes,label66,1112,1112
+playersAttributes,grpBoxPlayerMentalAtt,1112,1112 1114
+playersAttributes,txtPlayerDetermination,1112,1112 1133
+playersAttributes,txtPlayerVersatility,1112,1112 1133
+playersAttributes,txtPlayerCreativity,1112,1112 1133
+playersAttributes,txtPlayerTeamWork,1112,1112 1133
+playersAttributes,txtPlayerAnticipation,1112,1112 1133
+playersAttributes,txtPlayerWorkRate,1112,1112 1133
+playersAttributes,txtPlayerDecision,1112,1112 1133
+playersAttributes,txtPlayerConsistency,1112,1112 1133
+playersAttributes,txtPlayerPositioning,1112,1112 1133
+playersAttributes,txtPlayerBravery,1112,1112 1133
+playersAttributes,txtPlayerOffTheBall,1112,1112 1133
+playersAttributes,txtPlayerAggression,1112,1112 1133
+playersAttributes,txtPlayerImpMatch,1112,1112 1133
+playersAttributes,txtPlayerConcentration,1112,1112 1133
+playersAttributes,txtPlayerComposure,1112,1112 1133
+playersAttributes,txtPlayerFlair,1112,1112 1133
+playersAttributes,txtPlayerInfluence,1112,1112 1133
+playersAttributes,txtPlayerDirtiness,1112,1112 1133
+playersAttributes,label3,1112,1112
+playersAttributes,label31,1112,1112
+playersAttributes,label32,1112,1112
+playersAttributes,label4,1112,1112
+playersAttributes,label5,1112,1112
+playersAttributes,label47,1112,1112
+playersAttributes,label48,1112,1112
+playersAttributes,label6,1112,1112
+playersAttributes,label7,1112,1112
+playersAttributes,label8,1112,1112
+playersAttributes,label9,1112,1112
+playersAttributes,label10,1112,1112
+playersAttributes,label15,1112,1112
+playersAttributes,label16,1112,1112
+playersAttributes,label23,1112,1112
+playersAttributes,label24,1112,1112
+playersAttributes,label26,1112,1112
+playersAttributes,label28,1112,1112
+playersAttributes,grpBoxPlayerTecAtt,1112,1112 1114
+playersAttributes,txtPlayerCrossing,1112,1112 1133
+playersAttributes,txtPlayerDribling,1112,1112 1133
+playersAttributes,txtPlayerFinishing,1112,1112 1133
+playersAttributes,txtPlayerCorner,1112,1112 1133
+playersAttributes,txtPlayerHeading,1112,1112 1133
+playersAttributes,txtPlayerPenalty,1112,1112 1133
+playersAttributes,txtPlayerLongShots,1112,1112 1133
+playersAttributes,txtPlayerSetPieces,1112,1112 1133
+playersAttributes,txtPlayerLongThrows,1112,1112 1133
+playersAttributes,txtPlayerPassing,1112,1112 1133
+playersAttributes,txtPlayerMarking,1112,1112 1133
+playersAttributes,txtPlayerTackling,1112,1112 1133
+playersAttributes,txtPlayerFirstTouch,1112,1112 1133
+playersAttributes,txtPlayerTechnique,1112,1112 1133
+playersAttributes,label14,1112,1112
+playersAttributes,label30,1112,1112
+playersAttributes,label29,1112,1112
+playersAttributes,label27,1112,1112
+playersAttributes,label25,1112,1112
+playersAttributes,label22,1112,1112
+playersAttributes,label21,1112,1112
+playersAttributes,label20,1112,1112
+playersAttributes,label19,1112,1112
+playersAttributes,label18,1112,1112
+playersAttributes,label17,1112,1112
+playersAttributes,label13,1112,1112
+playersAttributes,label12,1112,1112
+playersAttributes,label11,1112,1112
+playersAttributes,btnPlayerLegend,1112,1112
+playersAttributes,btnPlayerWClass,1112,1112
+playersAttributes,btnPlayerPro,1112,1112
+playersAttributes,btnPlayerInter,1112,1112
+playersAttributes,btnPlayerDecOne,1112,1112
+playersAttributes,btnPlayerVeryPoor,1112,1112
+playersAttributes,btnPlayerPoor,1112,1112
+playersAttributes,btnPlayerAverage,1112,1112
+playersAttributes,btnPlayerIncOne,1112,1112
+playersAttributes,grpBoxGKAtt,1112,1112 1114
+playersAttributes,txtPlayerGkHandling,1112,1112 1133
+playersAttributes,txtPlayerGkAerialAbility,1112,1112 1133
+playersAttributes,txtPlayerGkCmdOfArea,1112,1112 1133
+playersAttributes,txtPlayerGkCommunication,1112,1112 1133
+playersAttributes,txtPlayerGkOneOnOnes,1112,1112 1133
+playersAttributes,txtPlayerGkKicking,1112,1112 1133
+playersAttributes,txtPlayerGkEccentricity,1112,1112 1133
+playersAttributes,txtPlayerGkThrowing,1112,1112 1133
+playersAttributes,txtPlayerGkRushingOut,1112,1112 1133
+playersAttributes,txtPlayerGkTendencyToPunch,1112,1112 1133
+playersAttributes,txtPlayerGkReflexes,1112,1112 1133
+playersAttributes,label89,1112,1112
+playersAttributes,label90,1112,1112
+playersAttributes,label91,1112,1112
+playersAttributes,label94,1112,1112
+playersAttributes,label95,1112,1112
+playersAttributes,label96,1112,1112
+playersAttributes,label97,1112,1112
+playersAttributes,label99,1112,1112
+playersAttributes,label100,1112,1112
+playersAttributes,label101,1112,1112
+playersAttributes,label102,1112,1112
+clubsPlayers,components,1136,1135 1136
+clubsPlayers,dataPlayers,1136,1136 1140 1141 1142 1143
+clubsPlayers,colPtr,1136,1136
+clubsPlayers,FirstName,1136,1136
+clubsPlayers,colNat,1136,1136
+clubsPlayers,LastName,1136,1136
+clubsPlayers,colCommonName,1136,1136
+clubsPlayers,colAnos,1136,1136
+clubsPlayers,colInts,1136,1136
+clubsPlayers,colIntGoals,1136,1136
+clubsPlayers,colSubInts,1136,1136
+clubsPlayers,colSubGoals,1136,1136
+clubsPlayers,playerBindingSource,1136,1136
+clubsPlayers,cmbTeams,1136,1136 1138 1141 1144 1145 1146
+clubsPlayers,btnListAll,1136,1136 1140
+clubsPlayers,btnHealAll,1136,1136 1140
+clubsPlayers,btnUnbanAll,1136,1136 1140
+clubsPlayers,btnInspireTeam,1136,1136 1140
+relations,panel,1148,1148 1152 1154
+relations,txtPlayerName,1148,1148
+relations,lblRelationsTitle,1148,1148 1153
+nationsInformation,cmbNationEU,1157,1157 1159 1161 1162
+nationsInformation,cmbNationImportance,1157,1157 1159 1161 1162
+nationsInformation,cmbNationDevel,1157,1157 1159 1161 1162
+nationsInformation,l301,1157,1157
+nationsInformation,l305,1157,1157
+nationsInformation,l306,1157,1157
+nationsInformation,txtNationRep,1157,1157 1161
+nationsInformation,l307,1157,1157
+nationsInformation,l310,1157,1157
+nationsInformation,l308,1157,1157
+nationsInformation,txtNationEcFactor,1157,1157 1161
+nationsInformation,txtNationLeagueStd,1157,1157 1161
+nationsInformation,txtNationID,1157,1157 1161
+nationsInformation,l309,1157,1157
+nationsInformation,grpStadium,1157,1157 1160 1161
+nationsInformation,txtPicthLen,1157,1157 1161
+nationsInformation,lblPitchLen,1157,1157 1160
+nationsInformation,txtStadiumName,1157,1157 1161
+nationsInformation,txtStadiumCap,1157,1157 1161
+nationsInformation,txtStadiumSeating,1157,1157 1161
+nationsInformation,txtStadiumUsedCap,1157,1157 1161
+nationsInformation,txtStadiumExpCap,1157,1157 1161
+nationsInformation,txtPitchW,1157,1157 1161
+nationsInformation,lblStadiumName,1157,1157 1160
+nationsInformation,lblPitchW,1157,1157 1160
+nationsInformation,lblStadiumExpCap,1157,1157 1160
+nationsInformation,lblStadiumCapacity,1157,1157 1160
+nationsInformation,lblStadiumSeating,1157,1157 1160
+nationsInformation,lblStadiumUsedCap,1157,1157 1160
+nationsInformation,grpNationInfo,1157,1157 1160

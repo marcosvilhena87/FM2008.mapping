@@ -1,0 +1,200 @@
+rid,tipo,metodo,delegados_em,corpo,chamadas_internas,campos_lidos
+11,playersPrefMoves,btnSelectAllPrefMoves_Click,9,corpo,playersPrefMoves.selectAll,-
+12,playersPrefMoves,btnDeselectAllPrefMoves_Click,9,corpo,playersPrefMoves.deselectAll,-
+22,playersPrefMoves,btnPresetIker_Click,9,corpo,playersPrefMoves.setPrefMovesValue,-
+23,playersPrefMoves,btnPresetDaniAlves_Click,9,corpo,playersPrefMoves.setPrefMovesValue,-
+24,playersPrefMoves,btnPresetCarvalho_Click,9,corpo,playersPrefMoves.setPrefMovesValue,-
+25,playersPrefMoves,btnPresetTerry_Click,9,corpo,playersPrefMoves.setPrefMovesValue,-
+26,playersPrefMoves,btnPresetFabregas_Click,9,corpo,playersPrefMoves.setPrefMovesValue,-
+27,playersPrefMoves,btnPresetKaka_Click,9,corpo,playersPrefMoves.setPrefMovesValue,-
+28,playersPrefMoves,btnPresetRonaldo_Click,9,corpo,playersPrefMoves.setPrefMovesValue,-
+29,playersPrefMoves,btnPresetMessi_Click,9,corpo,playersPrefMoves.setPrefMovesValue,-
+30,playersPrefMoves,btnPresetRooney_Click,9,corpo,playersPrefMoves.setPrefMovesValue,-
+37,clickableLabel,get_Clickable,-,corpo,-,clickable
+38,clickableLabel,set_Clickable,-,corpo,-,-
+60,clickableLabel,label_LinkClicked,32,corpo,clickableLabel.get_Clickable clickableLabel.get_Index frmMain.fillTreeView,type
+61,clickableLabel,label_MouseMove,32,corpo,frmMain.frmMain_MouseMove,-
+65,frmOptions,frmOptions_Load,63,corpo,Multilang.getString frmOptions.loadAllLangNames frmOptions.loadAllCurrenciesNames Config.get_Debug Config.get_AttributesRangeMultiplier,chkDebug cmbAttributesVal
+68,frmOptions,btnOtpOk_Click,63,corpo,Config.set_Currency Config.set_LangFile Config.set_Debug Config.set_AttributesRangeMultiplier AppConfig.saveConfig,cmbCurrency files cmbLang chkDebug cmbAttributesVal
+69,frmOptions,btnOpCancel_Click,63,corpo,-,-
+70,frmOptions,cmbLang_SelectedIndexChanged,63,vazio,-,-
+71,frmOptions,chkDebug_CheckedChanged,63,vazio,-,-
+79,frmLoading,frmLoading_Load,77,vazio,-,-
+86,frmMain,Form1_Load,84,corpo,frmMain.loadConfig frmMain.loadLanguage frmMain.loadButtons Common.setTopPanelDefault clickableLabel.set_LabelText Multilang.getString frmMain.finishLoadingBar,clickTitle clickableNation clickableClub panelToolBar statusLabel toolbarTips btnBugReport btnHomePage btnHelp
+87,frmMain,button1_Click,-,corpo,Config.get_Debug ScanFunctions.loadFMProcess Multilang.getString,-
+88,frmMain,button3_Click,-,vazio,-,-
+89,frmMain,btnSearch_Click,84,corpo,frmMain.searchByID frmMain.searchByName,listSearchResult txtSearch
+96,frmMain,workerSearchStaff_RunWorkerCompleted,95,corpo,Multilang.getString,searchMutex statusProgBar statusLabel
+98,frmMain,workerSearchPlayers_RunWorkerCompleted,95,corpo,Multilang.getString,searchMutex statusProgBar statusLabel
+99,frmMain,workerSearchClubs_RunWorkerCompleted,95,corpo,Multilang.getString,searchMutex statusProgBar statusLabel
+101,frmMain,workerSearchPlayers_DoWork,95,corpo,frmMain.searchPlayers,-
+102,frmMain,workerSearchClubs_DoWork,95,corpo,frmMain.searchClubs,-
+103,frmMain,workerSearchStaff_DoWork,95,corpo,frmMain.searchStaffBy,-
+108,frmMain,listSearchResult_SelectedIndexChanged,84,corpo,frmMain.getListSearchResultItemType,listSearchResult listItems
+116,frmMain,treeView_AfterSelect,84,corpo,frmMain.addRelations frmMain.addStaffDetails frmMain.addStaffAttributes frmMain.addLeagueStandings frmMain.addNationInformation frmMain.addCloneCenter frmMain.addPlayerAttributes frmMain.addPlayerPositions frmMain.addPlayerPrefMoves frmMain.addContractInformation frmMain.addPlayerInformation frmMain.addClubPlayers frmMain.addClubInformation frmMain.addClubAffiliations,treeView panelEditor
+131,frmMain,btnSave_Click,84,corpo,commonUserControl.save Multilang.getString,gameLoaded panelEditor statusLabel
+132,frmMain,btnLoad_Click,84,corpo,frmMain.initLoadingBar Config.get_Debug ScanProgressComplete..ctor ScanFunctions.add_ScanProgressCompleted ScanProgressedEventHandler..ctor ScanFunctions.add_ScanProgressChanged ScanFunctions.loadFMProcess Multilang.getString frmMain.scanProgressBarDisable,lblGameVersion
+133,frmMain,ScanFunctions_ScanProgressChanged,132,corpo,-,statusProgBar
+136,frmMain,scanProgressBarDisable,136,corpo,Progress..ctor frmMain.finishLoadingBar,-
+137,frmMain,ScanFunctions_ScanProgressCompleted,132,corpo,Multilang.getString frmMain.finishLoadingBar,statusBar trayIcon panelEditType
+138,frmMain,frmMain_MouseMove,84,corpo,-,isFirst toBlock
+139,frmMain,clickableNation_Click,-,vazio,-,-
+140,frmMain,btnLoad_MouseHover,84,corpo,-,btnLoad loadButtonPics
+141,frmMain,btnLoad_MouseLeave,84,corpo,-,btnLoad loadButtonPics
+142,frmMain,picClose_Click,84,corpo,-,-
+143,frmMain,picClose_MouseHover,84,corpo,-,picClose
+144,frmMain,picClose_MouseLeave,84,corpo,-,picClose
+145,frmMain,picMinimize_MouseEnter,84,corpo,-,picMinimize
+146,frmMain,picMinimize_MouseLeave,84,corpo,-,picMinimize
+147,frmMain,picMinimize_Click,84,corpo,-,-
+148,frmMain,btnPrevNode_MouseDown,84,corpo,-,btnPrevNode
+149,frmMain,btnPrevNode_MouseEnter,84,corpo,-,btnPrevNode
+150,frmMain,btnPrevNode_MouseLeave,84,corpo,-,btnPrevNode
+151,frmMain,btnPrevNode_MouseUp,84,corpo,-,btnPrevNode
+152,frmMain,btnNextNode_MouseDown,84,corpo,-,btnNextNode
+153,frmMain,btnNextNode_MouseEnter,84,corpo,-,btnNextNode
+154,frmMain,btnNextNode_MouseLeave,84,corpo,-,btnNextNode
+155,frmMain,btnNextNode_MouseUp,84,corpo,-,btnNextNode
+156,frmMain,btnCurrentPerson_MouseDown,84,corpo,-,btnCurrentPerson
+157,frmMain,btnCurrentPerson_MouseEnter,84,corpo,-,btnCurrentPerson
+158,frmMain,btnCurrentPerson_MouseLeave,84,corpo,-,btnCurrentPerson
+159,frmMain,btnCurrentPerson_MouseUp,84,corpo,-,btnCurrentPerson
+160,frmMain,btnOptions_MouseDown,84,corpo,-,btnOptions
+161,frmMain,btnOptions_MouseLeave,84,corpo,-,btnOptions
+162,frmMain,btnOptions_MouseEnter,84,corpo,-,btnOptions
+163,frmMain,btnOptions_MouseUp,84,corpo,-,btnOptions
+165,frmMain,trayIcon_MouseDoubleClick,84,corpo,-,-
+166,frmMain,btnClearList_Click,84,corpo,-,listSearchResult listItems
+167,frmMain,listItems_SelectedIndexChanged,84,corpo,frmMain.getListSearchResultItemMemoryIndex frmMain.getListSearchResultItemType frmMain.fillTreeView,listSearchResult listItems
+168,frmMain,btnOptions_Click,84,corpo,frmOptions..ctor frmMain.loadControlsStrings frmMain.loadLanguage,panelEditor
+169,frmMain,btnCurrentPerson_Click,84,corpo,Common.getCurrentScreenID Teams.getTeamIndexByTeamPtr Teams.getTeamTypeAtIndex frmMain.fillTreeView Players.getPlayerIndexByPlayerUsedPtr Nations.getNationIndexByPtr Leagues.getLeagueIndexByPtr,gameLoaded
+170,frmMain,btnNextNode_Click,84,corpo,-,treeView
+171,frmMain,btnPrevNode_Click,84,corpo,-,treeView
+172,frmMain,btnHomePage_Click,84,corpo,-,-
+173,frmMain,btnHelp_Click,84,corpo,-,-
+174,frmMain,btnBugReport_Click,84,corpo,-,-
+187,staffAttributes,txt_enterEvent,184,corpo,Multilang.getString Config.get_AttributesRangeMultiplier,-
+188,staffAttributes,txt_leaveEvent,184,corpo,-,-
+189,staffAttributes,txt_validatedEvent,184,corpo,Config.get_AttributesRangeMultiplier staffAttributes.colorizeTextBox,-
+192,staffAttributes,playersAttributes_Load,184,vazio,-,-
+195,staffAttributes,btnPlayerLegend_Click,184,corpo,staffAttributes.changePlayerAttributes staffAttributes.changeCAandPA,-
+197,staffAttributes,btnPlayerWClass_Click,184,corpo,staffAttributes.changePlayerAttributes staffAttributes.changeCAandPA,-
+198,staffAttributes,btnPlayerInter_Click,184,corpo,staffAttributes.changePlayerAttributes staffAttributes.changeCAandPA,-
+199,staffAttributes,btnPlayerPro_Click,184,corpo,staffAttributes.changePlayerAttributes staffAttributes.changeCAandPA,-
+200,staffAttributes,btnPlayerAverage_Click,184,corpo,staffAttributes.changePlayerAttributes staffAttributes.changeCAandPA,-
+201,staffAttributes,btnPlayerPoor_Click,184,corpo,staffAttributes.changePlayerAttributes staffAttributes.changeCAandPA,-
+202,staffAttributes,btnPlayerVeryPoor_Click,184,corpo,staffAttributes.changePlayerAttributes staffAttributes.changeCAandPA,-
+203,staffAttributes,btnPlayerIncOne_Click,184,corpo,staffAttributes.incPlayerAttributes,-
+204,staffAttributes,btnPlayerDecOne_Click,184,corpo,staffAttributes.incPlayerAttributes,-
+207,staffAttributes,textBox2_TextChanged,184,vazio,-,-
+208,staffAttributes,txtMAX20_enterEvent,184,corpo,Multilang.getString,-
+210,staffAttributes,txtMAX20_validatedEvent,184,corpo,staffAttributes.colorizeMAX20TextBox,-
+214,clubsAffiliations,cmbAffs_SelectedIndexChanged,212,corpo,clubsAffiliations.showAff,cmbAffs
+225,clubsAffiliations,txtMoney_enterEvent,212,corpo,-,-
+226,clubsAffiliations,txt_leaveEvent,212,corpo,-,-
+227,clubsAffiliations,txtNumericOnly_KeyPressEvent,212,corpo,-,-
+228,clubsAffiliations,btnSearchMainClub_Click,212,corpo,searchForm..ctor Multilang.getString Teams.getTeamPtrAtIndex Teams.getClubPtrByTeamPtr Teams.getClubNameByTeamPTR,currentC cmbAffs txtMainClub
+229,clubsAffiliations,btnSearchOtherClub_Click,212,corpo,searchForm..ctor Multilang.getString Teams.getTeamPtrAtIndex Teams.getClubPtrByTeamPtr Teams.getClubNameByTeamPTR,currentC cmbAffs txtOtherClub
+236,leagueStandings,dataGridView1_CellContentClick,231,vazio,-,-
+241,staffInformation,txtMAX1000_enterEvent,238,corpo,Multilang.getString,-
+242,staffInformation,txtMAX20_enterEvent,238,corpo,Multilang.getString,-
+245,staffInformation,txt_enterEvent,238,corpo,-,-
+246,staffInformation,txtMAX200_enterEvent,238,corpo,Multilang.getString,-
+247,staffInformation,txt_leaveEvent,238,corpo,-,-
+248,staffInformation,txtMAX20_validatedEvent,238,corpo,-,-
+249,staffInformation,txtMAX200_validatedEvent,238,corpo,-,-
+251,staffInformation,txtMAX10000_validatedEvent,238,corpo,-,-
+257,staffInformation,btnPlayerFirstName_Click,238,corpo,searchForm..ctor Multilang.getString Coach.get_FirstName,currentS txtPlayerFirstName
+258,staffInformation,btnPlayerLastName_Click,238,corpo,searchForm..ctor Multilang.getString Coach.get_LastName,currentS txtPlayerLastName
+259,staffInformation,btnPlayerCommonName_Click,238,corpo,searchForm..ctor Multilang.getString Coach.get_CommonName,currentS txtPlayerCommonName
+260,staffInformation,personInformation_Load,238,vazio,-,-
+273,contractsInformation,contractsInformation_Load,266,vazio,-,-
+275,contractsInformation,btnClearUnhappy_Click,266,corpo,-,cksUnhappy
+276,contractsInformation,btnSetAllUnhappy_Click,266,corpo,-,cksUnhappy
+277,contractsInformation,txt_enterEvent,266,corpo,-,-
+278,contractsInformation,txt_leaveEvent,266,corpo,-,-
+284,contractsInformation,cmbContrTransfStatus_SelectedIndexChanged,266,corpo,Contract.set_TransfLoanStatus,cmbContrLoanStatus cmbContrTransfStatus currentC
+285,contractsInformation,txtContrWage_TextChanged,266,vazio,-,-
+286,contractsInformation,grpContractDetails_Enter,266,vazio,-,-
+374,playersPositions,txt_enterEvent,371,corpo,Multilang.getString,-
+375,playersPositions,txt_leaveEvent,371,corpo,-,-
+376,playersPositions,txt_validatedEvent,371,corpo,playersPositions.colorizeTextBox,-
+379,playersPositions,btnPositionAC_Click,371,corpo,-,txtPlayerNewPosAtcCenter txtPlayerPosAtacker
+380,playersPositions,btnPositionMAE_Click,371,corpo,-,txtPlayerPosAtcMid txtPlayerNewPosAtcMidLeft
+381,playersPositions,btnPositionMAC_Click,371,corpo,-,txtPlayerPosAtcMid txtPlayerNewPosAtcMidCenter
+382,playersPositions,btnPositionMAD_Click,371,corpo,-,txtPlayerPosAtcMid txtPlayerNewPosAtcMidRight
+383,playersPositions,btnPositionME_Click,371,corpo,-,txtPlayerPosMidfielder txtPlayerNewPosMidLeft
+384,playersPositions,btnPositionMC_Click,371,corpo,-,txtPlayerPosMidfielder txtPlayerNewPosMidCenter
+385,playersPositions,btnPositionMD_Click,371,corpo,-,txtPlayerPosMidfielder txtPlayerNewPosMidRight
+386,playersPositions,btnPositionAlaE_Click,371,corpo,-,txtPlayerPosWingBack txtPlayerNewPosWingBL
+387,playersPositions,btnPositionAlaD_Click,371,corpo,-,txtPlayerPosWingBack txtPlayerNewPosWingBR
+388,playersPositions,btnPositionMDC_Click,371,corpo,-,txtPlayerPosDefMid txtPlayerNewPosDefCM
+389,playersPositions,btnPositionDE_Click,371,corpo,-,txtPlayerPosLeftSide txtPlayerNewPosLeftDefender
+390,playersPositions,btnPositionDD_Click,371,corpo,-,txtPlayerPosRightSide txtPlayerNewPosRightDefender
+391,playersPositions,btnPositionDC_Click,371,corpo,-,txtPlayerPosDefender txtPlayerNewPosCenterDefender
+392,playersPositions,btnPositionSw_Click,371,corpo,-,txtPlayerPosSweeper
+393,playersPositions,btnPositionGK_Click,371,corpo,-,txtPlayerPosGK
+400,personInformation,txtMAX1000_enterEvent,397,corpo,Multilang.getString,-
+401,personInformation,txtMAX20_enterEvent,397,corpo,Multilang.getString,-
+402,personInformation,txtMaxMin1000_enterEvent,397,corpo,Multilang.getString,-
+403,personInformation,txtMoney_enterEvent,397,corpo,Multilang.getString Config.get_Currency,-
+404,personInformation,txt_enterEvent,397,corpo,-,-
+405,personInformation,txtMAX200_enterEvent,397,corpo,Multilang.getString,-
+406,personInformation,txt_leaveEvent,397,corpo,-,-
+407,personInformation,txtMAX20_validatedEvent,397,corpo,-,-
+408,personInformation,txtMAX200_validatedEvent,397,corpo,-,-
+409,personInformation,txtMaxMin1000_validatedEvent,397,corpo,-,-
+410,personInformation,txtMAX10000_validatedEvent,397,corpo,-,-
+416,personInformation,btnPlayerFirstName_Click,397,corpo,searchForm..ctor Multilang.getString Player.set_FirstNamePointer Player.reloadPlayerNames Player.get_FirsName,currentP txtPlayerFirstName
+417,personInformation,btnPlayerLastName_Click,397,corpo,searchForm..ctor Multilang.getString Player.set_SecondNamePointer Player.reloadPlayerNames Player.get_SecondName,currentP txtPlayerLastName
+418,personInformation,btnPlayerCommonName_Click,397,corpo,searchForm..ctor Multilang.getString Player.set_CommonNamePointer Player.reloadPlayerNames Player.get_CommonName,currentP txtPlayerCommonName
+419,personInformation,personInformation_Load,397,vazio,-,-
+424,personInformation,chk_Ban_CheckedChanged,397,corpo,Player.set_IsBaned,currentP chk_Ban
+425,personInformation,chk_Injury_CheckedChanged,397,corpo,Player.set_IsInjured,currentP chk_Injury
+483,searchForm,searchForm_Load,498,vazio,-,-
+484,searchForm,btnSearch_Click,498,corpo,searchForm.searchByID searchForm.searchByName,txtSearch listSearchResult
+494,searchForm,listSearchResult_SelectedIndexChanged,498,vazio,-,-
+495,searchForm,btnOK_Click,498,corpo,-,listSearchResult searchResults
+496,searchForm,btnReject_Click,498,corpo,-,-
+543,relation,relation_Leave,561,corpo,-,-
+544,relation,relation_Enter,561,corpo,Multilang.getString,cmbType
+547,relation,relation_Load,561,vazio,-,-
+548,relation,cmbType_SelectedIndexChanged,561,corpo,Multilang.getString,cmbType relType txtPlayerName lblClubOrPlayer txtVal lblVal
+549,relation,btnSelect_Click,561,corpo,relation.searchPlayer relation.searchNation relation.searchClub,cmbType relType
+558,relation,txtMAX100_enterEvent,561,corpo,Multilang.getString,-
+559,relation,txtMAX100_validatedEvent,561,corpo,-,-
+566,clubInformation,txtMoney_enterEvent,563,corpo,-,-
+567,clubInformation,txtMAX200000_enterEvent,563,corpo,-,-
+568,clubInformation,txtMAX20_enterEvent,563,corpo,-,-
+569,clubInformation,txtMAX100_enterEvent,563,corpo,-,-
+570,clubInformation,txt_enterEvent,563,vazio,-,-
+571,clubInformation,txt_leaveEvent,563,corpo,-,-
+572,clubInformation,txtMAX200000_validatedEvent,563,corpo,-,-
+573,clubInformation,txtMAX20_validatedEvent,563,corpo,-,-
+574,clubInformation,txtNumericOnly_KeyPressEvent,563,corpo,-,-
+575,clubInformation,txtMAX100_validatedEvent,563,corpo,-,-
+1080,cloneCenter,cloneCenter_Load,1088,corpo,cloneCenter.fillChkSettings Multilang.getString,listPlayers btnCloneCentAddPlayer btnCloneCentRemPlayer btnClone grpBoxPlayersList grpBoxCloneSettings
+1084,cloneCenter,btnCloneCentAddPlayer_Click,1088,corpo,searchForm..ctor Multilang.getString Players.getPlayerIndexByPlayerUsedPtr Players.getCommonNameAtIndex Players.getFirstNameAtIndex Players.getLastNameAtIndex,listPlayers
+1085,cloneCenter,btnClone_Click,1088,corpo,Players.getPlayerPtrAtIndex Player..ctor Player.get_Pointer Player.set_Pointer Personality.get_Pointer Personality.set_Pointer Positions.get_Pointer Positions.set_Pointer Player.get_FirstNamePointer Player.set_FirstNamePointer Player.get_SecondNamePointer Player.set_SecondNamePointer Player.get_CommonNamePointer Player.set_CommonNamePointer Player.get_NationID Player.set_NationID Player.get_NationPointer Player.set_NationPointer PlayerInfo.get_DiaMesNasc PlayerInfo.set_DiaMesNasc PlayerInfo.get_AnoNasc PlayerInfo.set_AnoNasc PlayerInfo.get_Value PlayerInfo.set_Value PlayerInfo.get_AskValue PlayerInfo.set_AskValue PlayerInfo.get_IntCaps PlayerInfo.set_IntCaps PlayerInfo.get_IntGoals PlayerInfo.set_IntGoals PlayerInfo.get_SubCaps PlayerInfo.set_SubCaps PlayerInfo.get_SubGoals PlayerInfo.set_SubGoals PlayerInfo.get_Altura PlayerInfo.set_Altura PlayerInfo.get_Peso PlayerInfo.set_Peso Player.savePlayer Multilang.getString,listPlayers currentP cksListCloneSettings
+1086,cloneCenter,btnCloneCentRemPlayer_Click,1088,corpo,-,listPlayers
+1115,playersAttributes,txt_enterEvent,1112,corpo,Multilang.getString Config.get_AttributesRangeMultiplier,-
+1116,playersAttributes,txt_leaveEvent,1112,corpo,-,-
+1117,playersAttributes,txt_validatedEvent,1112,corpo,Config.get_AttributesRangeMultiplier playersAttributes.colorizeTextBox,-
+1120,playersAttributes,playersAttributes_Load,1112,vazio,-,-
+1123,playersAttributes,btnPlayerLegend_Click,1112,corpo,Config.get_AttributesRangeMultiplier playersAttributes.changePlayerAttributes playersAttributes.changeCAandPA,txtPlayerInjuryProne
+1125,playersAttributes,btnPlayerWClass_Click,1112,corpo,Config.get_AttributesRangeMultiplier playersAttributes.changePlayerAttributes playersAttributes.changeCAandPA,txtPlayerInjuryProne
+1126,playersAttributes,btnPlayerInter_Click,1112,corpo,Config.get_AttributesRangeMultiplier playersAttributes.changePlayerAttributes playersAttributes.changeCAandPA,txtPlayerInjuryProne
+1127,playersAttributes,btnPlayerPro_Click,1112,corpo,Config.get_AttributesRangeMultiplier playersAttributes.changePlayerAttributes playersAttributes.changeCAandPA,txtPlayerInjuryProne
+1128,playersAttributes,btnPlayerAverage_Click,1112,corpo,Config.get_AttributesRangeMultiplier playersAttributes.changePlayerAttributes playersAttributes.changeCAandPA,txtPlayerInjuryProne
+1129,playersAttributes,btnPlayerPoor_Click,1112,corpo,Config.get_AttributesRangeMultiplier playersAttributes.changePlayerAttributes playersAttributes.changeCAandPA,-
+1130,playersAttributes,btnPlayerVeryPoor_Click,1112,corpo,Config.get_AttributesRangeMultiplier playersAttributes.changePlayerAttributes playersAttributes.changeCAandPA,-
+1131,playersAttributes,btnPlayerIncOne_Click,1112,corpo,playersAttributes.incPlayerAttributes,-
+1132,playersAttributes,btnPlayerDecOne_Click,1112,corpo,playersAttributes.incPlayerAttributes,-
+1139,clubsPlayers,dataPlayers_CellContentClick,-,vazio,-,-
+1141,clubsPlayers,cmbTeams_SelectedIndexChanged,1136,corpo,Player.get_CommonName Player.get_FirsName Player.get_SecondName Common.getCurrentTimeStamp PlayerInfo.get_AnoNasc PlayerInfo.get_DiaMesNasc Common.dataCalculation Player.get_Pointer PlayerInfo.get_Ca PlayerInfo.get_Pa Player.get_NationPointer Nations.getNationNameAtPtr PlayerInfo.get_IntCaps PlayerInfo.get_IntGoals PlayerInfo.get_SubCaps PlayerInfo.get_SubGoals,dataPlayers cmbTeams currentC
+1142,clubsPlayers,dataPlayers_CellDoubleClick,1136,corpo,Players.getPlayerIndexByPlayerPtr,dataPlayers
+1143,clubsPlayers,btnListAll_Click,1136,corpo,Players.getPlayerIndexByPlayerPtr,dataPlayers
+1144,clubsPlayers,btnHealAll_Click,1136,corpo,Player.set_IsInjured Player.savePlayer,cmbTeams currentC
+1145,clubsPlayers,btnUnbanAll_Click,1136,corpo,Player.set_IsBaned Player.savePlayer,cmbTeams currentC
+1146,clubsPlayers,btnInspireTeam_Click,1136,corpo,Contract.set_Happiness Contract.set_Unhappy PlayerInfo.set_Fitness PlayerInfo.set_Morale PlayerInfo.set_MatchEx Player.savePlayer,cmbTeams currentC
+1150,relations,relations_Load,1148,vazio,-,-

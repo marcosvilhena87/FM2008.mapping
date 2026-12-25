@@ -1,15 +1,60 @@
-id,funcionalidade,origem,chaves,cenario,estado,implementacao,teste
-FM-001,Carregamento,interface,btnLoad 0005 0007,Comparar abertura com o jogo fechado e com partida ativa,pendente,-,-
-FM-002,Versão,interface,0001 0002 0004,Registrar identificação e reação a versão desconhecida,pendente,-,-
-FM-003,Pesquisa,interface,0034 0037,Buscar jogador clube e nação por nome e ID incluindo homônimos,pendente,-,-
-FM-004,Identificação do jogador,interface,0014,Conferir dois jogadores com mesmo nome e IDs distintos,pendente,-,-
-FM-005,Goleiros e posições,interface,0016 btnPositionGK btnPositionDC,Comparar goleiro e zagueiro e registrar posições secundárias,pendente,-,-
-FM-006,Movimentos preferidos,interface,0017,Comparar listas vazia e múltipla,pendente,-,-
-FM-007,Contrato,interface,0018,Comparar jogador livre e contratado,pendente,-,-
-FM-008,Relações,interface,0019,Conferir vínculos ausentes e múltiplos,pendente,-,-
-FM-009,Nações,interface,0020,Conferir identidade da nação selecionada,pendente,-,-
-FM-010,Clubes,interface,0021,Comparar dois clubes de nomes semelhantes,pendente,-,-
-FM-011,Filiações,interface,3015 3016 3017,Distinguir pesquisa de clube principal e afiliado,pendente,-,-
-FM-012,Ajustes de atributos,interface,btnPlayerDecOne btnPlayerIncOne,Medir campos afetados e limites em cópia descartável,pendente,-,-
-FM-013,Perfis de jogador,interface,btnPlayerLegend btnPlayerPoor,Comparar atributos antes e depois de cada perfil em cópia,pendente,-,-
-FM-014,Insatisfação,interface,btnClearUnhappy 2001,Conferir efeito sobre motivos simultâneos em cópia,pendente,-,-
+id,funcionalidade,origem,referencias,cenario,estado,implementacao,teste
+FM-001,Carregamento,estatica,XML:btnLoad XML:0005 XML:0007 RID:132 RID:585 RID:137,Comparar abertura com o jogo fechado e com partida ativa,pendente,-,-
+FM-002,Versão,estatica,XML:0001 XML:0002 XML:0004 RID:960,Registrar identificação e reação a versão desconhecida,pendente,-,-
+FM-003,Pesquisa principal,estatica,XML:0034 XML:0037 RID:89 RID:94 RID:95 RID:104 RID:106 RID:107,Comparar nome e ID de jogadores clubes e técnicos incluindo homônimos e separar nações do seletor,pendente,-,-
+FM-004,Identificação do jogador,estatica,XML:0014 RID:422 RID:423,Conferir dois jogadores com mesmo nome e IDs distintos,pendente,-,-
+FM-005,Goleiros e posições,estatica,XML:0016 XML:btnPositionGK XML:btnPositionDC RID:394 RID:395 RID:1133,Comparar goleiro e zagueiro e registrar posições secundárias,pendente,-,-
+FM-006,Movimentos preferidos,estatica,XML:0017 RID:17 RID:19 RID:20,Comparar listas vazia e múltipla,pendente,-,-
+FM-007,Contrato,estatica,XML:0018 RID:279 RID:281 RID:357,Comparar jogador livre e contratado,pendente,-,-
+FM-008,Relações,estatica,XML:0019 RID:553 RID:557 RID:1155,Conferir vínculos ausentes e múltiplos,pendente,-,-
+FM-009,Nações,estatica,XML:0020 RID:1161 RID:1162 RID:541,Conferir identidade da nação selecionada,pendente,-,-
+FM-010,Clubes,estatica,XML:0021 RID:577 RID:578 RID:1054,Comparar dois clubes de nomes semelhantes,pendente,-,-
+FM-011,Filiações,estatica,XML:3015 XML:3016 XML:3017 RID:216 RID:217 RID:228 RID:229,Distinguir pesquisa de clube principal e afiliado,pendente,-,-
+FM-012,Ajustes de atributos,estatica,XML:btnPlayerDecOne XML:btnPlayerIncOne RID:1122 RID:1131 RID:1132,Medir campos afetados e limites em cópia descartável,pendente,-,-
+FM-013,Perfis de jogador,estatica,XML:btnPlayerLegend XML:btnPlayerPoor RID:1123 RID:1124 RID:1130,Comparar atributos antes e depois de cada perfil em cópia,pendente,-,-
+FM-014,Insatisfação,estatica,XML:btnClearUnhappy XML:2001 RID:269 RID:275 RID:276,Conferir efeito sobre motivos simultâneos em cópia,pendente,-,-
+FM-015,Progresso e erros,estatica,RID:133 RID:134 RID:135 RID:136 RID:137,Comparar fim da carga e falha antes de liberar edição,pendente,-,-
+FM-016,Salvar painel,estatica,RID:131 RID:5,Alterar duas telas e conferir qual persiste ao salvar,pendente,-,-
+FM-017,Selecionar e limpar resultados,estatica,RID:108 RID:166 RID:167,Selecionar dois resultados e conferir ambas as listas após limpar,pendente,-,-
+FM-018,Seletor auxiliar,estatica,RID:484 RID:485 RID:486 RID:495 RID:496,Pesquisar nação por ID e nome e comparar aceitar com cancelar,pendente,-,-
+FM-019,Objeto atual do jogo,estatica,RID:169 RID:1098,Alternar jogador equipe nação e liga no jogo e consultar a tela atual,pendente,-,-
+FM-020,Árvore e navegação,estatica,RID:109 RID:110 RID:116 RID:170 RID:171,Testar extremos da árvore e troca de entidade na mesma seção,pendente,-,-
+FM-021,Links de contexto,estatica,RID:1090 RID:1091 RID:1092,Comparar cabeçalho com e sem clube nação ou liga,pendente,-,-
+FM-022,Janela e bandeja,estatica,RID:138 RID:142 RID:147 RID:165,Mover minimizar restaurar e fechar,pendente,-,-
+FM-023,Página ajuda e erros,estatica,RID:172 RID:173 RID:174,Inspecionar os três destinos sem abrir páginas externas,pendente,-,-
+FM-024,Idioma,estatica,RID:66 RID:115 RID:168,Trocar idioma e verificar controles e chaves ausentes,pendente,-,-
+FM-025,Opções e persistência,estatica,RID:65 RID:68 RID:69 RID:639,Cancelar e confirmar mudança de depuração e escala e reabrir,pendente,-,-
+FM-026,Moeda,estatica,RID:67 RID:1093 RID:1094 RID:1095 RID:1096 RID:1101,Comparar libra euro e dólar com arredondamento na volta,pendente,-,-
+FM-027,Datas e idade,estatica,RID:1097 RID:1099 RID:110,Conferir aniversário e virada de ano bissexto,pendente,-,-
+FM-028,Nome de jogador,estatica,RID:416 RID:417 RID:418,Trocar prenome sobrenome e apelido separadamente,pendente,-,-
+FM-029,Dados físicos e esportivos,estatica,RID:422 RID:716,Conferir peso altura reputações seleções CA e PA,pendente,-,-
+FM-030,Condição e moral,estatica,RID:422 RID:716,Comparar fadiga ritmo condição e moral em dois jogadores,pendente,-,-
+FM-031,Personalidade,estatica,RID:422 RID:673 RID:1233,Verificar oito traços em jogador e técnico,pendente,-,-
+FM-032,Lesão individual,estatica,RID:425 RID:718 RID:749,Alternar lesão e reler após salvar,pendente,-,-
+FM-033,Suspensão individual,estatica,RID:424 RID:720 RID:749,Alternar suspensão sem alterar lesão,pendente,-,-
+FM-034,Valor e preço pedido,estatica,RID:422 RID:423,Conferir os dois valores em moedas diferentes,pendente,-,-
+FM-035,Atributos de jogador,estatica,RID:1133 RID:1134 RID:959,Editar um campo por grupo e conferir vizinhos nas duas escalas,pendente,-,-
+FM-036,Atalhos de posição,estatica,RID:379 RID:392 RID:393 RID:395,Testar os quinze atalhos e conferir posições secundárias,pendente,-,-
+FM-037,Movimentos em lote,estatica,RID:11 RID:12 RID:15 RID:16,Marcar e desmarcar todos e comparar os 48 itens,pendente,-,-
+FM-038,Perfis de movimentos,estatica,RID:22 RID:23 RID:24 RID:25 RID:26 RID:27 RID:28 RID:29 RID:30,Aplicar os nove perfis sobre lista não vazia,pendente,-,-
+FM-039,Salário e bônus,estatica,RID:279 RID:281 RID:357,Comparar salário e bônus por jogo gol e partida sem sofrer gol,pendente,-,-
+FM-040,Transferência e empréstimo,estatica,RID:284 RID:357,Combinar as duas listas de situação e reler ambas,pendente,-,-
+FM-041,Contrato de empréstimo,estatica,RID:281 RID:364,Comparar datas salário e preço acordado com empréstimo ativo,pendente,-,-
+FM-042,Número e papel no elenco,estatica,RID:279 RID:281,Editar número e situação no elenco independentemente,pendente,-,-
+FM-043,Seleção de relações,estatica,RID:549 RID:550 RID:551 RID:552 RID:557,Selecionar pessoa clube e nação e conferir intensidade,pendente,-,-
+FM-044,Comissão técnica,estatica,RID:257 RID:258 RID:259 RID:263 RID:264 RID:1233,Comparar nomes dados pessoais e reputações de técnicos,pendente,-,-
+FM-045,Atributos técnicos da comissão,estatica,RID:205 RID:206 RID:1316,Editar um atributo e comparar os demais,pendente,-,-
+FM-046,Perfis e ajustes da comissão,estatica,RID:195 RID:196 RID:197 RID:198 RID:199 RID:200 RID:201 RID:202 RID:203 RID:204,Conferir sete perfis e ajustes unitários com CA e PA,pendente,-,-
+FM-047,Jogador e técnico simultâneo,estatica,RID:110 RID:116 RID:1124,Comparar as duas famílias de atributos do mesmo indivíduo,pendente,-,-
+FM-048,Finanças de clube,estatica,RID:578 RID:1023,Comparar caixa verbas salários e percentual disponível,pendente,-,-
+FM-049,Estrutura e público,estatica,RID:577 RID:1054,Conferir instalações base moral status profissional e públicos,pendente,-,-
+FM-050,Estádio,estatica,RID:577 RID:1161 RID:1076,Comparar capacidade assentos expansão uso e dimensões,pendente,-,-
+FM-051,Benefícios de filiação,estatica,RID:218 RID:219 RID:223 RID:224 RID:1060,Conferir benefício principal adicionais data e pagamento,pendente,-,-
+FM-052,Elenco por equipe,estatica,RID:1138 RID:1141 RID:1142 RID:1143,Alternar equipe e comparar duplo clique com inclusão coletiva,pendente,-,-
+FM-053,Curar elenco,estatica,RID:1144 RID:749,Reler lesionados e jogadores de outra equipe,pendente,-,-
+FM-054,Remover suspensões,estatica,RID:1145 RID:749,Comparar suspensos e não suspensos na equipe selecionada,pendente,-,-
+FM-055,Inspirar equipe,estatica,RID:1146 RID:749,Conferir cinco valores e casos sem contrato,pendente,-,-
+FM-056,Classificação da liga,estatica,RID:233 RID:234 RID:235 RID:306 RID:327,Comparar sete estatísticas ao salvar e recarregar,pendente,-,-
+FM-057,Lista de clonagem,estatica,RID:1080 RID:1083 RID:1084 RID:1086,Adicionar dois destinos e remover um antes de clonar,pendente,-,-
+FM-058,Clonagem seletiva,estatica,RID:1081 RID:1085 RID:749,Comparar quinze exclusões individualmente e conferir origem e destinos,pendente,-,-
+FM-059,Indicadores nacionais,estatica,RID:1161 RID:1162 RID:541,Conferir desenvolvimento UE importância economia liga e reputação,pendente,-,-

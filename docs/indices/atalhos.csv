@@ -1,0 +1,25 @@
+rid,metodo,efeito,alvos
+22,btnPresetIker_Click,marcar,4041
+23,btnPresetDaniAlves_Click,marcar,4001 4005 4047
+24,btnPresetCarvalho_Click,marcar,4015
+25,btnPresetTerry_Click,marcar,4014 4037
+26,btnPresetFabregas_Click,marcar,4007 4020 4022
+27,btnPresetKaka_Click,marcar,4002 4007 4008 4010 4027
+28,btnPresetRonaldo_Click,marcar,4009 4035 4045
+29,btnPresetMessi_Click,marcar,4003 4007 4012 4020 4021 4046
+30,btnPresetRooney_Click,marcar,4009 4017 4019 4021
+379,btnPositionAC_Click,valor 20,txtPlayerNewPosAtcCenter txtPlayerPosAtacker
+380,btnPositionMAE_Click,valor 20,txtPlayerPosAtcMid txtPlayerNewPosAtcMidLeft
+381,btnPositionMAC_Click,valor 20,txtPlayerPosAtcMid txtPlayerNewPosAtcMidCenter
+382,btnPositionMAD_Click,valor 20,txtPlayerPosAtcMid txtPlayerNewPosAtcMidRight
+383,btnPositionME_Click,valor 20,txtPlayerPosMidfielder txtPlayerNewPosMidLeft
+384,btnPositionMC_Click,valor 20,txtPlayerPosMidfielder txtPlayerNewPosMidCenter
+385,btnPositionMD_Click,valor 20,txtPlayerPosMidfielder txtPlayerNewPosMidRight
+386,btnPositionAlaE_Click,valor 20,txtPlayerPosWingBack txtPlayerNewPosWingBL
+387,btnPositionAlaD_Click,valor 20,txtPlayerPosWingBack txtPlayerNewPosWingBR
+388,btnPositionMDC_Click,valor 20,txtPlayerPosDefMid txtPlayerNewPosDefCM
+389,btnPositionDE_Click,valor 20,txtPlayerPosLeftSide txtPlayerNewPosLeftDefender
+390,btnPositionDD_Click,valor 20,txtPlayerPosRightSide txtPlayerNewPosRightDefender
+391,btnPositionDC_Click,valor 20,txtPlayerPosDefender txtPlayerNewPosCenterDefender
+392,btnPositionSw_Click,valor 20,txtPlayerPosSweeper
+393,btnPositionGK_Click,valor 20,txtPlayerPosGK
