@@ -1,0 +1,15 @@
+id,funcionalidade,origem,chaves,cenario,estado,implementacao,teste
+FM-001,Carregamento,interface,btnLoad 0005 0007,Comparar abertura com o jogo fechado e com partida ativa,pendente,-,-
+FM-002,Versão,interface,0001 0002 0004,Registrar identificação e reação a versão desconhecida,pendente,-,-
+FM-003,Pesquisa,interface,0034 0037,Buscar jogador clube e nação por nome e ID incluindo homônimos,pendente,-,-
+FM-004,Identificação do jogador,interface,0014,Conferir dois jogadores com mesmo nome e IDs distintos,pendente,-,-
+FM-005,Goleiros e posições,interface,0016 btnPositionGK btnPositionDC,Comparar goleiro e zagueiro e registrar posições secundárias,pendente,-,-
+FM-006,Movimentos preferidos,interface,0017,Comparar listas vazia e múltipla,pendente,-,-
+FM-007,Contrato,interface,0018,Comparar jogador livre e contratado,pendente,-,-
+FM-008,Relações,interface,0019,Conferir vínculos ausentes e múltiplos,pendente,-,-
+FM-009,Nações,interface,0020,Conferir identidade da nação selecionada,pendente,-,-
+FM-010,Clubes,interface,0021,Comparar dois clubes de nomes semelhantes,pendente,-,-
+FM-011,Filiações,interface,3015 3016 3017,Distinguir pesquisa de clube principal e afiliado,pendente,-,-
+FM-012,Ajustes de atributos,interface,btnPlayerDecOne btnPlayerIncOne,Medir campos afetados e limites em cópia descartável,pendente,-,-
+FM-013,Perfis de jogador,interface,btnPlayerLegend btnPlayerPoor,Comparar atributos antes e depois de cada perfil em cópia,pendente,-,-
+FM-014,Insatisfação,interface,btnClearUnhappy 2001,Conferir efeito sobre motivos simultâneos em cópia,pendente,-,-
