@@ -42,9 +42,9 @@ FM-040,Transferência e empréstimo,estatica,RID:284 RID:357 RID:266 RID:279 RID
 FM-041,Contrato de empréstimo,estatica,RID:281 RID:364 RID:279 RID:363 RID:368 RID:747 RID:749,Comparar datas salário e preço acordado com empréstimo ativo,implementado,src/fm2008/contracts.py,tests/test_contracts.py
 FM-042,Número e papel no elenco,estatica,RID:279 RID:281 RID:283 RID:356 RID:357,Editar número e situação no elenco independentemente,implementado,src/fm2008/contracts.py,tests/test_contracts.py
 FM-043,Seleção de relações,estatica,RID:549 RID:550 RID:551 RID:552 RID:557,Selecionar pessoa clube e nação e conferir intensidade,implementado,src/fm2008/relations.py,tests/test_relations.py
-FM-044,Comissão técnica,estatica,RID:257 RID:258 RID:259 RID:263 RID:264 RID:1233,Comparar nomes dados pessoais e reputações de técnicos,pendente,-,-
-FM-045,Atributos técnicos da comissão,estatica,RID:205 RID:206 RID:1316,Editar um atributo e comparar os demais,pendente,-,-
-FM-046,Perfis e ajustes da comissão,estatica,RID:195 RID:196 RID:197 RID:198 RID:199 RID:200 RID:201 RID:202 RID:203 RID:204,Conferir sete perfis e ajustes unitários com CA e PA,pendente,-,-
+FM-044,Comissão técnica,estatica,RID:1177 RID:1181 RID:1232 RID:356 RID:257 RID:258 RID:259 RID:263 RID:264 RID:1233,Comparar nomes dados pessoais e reputações de técnicos (leitura e prévia local),implementado,src/fm2008/staff.py,tests/test_staff.py
+FM-045,Atributos técnicos da comissão,estatica,RID:184 RID:189 RID:210 RID:1315 RID:205 RID:206 RID:1316,Editar um atributo e comparar os demais (leitura e prévia local),implementado,src/fm2008/staff.py,tests/test_staff.py
+FM-046,Perfis e ajustes da comissão,estatica,RID:193 RID:194 RID:1233 RID:195 RID:196 RID:197 RID:198 RID:199 RID:200 RID:201 RID:202 RID:203 RID:204,Conferir sete perfis e ajustes unitários com CA e PA (leitura e prévia local),implementado,src/fm2008/staff.py,tests/test_staff.py
 FM-047,Jogador e técnico simultâneo,estatica,RID:110 RID:116 RID:205 RID:206 RID:715 RID:716 RID:784 RID:1124 RID:1177 RID:1232 RID:1233 RID:1315 RID:1316,Comparar as duas famílias de atributos do mesmo indivíduo em captura e prévia,implementado,src/fm2008/coach.py,tests/test_hybrid.py
 FM-048,Finanças de clube,estatica,RID:578 RID:1023,Comparar caixa verbas salários e percentual disponível,pendente,-,-
 FM-049,Estrutura e público,estatica,RID:577 RID:1054,Conferir instalações base moral status profissional e públicos,pendente,-,-

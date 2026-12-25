@@ -2,10 +2,11 @@
 
 Reconstrução modernizada do editor FMRTE 2008 para Football Manager 2008. O objetivo é preservar os comportamentos observáveis por versão e identificar separadamente cada extensão.
 
-**Fase 03.8.6 · Auditoria final de Player** — No Windows com uma partida aberta, use `py -3 -m src.fm2008 --buscar "João"` e depois `py -3 -m src.fm2008 --player 12345` com o ID encontrado. Requer Python 3.9+. A homologação no jogo permanece pendente.
+**Fase 04 · Comissão técnica** — No Windows com uma partida aberta, use `py -3 -m src.fm2008 --buscar "João" --tipo comissao` e depois `py -3 -m src.fm2008 --staff 12345` com o ID encontrado. Requer Python 3.9+. A homologação no jogo permanece pendente.
 
 ## Guia do projeto
 
+- [Comissão técnica, contratos e perfis](docs/staff.md)
 - [Auditoria final de Player e limites da validação](docs/player-final.md)
 - [Escolha da equipe e prévias coletivas](docs/squad.md)
 - [Dupla carreira, atributos técnicos e endereçamento](docs/player-staff.md)

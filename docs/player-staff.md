@@ -73,7 +73,7 @@ mesmos campos do bloco técnico T, de T+28 a T+67. Os acessores 1234–1313
 definem duas conversões. Na escala 20, a leitura convertida usa divisão
 inteira por cinco e o setter multiplica por cinco. Na escala 100 o fator é
 um. Os campos diretos mantêm o byte em ambas as escalas. A prévia limita
-entradas inteiras ao intervalo de 1 até a escala como no controle 189.
+os 25 campos diretos a 1–20 (RID 210) e os 15 convertidos a 1–20 ou 1–100 (RID 189).
 Preserva os bytes sem edição, inclusive restos de divisão e valores zero.
 
 | Propriedade | Deslocamento em T | Conversão | Getter / setter |
@@ -149,4 +149,4 @@ leitura/gravação no CIL. A memória simulada separa as capacidades e usa
 valores distintos em todos os atributos. Para homologar em jogo, conferir
 a mesma pessoa nas duas telas do editor por build, inclusive PA negativa,
 e comparar os blocos depois de editar um campo em cópia da partida.
-FM-044 a FM-046 seguem pendentes para a comissão em geral e seus perfis.
+A [fase 04](staff.md) integra FM-044 a FM-046 para a comissão e seus perfis.
