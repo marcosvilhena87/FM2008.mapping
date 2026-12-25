@@ -9,6 +9,7 @@ from .loader import CONTRACT, CONTRACT_LINK, LoadError, exact, word
 from .search import Entity, Index
 from .entities import read_text
 from .player_attributes import ATTRIBUTES, PlayerAttributes
+from .positions import POSITIONS, Positions
 from .player_info import PlayerInfo, read_game_date
 from datetime import date
 
@@ -31,12 +32,6 @@ LAYOUTS = {
     "v8_0_2v2": PATCH_802,
 }
 
-# RIDs 844, 958 e 672. Grafia original. O byte 70 não é um atributo.
-POSITIONS = """PosGK PosSweeper PosDefender PosDefMid PosMidfielder PosAtcMid PosAtacker
-PosWingBack PosFreeRole PosRightSide PosLeftSide PosCenterSide NewPosLeftDefender
-NewPosCenterDefender NewPosRightDefender NewPosDefCM NewPosMidLeft NewPosMidCenter
-NewPosMidRight NewPosAtcMidLeft NewPosAtcMidCenter NewPosAtcMidRight NewPosAtcCenter
-NewPosWingBL NewPosWingBR""".split()
 PERSONALITY = "Adaptability Ambition Loyalty Pressure Professional Sportmanship Temperament Controversy".split()
 
 
@@ -138,7 +133,7 @@ class Player:
     injury: Optional[int]
     suspension: Optional[int]
     detailed: bool
-    positions: Optional[Mapping[str, int]] = None
+    positions: Optional[Positions] = None
     attributes: Optional[PlayerAttributes] = None
     personality: Optional[Mapping[str, int]] = None
     contract: Optional[Contract] = None
@@ -219,7 +214,7 @@ class Player:
             skills = word(mem, p + (layout.hybrid_skills if hybrid else layout.skills))
             if skills:
                 data = exact(mem, skills + 28, 80)
-                extra["positions"] = _fields(POSITIONS, data[:25])
+                extra["positions"] = Positions(data[:25])
                 extra["attributes"] = PlayerAttributes(data[25:])
             traits = word(mem, person + 204)
             if traits:

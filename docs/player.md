@@ -86,3 +86,5 @@ A parte de identidade usa a base da pessoa, 236 bytes adiante no jogador comum. 
 A [Fase 03.2](player-info.md) acrescenta data da partida, idade, preços em três moedas e diagnósticos da ficha sem modificar os campos brutos.
 
 A [Fase 03.3](player-attributes.md) preserva a leitura bruta por chave e acrescenta escalas e simulações locais ao bloco de atributos.
+
+A [Fase 03.4](positions.md) especializa o mapa de posições e documenta a troca de MAC e MAD em savePositions.

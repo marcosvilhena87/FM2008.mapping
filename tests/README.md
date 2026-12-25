@@ -40,3 +40,7 @@ Execute `python3 -m unittest discover -s tests` para testar a rejeição de refe
 ## PlayerAttributes
 
 [Mapa e conversões](../docs/player-attributes.md). O extrator gera atributos.csv a partir do executável. test_player_attributes.py usa esse índice para conferir os 54 atributos. As alterações simuladas são restritas a cópias locais.
+
+## Positions
+
+[Posições e atalhos](../docs/positions.md). O extrator gera posicoes.csv com colunas distintas para leitura e gravação. test_positions.py confere os 25 campos, a divergência entre MAC e MAD e os 15 botões sem gravar em partidas.

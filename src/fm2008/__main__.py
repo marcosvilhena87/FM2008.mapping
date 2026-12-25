@@ -2,6 +2,7 @@ from argparse import ArgumentParser
 import sys
 from .player import Player
 from .player_info import RATES
+from .positions import SHORTCUTS, shortcut_code
 from .player_attributes import PROFILES, GROUPS
 from .loader import LoadError, load
 from .windows import game
@@ -20,7 +21,16 @@ def display(e):
     print(f"{e.kind} [{e.slot}] ID {e.id} | {label} | {e.role}".rstrip(" |"))
 
 
-def display_player(player, currency="GBP", scale=20, profile=None, step=None):
+def display_player(
+    player,
+    currency="GBP",
+    scale=20,
+    profile=None,
+    step=None,
+    shortcuts=(),
+    free_role=None,
+    original_save=False,
+):
     display(player.identity)
     info = player.info
     print("Nação", player.nation.name if player.nation else "não identificada")
@@ -82,8 +92,25 @@ def display_player(player, currency="GBP", scale=20, profile=None, step=None):
                 )
         else:
             print("Atributos indisponíveis")
+        positions = player.positions
+        if positions is not None and (
+            shortcuts or free_role is not None or original_save
+        ):
+            for code in shortcuts:
+                positions = positions.shortcut(code)
+            if free_role is not None:
+                positions = positions.with_values({"PosFreeRole": free_role})
+            if original_save:
+                positions = positions.preview_original_save()
+                print("Simulação do salvamento original: MAC e MAD trocados")
+            changes = [
+                f"{key} {player.positions[key]} para {positions[key]}"
+                for key in positions
+                if positions[key] != player.positions[key]
+            ]
+            print("Simulação local de posições", ", ".join(changes) or "sem mudanças")
         for label, values in (
-            ("Posições", player.positions),
+            ("Posições", positions),
             ("Personalidade", player.personality),
         ):
             print(
@@ -142,7 +169,31 @@ def main(argv=None):
     sim.add_argument(
         "--ajuste", type=int, choices=(-1, 1), help="Simular ajuste coletivo sem gravar"
     )
+    parser.add_argument(
+        "--posicao",
+        metavar="ATALHO",
+        action="append",
+        default=[],
+        type=shortcut_code,
+        help="Simular uma ou mais posições: " + ", ".join(SHORTCUTS),
+    )
+    parser.add_argument(
+        "--funcao-livre",
+        metavar="1-20",
+        type=int,
+        choices=range(1, 21),
+        help="Simular a função livre",
+    )
+    parser.add_argument(
+        "--simular-gravacao-original",
+        action="store_true",
+        help="Simular localmente a inversão de MAC e MAD",
+    )
     args = parser.parse_args(argv)
+    if (
+        args.posicao or args.funcao_livre is not None or args.simular_gravacao_original
+    ) and (args.player is None or args.resumido):
+        parser.error("Posições exigem --player sem --resumido")
     if (args.escala or args.perfil or args.ajuste) and (
         args.player is None or args.resumido
     ):
@@ -184,6 +235,9 @@ def main(argv=None):
                     args.escala or 20,
                     args.perfil,
                     args.ajuste,
+                    args.posicao,
+                    args.funcao_livre,
+                    args.simular_gravacao_original,
                 )
             if args.atual:
                 display(current_entity(mem, result, index))

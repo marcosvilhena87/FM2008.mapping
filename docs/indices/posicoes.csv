@@ -1,0 +1,26 @@
+posicao,controle,leitura,escrita,atalhos,v8_0_0,v8_0_1,v8_0_2v1,v8_0_2v2,grava_800,grava_801,grava_802v1,grava_802v2
+PosGK,txtPlayerPosGK,840,841,393,28,28,28,28,28,28,28,28
+PosSweeper,txtPlayerPosSweeper,838,839,392,29,29,29,29,29,29,29,29
+PosDefender,txtPlayerPosDefender,836,837,391,30,30,30,30,30,30,30,30
+PosDefMid,txtPlayerPosDefMid,834,835,388,31,31,31,31,31,31,31,31
+PosMidfielder,txtPlayerPosMidfielder,832,833,383 384 385,32,32,32,32,32,32,32,32
+PosAtcMid,txtPlayerPosAtcMid,830,831,380 381 382,33,33,33,33,33,33,33,33
+PosAtacker,txtPlayerPosAtacker,828,829,379,34,34,34,34,34,34,34,34
+PosWingBack,txtPlayerPosWingBack,826,827,386 387,35,35,35,35,35,35,35,35
+PosFreeRole,txtPlayerPosFreeRole,824,825,-,36,36,36,36,36,36,36,36
+PosRightSide,txtPlayerPosRightSide,822,823,390,37,37,37,37,37,37,37,37
+PosLeftSide,txtPlayerPosLeftSide,820,821,389,38,38,38,38,38,38,38,38
+PosCenterSide,txtPlayerPosCenterSide,818,819,-,39,39,39,39,39,39,39,39
+NewPosLeftDefender,txtPlayerNewPosLeftDefender,816,817,389,40,40,40,40,40,40,40,40
+NewPosCenterDefender,txtPlayerNewPosCenterDefender,814,815,391,41,41,41,41,41,41,41,41
+NewPosRightDefender,txtPlayerNewPosRightDefender,812,813,390,42,42,42,42,42,42,42,42
+NewPosDefCM,txtPlayerNewPosDefCM,810,811,388,43,43,43,43,43,43,43,43
+NewPosMidLeft,txtPlayerNewPosMidLeft,808,809,383,44,44,44,44,44,44,44,44
+NewPosMidCenter,txtPlayerNewPosMidCenter,806,807,384,45,45,45,45,45,45,45,45
+NewPosMidRight,txtPlayerNewPosMidRight,804,805,385,46,46,46,46,46,46,46,46
+NewPosAtcMidLeft,txtPlayerNewPosAtcMidLeft,802,803,380,47,47,47,47,47,47,47,47
+NewPosAtcMidCenter,txtPlayerNewPosAtcMidCenter,794,795,381,48,48,48,48,49,49,49,49
+NewPosAtcMidRight,txtPlayerNewPosAtcMidRight,792,793,382,49,49,49,49,48,48,48,48
+NewPosAtcCenter,txtPlayerNewPosAtcCenter,796,797,379,50,50,50,50,50,50,50,50
+NewPosWingBL,txtPlayerNewPosWingBL,798,799,386,51,51,51,51,51,51,51,51
+NewPosWingBR,txtPlayerNewPosWingBR,800,801,387,52,52,52,52,52,52,52,52

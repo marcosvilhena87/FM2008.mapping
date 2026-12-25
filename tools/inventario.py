@@ -304,3 +304,71 @@ table(
     "atributo grupo controle leitura escrita v8_0_0 v8_0_1 v8_0_2v1 v8_0_2v2",
     sorted(attribute_rows(), key=lambda row: row[5]),
 )
+
+
+def position_rows():
+    """Cruza os campos do objeto Positions com a tela e seus quinze botões."""
+    init, ui, read, save = (D[rid][2] for rid in (371, 394, 844, 845))
+    controls = {
+        v.strip("'"): ui[i - 5][1]
+        for i, (op, v) in enumerate(ui)
+        if op == "ldstr" and v != "'Text'"
+    }
+    validated = {
+        init[i - 2][1]
+        for i, (op, v) in enumerate(init)
+        if op == "ldftn" and v == "playersPositions.txt_validatedEvent"
+    }
+    loaded = {read[i + 3][1]: v for i, (op, v) in enumerate(read) if op == "ldsfld"}
+    saved = {save[i + 3][1]: v for i, (op, v) in enumerate(save) if op == "ldsfld"}
+    if (
+        len(loaded) != 25
+        or loaded.keys() != saved.keys()
+        or set(loaded.values()) != set(saved.values())
+        or len(controls) != 25
+        or set(controls.values()) != validated
+    ):
+        raise ValueError("Mapa de posições divergente")
+    buttons = {}
+    for rid in range(379, 394):
+        cls, method, body = D[rid]
+        targets = [body[i - 2][1] for i, (_, v) in enumerate(body) if v == ".set_Text"]
+        if (
+            ("ldftn", cls + "." + method) not in init
+            or not targets
+            or [v for op, v in body if op == "ldstr"] != ["'20'"] * len(targets)
+            or [
+                body[i - 1][1]
+                for i, (_, v) in enumerate(body)
+                if v == ".get_DataBindings"
+            ]
+            != targets
+            or not set(targets) <= validated
+        ):
+            raise ValueError(method)
+        for target in targets:
+            buttons.setdefault(target, []).append(str(rid))
+    for rid in range(792, 842, 2):
+        _, getter, g = D[rid]
+        _, setter, s = D[rid + 1]
+        name = getter[4:]
+        if setter != "set_" + name or len(g) != 3 or len(s) != 4 or g[1][1] != s[2][1]:
+            raise ValueError(name)
+        offset = loaded[g[1][1]]
+        ctrl = controls[name]
+        yield [
+            name,
+            ctrl.split(".")[-1],
+            rid,
+            rid + 1,
+            " ".join(buttons.get(ctrl, [])) or "-",
+            *(layout[offset] for layout in layouts),
+            *(layout[saved[g[1][1]]] for layout in layouts),
+        ]
+
+
+table(
+    "posicoes",
+    "posicao controle leitura escrita atalhos v8_0_0 v8_0_1 v8_0_2v1 v8_0_2v2 grava_800 grava_801 grava_802v1 grava_802v2",
+    sorted(position_rows(), key=lambda row: row[5]),
+)
