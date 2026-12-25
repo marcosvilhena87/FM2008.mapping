@@ -6,6 +6,7 @@ from datetime import date, timedelta
 from struct import unpack
 from typing import Optional
 
+from .preferred_moves import PreferredMoves
 from .loader import exact, LoadError
 
 GAME_DATES = {
@@ -108,7 +109,7 @@ class PlayerInfo:
             *unpack("<hh", exact(mem, start + 28, 4)),
             *unpack("<ii", exact(mem, start + 36, 8)),
             exact(mem, start + 72, 1)[0],
-            unpack("<Q", exact(mem, start + 208, 8))[0],
+            PreferredMoves.from_bytes(exact(mem, start + 208, 8)).mask,
             *unpack("<hh", exact(mem, person + 72, 4)),
             *exact(mem, person + 91, 4)
         )
@@ -146,7 +147,9 @@ class PlayerInfo:
         )
 
     @property
+    def moves(self) -> PreferredMoves:
+        return PreferredMoves(self.preferred_moves)
+
+    @property
     def move_keys(self) -> tuple[str, ...]:
-        return tuple(
-            str(4000 + i) for i in range(48) if self.preferred_moves & (1 << i)
-        )
+        return self.moves.keys

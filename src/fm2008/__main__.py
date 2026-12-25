@@ -2,6 +2,7 @@ from argparse import ArgumentParser
 import sys
 from .player import Player
 from .relations import LABELS
+from .preferred_moves import LABELS as MOVES, PRESETS, PreferredMoves
 from .contracts import SQUAD, TRANSFER, LOAN
 from .personality import PERSONALITY
 from .player_info import RATES
@@ -35,6 +36,7 @@ def display_player(
     original_save=False,
     traits=(),
     index=None,
+    move_actions=(),
 ):
     display(player.identity)
     info = player.info
@@ -70,7 +72,16 @@ def display_player(
     if info.outside_ui_ranges:
         print("Fora da faixa da interface original", ", ".join(info.outside_ui_ranges))
     if player.detailed:
-        print("Movimentos preferidos", ", ".join(info.move_keys) or "nenhum")
+        moves = info.moves
+        print("Movimentos preferidos", ", ".join(moves.keys) or "nenhum")
+        if move_actions:
+            moves = moves.apply(*move_actions)
+            print(f"Prévia de movimentos 0x{moves.mask:016X}", ", ".join(moves.keys) or "nenhum")
+        for key in moves.keys:
+            print(f"  {key} | {MOVES[key]}")
+        if moves.hidden_bits:
+            print("Bits fora da tela preservados:", ", ".join(map(str, moves.hidden_bits)))
+            print(f"Conversão do painel original 0x{moves.original_panel_mask():016X}")
     states = {True: "sim", False: "não", None: "indeterminado"}
     print(f"Lesão {states[player.is_injured]} | Suspensão {states[player.is_banned]}")
     if player.detailed:
@@ -279,7 +290,19 @@ def main(argv=None):
         metavar=("CAMPO", "VALOR"),
         help="Simulação local, campos " + ", ".join(PERSONALITY),
     )
+    parser.add_argument(
+        "--movimento", action="append", default=[], metavar="AÇÃO",
+        help="Prévia em ordem: 4000 a 4047, remover-CHAVE, todos, limpar ou "
+             + ", ".join(PRESETS),
+    )
     args = parser.parse_args(argv)
+    if args.movimento:
+        if args.player is None or args.resumido:
+            parser.error("Movimentos exigem --player sem --resumido")
+        try:
+            PreferredMoves(0).apply(*args.movimento)
+        except ValueError as exc:
+            parser.error(str(exc))
     if args.personalidade:
         if args.player is None or args.resumido:
             parser.error("Personalidade exige --player sem --resumido")
@@ -335,6 +358,7 @@ def main(argv=None):
                     args.simular_gravacao_original,
                     args.personalidade,
                     index,
+                    args.movimento,
                 )
             if args.atual:
                 display(current_entity(mem, result, index))

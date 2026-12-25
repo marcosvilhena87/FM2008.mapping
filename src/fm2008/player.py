@@ -1,6 +1,7 @@
 """Player do FMRTE 2008. Leitura por identidade da mesma captura do índice."""
 
 from dataclasses import dataclass, replace
+from .preferred_moves import PreferredMoves
 from .player_capture import CaptureReads, PlayerIdentity, SkillsSnapshot
 from .relations import Relation, Relations
 from .personality import PERSONALITY, Personality
@@ -58,6 +59,10 @@ class Player:
     relations: Optional[Relations] = None
 
     game_date: Optional[date] = None
+
+    def preview_moves(self, *actions):
+        moves = self.info.moves.apply(*actions)
+        return replace(self, info=replace(self.info, preferred_moves=moves.mask))
 
     def preview_status(self, *, injured=None, banned=None):
         """RIDs 718 e 720 apenas removem um estado já ativo."""
@@ -205,6 +210,13 @@ class PlayerSnapshot:
     contract_clubs: tuple[Entity, ...]
     loan_clubs: tuple[Entity, ...]
     relation_targets: Optional[tuple[tuple[Entity, ...], ...]]
+
+    @property
+    def moves(self) -> PreferredMoves:
+        return self.player.info.moves
+
+    def preview_moves(self, *actions):
+        return replace(self, player=self.player.preview_moves(*actions))
 
     @classmethod
     def read(cls, mem, index, entity, *, detailed=True):

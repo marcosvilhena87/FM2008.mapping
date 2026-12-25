@@ -8,6 +8,7 @@ from .personality import Personality
 from .player_info import PlayerInfo
 from .player_attributes import PlayerAttributes
 from .positions import Positions
+from .preferred_moves import PreferredMoves
 
 __all__ = [
     "Contract",
@@ -22,4 +23,5 @@ __all__ = [
     "PlayerInfo",
     "PlayerAttributes",
     "Positions",
+    "PreferredMoves",
 ]

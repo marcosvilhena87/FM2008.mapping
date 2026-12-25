@@ -26,6 +26,7 @@ for name, count in {
     "recursos": 21,
     "barra": 19,
     "atalhos": 24,
+    "preferred-moves": 48,
     "player": 154,
     "atributos": 54,
     "posicoes": 25,

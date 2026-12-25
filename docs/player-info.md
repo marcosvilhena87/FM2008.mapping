@@ -39,7 +39,7 @@ Deslocamentos em bytes relativos à entrada de cada vetor, na ordem dos campos i
 | birth_day, birth_year | 308, 310 | 72, 74 | Int16 |
 | caps, youth_caps, goals, youth_goals | 327–330 | 91–94 | byte |
 
-Os campos esportivos do híbrido são relativos a uma origem 292 bytes anterior. Para nascimento e seleções, a origem da pessoa fica 236 bytes adiante no jogador comum. A máscara expõe todos os bits como inteiro sem sinal. move_keys decodifica somente as 48 opções de 4000 a 4047, sem apagar os bits superiores.
+Os campos esportivos do híbrido são relativos a uma origem 292 bytes anterior. Para nascimento e seleções, a origem da pessoa fica 236 bytes adiante no jogador comum. A máscara expõe todos os bits como inteiro sem sinal. As [prévias de movimentos](preferred-moves.md) preservam a máscara. move_keys decodifica somente as 48 opções de 4000 a 4047, sem apagar os bits superiores.
 
 ## Calendário e idade
 

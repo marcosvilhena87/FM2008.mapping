@@ -84,13 +84,13 @@ referenciadas. Em caso de inconsistência, refaça a carga e o índice.
 ## Cobertura funcional e trabalho restante
 
 A [matriz](matriz.csv) mantém os estados anteriores. Nos 30 cenários abaixo,
-20 têm implementação registrada e 10 permanecem pendentes. A contagem descreve
+23 têm implementação registrada e 7 permanecem pendentes. A contagem descreve
 o recorte da ficha e ações relacionadas, sem medir paridade ou cobertura de linhas.
 
 | Cenários FM | Cobertura | Pendência |
 | --- | --- | --- |
 | 004–005, 007–008, 012–014, 026–027, 029–031, 034–036, 039–043 | Leitura, conversões ou prévias conforme o cenário | Homologar em partidas reais |
-| 006, 037–038 | Máscara e chaves de movimentos | Edição, seleção em lote e perfis |
+| 006, 037–038 | [Movimentos](preferred-moves.md), seleção em lote e nove perfis em cópia | Gravação e homologação em partida |
 | 028, 032–033 | Identidade e prévias de remoção de estados | Troca de nomes, persistência e releitura |
 | 047 | Lado esportivo do híbrido | Atributos da carreira técnica |
 | 053–055 | Prévias locais de elenco | Validar seleção de equipe e persistência |
