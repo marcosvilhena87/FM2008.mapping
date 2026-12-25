@@ -13,9 +13,13 @@ from .player_attributes import PlayerAttributes
 from .positions import Positions
 from .preferred_moves import PreferredMoves
 
+from .staff import StaffSnapshot, StaffInfo, ManagerIndicators
 from .squad import SquadSnapshot, TeamChoice, list_teams
 
 __all__ = [
+    "StaffSnapshot",
+    "StaffInfo",
+    "ManagerIndicators",
     "SquadSnapshot",
     "TeamChoice",
     "list_teams",

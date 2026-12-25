@@ -86,6 +86,13 @@ class NamePreview:
 
 def preview_names(source, index, identity, player_tag, /, *, first: Optional[Entity] = None,
                   last: Optional[Entity] = None, common: Optional[Entity] = None):
+    pointers = (identity.first_ptr, identity.last_ptr, identity.common_ptr)
+    return preview_references(source, index, identity.entity, identity.person, pointers,
+                              player_tag, first=first, last=last, common=common)
+
+
+def preview_references(source, index, target, person_base, pointers, player_tag, /,
+                       *, first=None, last=None, common=None):
     mem = CaptureReads(source)
     snap = index.snapshot
     if snap is None:
@@ -102,16 +109,21 @@ def preview_names(source, index, identity, player_tag, /, *, first: Optional[Ent
             raise LoadError("Posição do jogador mudou")
         if word(mem, person + 20) != entity.id:
             raise LoadError("Identidade alterada durante a seleção")
-        expected = player_tag if normal else snap.build.staff_types[1]
+        if normal:
+            expected = player_tag
+        else:
+            roles = ("tecnico", "jogador-tecnico", "treinador-humano")
+            if entity.kind != "comissao" or entity.role not in roles:
+                raise LoadError("Destino de nome inválido")
+            expected = snap.build.staff_types[roles.index(entity.role)]
         if word(mem, entity.ptr) != expected or word(mem, person + 80) != entity.nation:
             raise LoadError("O tipo ou a nacionalidade do jogador mudou")
         return PlayerNames.checked(mem, person, entity)
 
-    target = identity.entity
     before = checked(target)
-    if identity.person != target.ptr + (236 if target.kind == "jogador" else 0):
+    if person_base != target.ptr + (236 if target.kind == "jogador" else 0):
         raise LoadError("Base do jogador mudou")
-    if before.pointers != (identity.first_ptr, identity.last_ptr, identity.common_ptr):
+    if before.pointers != pointers:
         raise LoadError("A captura de nomes está desatualizada")
     parts = []
     for key, donor in zip(FIELDS, (first, last, common)):
@@ -126,4 +138,4 @@ def preview_names(source, index, identity, player_tag, /, *, first: Optional[Ent
         parts.append(part)
     after = PlayerNames.reload(mem, *(part.pointer for part in parts))
     mem.verify()
-    return NamePreview(before, after, identity.person)
+    return NamePreview(before, after, person_base)

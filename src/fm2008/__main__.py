@@ -1,6 +1,7 @@
 from argparse import ArgumentParser
 import sys
 from .player import PlayerSnapshot
+from .staff import StaffSnapshot
 from .squad import SquadSnapshot, list_teams
 from .relations import LABELS
 from .preferred_moves import LABELS as MOVES, PRESETS, PreferredMoves
@@ -69,6 +70,58 @@ def display_squad(mem, index, club, team, action):
             print("  " + row.warning)
     if action:
         print(f"Jogadores com mudanças na prévia | {changed}")
+
+
+def display_staff(shot, args):
+    display(shot.identity)
+    info, career = shot.info, shot.career
+    print("Nome", shot.names.full_name, "| Apelido", shot.names.common.text or "—")
+    print("Nascimento", info.birthday or "indisponível", "| Nação",
+          ", ".join(n.name for n in shot.nations) or "indisponível")
+    print("Idade", shot.age if shot.age is not None else "indisponível")
+    print(f"Seleção | jogos {info.caps} | gols {info.goals} | "
+          f"base {info.youth_caps} jogos e {info.youth_goals} gols")
+    print(f"CA {career.ca} | PA {career.pa} | Reputação local {career.home_rep} "
+          f"| atual {career.current_rep} | mundial {career.world_rep}")
+    if shot.manager:
+        for key, value in vars(shot.manager).items():
+            print(f"{key}={value}")
+    if shot.contract:
+        c = shot.contract
+        currency = args.moeda or "GBP"
+        print("Contrato", ", ".join(x.name for x in shot.clubs) or "clube não resolvido",
+              c.start, c.end, "| Salário", c.amounts(currency)["salary"], currency)
+        print("Satisfação", c.happiness, "| Insatisfação", c.unhappy)
+    else:
+        print("Contrato indisponível")
+    print("Relações", len(shot.relations) if shot.relations is not None else "indisponíveis")
+    traits = shot.personality
+    if args.personalidade:
+        if traits is None:
+            raise LoadError("Personalidade indisponível")
+        traits = traits.with_values(dict(args.personalidade))
+        print("Prévia local de personalidade")
+    if traits:
+        print("Personalidade", ", ".join(f"{k}={v}" for k, v in traits.items()))
+    scale = args.escala or 20
+    if args.perfil or args.ajuste or args.atributo_tecnico:
+        values = {}
+        try:
+            if args.atributo_tecnico:
+                key, value = args.atributo_tecnico
+                values[key] = int(value)
+            career = shot.preview(profile=args.perfil, step=args.ajuste,
+                                  values=values, scale=scale).career
+        except (ValueError, KeyError) as exc:
+            raise LoadError("Campo ou valor técnico inválido") from exc
+        print(f"Prévia sem gravação | CA {career.ca} | PA {career.pa}")
+        if args.perfil and shot.identity.role == "jogador-tecnico":
+            print("O editor original omite a gravação de CA e PA técnicas do híbrido.")
+    if career.attributes:
+        for key, value in career.attributes.display(scale).items():
+            print(f"  {key}={value}")
+    else:
+        print("Atributos técnicos indisponíveis")
 
 
 def display_player(
@@ -282,7 +335,9 @@ def main(argv=None):
     parser.add_argument("--tipo", choices=KINDS)
     parser.add_argument("--campo", choices=("nome", "sobrenome", "apelido"))
     parser.add_argument("--atual", action="store_true", help="Resolver a tela atual")
-    parser.add_argument(
+    subject = parser.add_mutually_exclusive_group()
+    subject.add_argument("--staff", type=int, metavar="ID", help="Consultar membro da comissão")
+    subject.add_argument(
         "--player",
         type=int,
         metavar="ID",
@@ -348,24 +403,25 @@ def main(argv=None):
     parser.add_argument("--remover-lesao", action="store_true", help="Simular remoção de lesão")
     parser.add_argument("--remover-suspensao", action="store_true", help="Simular remoção de suspensão")
     parser.add_argument("--atributo-tecnico", nargs=2, metavar=("CAMPO", "VALOR"),
-                        help="Simular um atributo da carreira técnica de um híbrido")
+                        help="Simular um atributo da carreira técnica da comissão ou de um híbrido")
     parser.add_argument("--elenco", type=int, metavar="ID_CLUBE", help="Listar equipes do clube")
     parser.add_argument("--equipe", type=int, metavar="ID_EQUIPE", help="Exibir elenco da equipe")
     parser.add_argument("--operacao", choices=ACTIONS, help="Simular ação coletiva sem gravação")
     args = parser.parse_args(argv)
+    no_subject = args.player is None and args.staff is None
     if args.equipe is not None and args.elenco is None:
         parser.error("--equipe requer --elenco ID_CLUBE")
     if args.operacao and args.equipe is None:
         parser.error("--operacao requer --elenco ID_CLUBE e --equipe ID_EQUIPE")
-    if args.atributo_tecnico and (args.player is None or args.resumido):
-        parser.error("--atributo-tecnico exige --player sem --resumido")
+    if args.atributo_tecnico and (no_subject or args.resumido):
+        parser.error("--atributo-tecnico exige --player ou --staff sem --resumido")
     if (args.remover_lesao or args.remover_suspensao) and args.player is None:
         parser.error("Remoção individual exige --player")
     fields = {"prenome": "first", "sobrenome": "last", "apelido": "common"}
     donors = {}
     for field, raw in args.nome:
-        if args.player is None or field not in fields or fields[field] in donors:
-            parser.error("Use --player e cada campo de --nome apenas uma vez: " + ", ".join(fields))
+        if no_subject or field not in fields or fields[field] in donors:
+            parser.error("Use --player ou --staff e cada campo de --nome apenas uma vez: " + ", ".join(fields))
         if not raw.isascii() or not raw.isdigit() or len(raw) > 10 or int(raw) > 0xffffffff:
             parser.error("ID de origem inválido")
         donors[fields[field]] = int(raw)
@@ -377,8 +433,8 @@ def main(argv=None):
         except ValueError as exc:
             parser.error(str(exc))
     if args.personalidade:
-        if args.player is None or args.resumido:
-            parser.error("Personalidade exige --player sem --resumido")
+        if no_subject or args.resumido:
+            parser.error("Personalidade exige --player ou --staff sem --resumido")
         if any(k not in PERSONALITY for k, v in args.personalidade):
             parser.error("Campo de personalidade desconhecido")
     if (
@@ -386,11 +442,11 @@ def main(argv=None):
     ) and (args.player is None or args.resumido):
         parser.error("Posições exigem --player sem --resumido")
     if (args.escala or args.perfil or args.ajuste) and (
-        args.player is None or args.resumido
+        no_subject or args.resumido
     ):
-        parser.error("Atributos exigem --player sem --resumido")
-    if args.moeda and args.player is None:
-        parser.error("--moeda requer --player")
+        parser.error("Atributos exigem --player ou --staff sem --resumido")
+    if args.moeda and no_subject:
+        parser.error("--moeda requer --player ou --staff")
     if args.resumido and args.player is None:
         parser.error("--resumido requer --player")
     if (args.tipo or args.campo) and not args.buscar:
@@ -399,7 +455,7 @@ def main(argv=None):
         parser.error("--campo requer jogador ou comissão")
     try:
         with game() as (mem, version, private):
-            searching = bool(args.elenco is not None or args.buscar or args.atual or args.player is not None)
+            searching = bool(args.staff is not None or args.elenco is not None or args.buscar or args.atual or args.player is not None)
             result = load(
                 mem,
                 version,
@@ -421,6 +477,9 @@ def main(argv=None):
                 )
             if args.elenco is not None:
                 display_squad(mem, index, args.elenco, args.equipe, args.operacao)
+            if args.staff is not None:
+                shot = StaffSnapshot.from_id(mem, index, args.staff)
+                display_staff(shot, args)
             if args.player is not None:
                 shot = PlayerSnapshot.from_id(mem, index, args.player, detailed=not args.resumido)
                 display_player(
@@ -466,21 +525,21 @@ def main(argv=None):
                         print("Lesão |", shot.status.describe(shot.status.injury))
                     if args.remover_suspensao:
                         print("Suspensão |", shot.status.describe(shot.status.suspension))
-                if donors:
-                    selected = {}
-                    for key, player_id in donors.items():
-                        hits = index.search(player_id, "jogador")
-                        if len(hits) != 1:
-                            raise LoadError(f"Jogador de origem ausente ou ambíguo: {player_id}")
-                        selected[key] = hits[0]
-                    try:
-                        preview = shot.preview_names(mem, index, **selected)
-                    except ValueError as exc:
-                        raise LoadError(str(exc)) from exc
-                    print("Prévia de nomes sem gravação")
-                    for label, key in fields.items():
-                        item = getattr(preview.after, key)
-                        print(f"{label} | {item.text or '(vazio)'} | 0x{item.pointer:08X}")
+            if donors:
+                selected = {}
+                for key, player_id in donors.items():
+                    hits = index.search(player_id, "jogador")
+                    if len(hits) != 1:
+                        raise LoadError(f"Jogador de origem ausente ou ambíguo: {player_id}")
+                    selected[key] = hits[0]
+                try:
+                    preview = shot.preview_names(mem, index, **selected)
+                except ValueError as exc:
+                    raise LoadError(str(exc)) from exc
+                print("Prévia de nomes sem gravação")
+                for label, key in fields.items():
+                    item = getattr(preview.after, key)
+                    print(f"{label} | {item.text or '(vazio)'} | 0x{item.pointer:08X}")
             if args.atual:
                 display(current_entity(mem, result, index))
         field = {"nome": "first", "sobrenome": "last", "apelido": "common"}.get(

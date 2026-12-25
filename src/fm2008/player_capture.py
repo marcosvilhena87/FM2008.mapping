@@ -23,7 +23,7 @@ class CaptureReads:
             key = address, size
             if self.blocks.setdefault(key, raw) != raw:
                 self.changed = True
-                raise LoadError(f"Dados do jogador mudaram em {address:#x}")
+                raise LoadError(f"Dados da ficha mudaram em {address:#x}")
         return raw
 
     def verify(self):
@@ -32,7 +32,7 @@ class CaptureReads:
         # Os primeiros intervalos lidos incluem cabeçalhos, slot e identidade.
         for (address, size), raw in reversed(self.blocks.items()):
             if exact(self.source, address, size) != raw:
-                raise LoadError(f"Dados do jogador mudaram em {address:#x}")
+                raise LoadError(f"Dados da ficha mudaram em {address:#x}")
 
 
 @dataclass(frozen=True)
@@ -56,13 +56,19 @@ class SkillsSnapshot:
     positions: Positions
     attributes: PlayerAttributes
 
+    @staticmethod
+    def read_pointer(mem, address):
+        """Valida todo o intervalo +28..+107, mesmo na ficha técnica."""
+        pointer = word(mem, address)
+        if pointer and not 0x10000 <= pointer <= 2**32 - 108:
+            raise LoadError("Ponteiro de habilidades inválido")
+        return pointer
+
     @classmethod
     def read(cls, mem, address):
-        pointer = word(mem, address)
+        pointer = cls.read_pointer(mem, address)
         if not pointer:
             return None
-        if pointer < 0x10000:
-            raise LoadError("Ponteiro de habilidades inválido")
         data = exact(mem, pointer + 28, 80)
         return cls(pointer, Positions(data[:25]), PlayerAttributes(data[25:]))
 

@@ -45,6 +45,19 @@ def encode_date(value: date) -> tuple[int, int]:
     return value.year, value.timetuple().tm_yday - 1
 
 
+def age_on(birth: Optional[date], as_of: Optional[date], *, civil=False) -> Optional[int]:
+    if not birth or not as_of or as_of < birth:
+        return None
+    if civil:
+        return (
+            as_of.year
+            - birth.year
+            - ((as_of.month, as_of.day) < (birth.month, birth.day))
+        )
+    # RIDs 110 e 1141: DateTime(diferença de ticks).Year - 1.
+    return (date.min + (as_of - birth)).year - 1
+
+
 def read_game_date(mem, build: str) -> Optional[date]:
     address = GAME_DATES[build]
     try:
@@ -119,17 +132,7 @@ class PlayerInfo:
         return decode_date(self.birth_year, self.birth_day)
 
     def age_on(self, as_of: Optional[date], *, civil=False) -> Optional[int]:
-        birth = self.birthday
-        if not birth or not as_of or as_of < birth:
-            return None
-        if civil:
-            return (
-                as_of.year
-                - birth.year
-                - ((as_of.month, as_of.day) < (birth.month, birth.day))
-            )
-        # RIDs 110 e 1141: DateTime(diferença de ticks).Year - 1.
-        return (date.min + (as_of - birth)).year - 1
+        return age_on(self.birthday, as_of, civil=civil)
 
     def prices(self, currency="GBP") -> Prices:
         return Prices(
