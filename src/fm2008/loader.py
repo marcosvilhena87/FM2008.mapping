@@ -107,6 +107,9 @@ class Snapshot:
     nations: tuple[int, ...] = ()
     headers: tuple[tuple[int, int, int], ...] = ()
 
+    players_vector: int = 0
+    persons_vector: int = 0
+
     def validate(self, mem):
         for address, ptr, count in self.headers:
             if header(mem, address) != (ptr, count):
@@ -212,6 +215,8 @@ def load(
     result = Snapshot(
         build,
         staff_indices=tuple(staff),
+        players_vector=initial["players"][0],
+        persons_vector=initial["persons"][0],
         headers=tuple((addr, *initial[name]) for name, addr in addresses.items()),
         **groups,
     )

@@ -211,3 +211,44 @@ for rid in range(379, 394):
         ]
     )
 table("atalhos", "rid metodo efeito alvos", shortcuts)
+
+
+def player_layout(player_rid, staff_rid):
+    """Constantes de Players e subconjunto da pessoa usado pelo jogador-técnico."""
+    result = {}
+    for rid in (player_rid, staff_rid):
+        body = D[rid][2]
+        for i, (op, name) in enumerate(body):
+            if op != "stsfld":
+                continue
+            field = name.split(".")[-1]
+            if rid == staff_rid and not (
+                field.startswith("OffsetPlayer")
+                or field
+                in {
+                    "OffsetCoachID",
+                    "OffsetCoachFirstNamePTR",
+                    "OffsetCoachLastNamePTR",
+                    "OffsetCoachCommonNamePTR",
+                    "OffsetCoachNationPTR",
+                    "OffsetCoachPersonalityPTR",
+                    "OffsetCoachContractPTR",
+                    "OffsetCoachRelationsPTR",
+                }
+            ):
+                continue
+            code, value = body[i - 1]
+            if not code.startswith("ldc.i4"):
+                raise ValueError(name)
+            result[name] = int(value or code.split(".")[-1])
+    return result
+
+
+layouts = [
+    player_layout(p, s) for p, s in ((756, 1173), (755, 1172), (754, 1171), (754, 1170))
+]
+table(
+    "player",
+    "campo v8_0_0 v8_0_1 v8_0_2v1 v8_0_2v2",
+    ([name, *(layout[name] for layout in layouts)] for name in sorted(layouts[0])),
+)

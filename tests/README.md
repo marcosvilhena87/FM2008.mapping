@@ -28,3 +28,7 @@ Execute `python3 -m unittest discover -s tests` para testar a rejeição de refe
 ## Pesquisa
 
 [Consulta e API](../docs/pesquisa.md). test_search.py percorre a carga, decodificação, indexação e consulta sobre dados sintéticos nas quatro builds. Inclui homônimos, perfis híbridos, dados parciais, troca de captura e CLI.
+
+## Player
+
+[Guia da classe e perfis](../docs/player.md). test_player.py compara os campos com o mapa extraído de FMRTE.exe e exercita jogador e jogador-técnico nas quatro builds. A reprodução do inventário também gera player.csv. A suíte não exige o binário original.

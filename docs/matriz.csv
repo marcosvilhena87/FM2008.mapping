@@ -2,7 +2,7 @@ id,funcionalidade,origem,referencias,cenario,estado,implementacao,teste
 FM-001,Carregamento,estatica,XML:btnLoad XML:0005 XML:0007 RID:132 RID:585 RID:137 RID:584 RID:586 RID:587 RID:590 RID:591 RID:607 RID:608 RID:609 RID:1176,Comparar abertura com o jogo fechado e com partida ativa,implementado,src/fm2008/windows.py,tests/test_loader.py
 FM-002,Versão,estatica,XML:0001 XML:0002 XML:0004 RID:960,Registrar identificação e reação a versão desconhecida,implementado,src/fm2008/loader.py,tests/test_loader.py
 FM-003,Pesquisa principal,estatica,XML:0034 XML:0037 RID:89 RID:94 RID:95 RID:104 RID:106 RID:107 RID:764 RID:770 RID:774 RID:775 RID:982 RID:984 RID:997 RID:1184 RID:1185,Comparar nome e ID de jogadores clubes e técnicos incluindo homônimos e separar nações do seletor,implementado,src/fm2008/search.py,tests/test_search.py
-FM-004,Identificação do jogador,estatica,XML:0014 RID:422 RID:423,Conferir dois jogadores com mesmo nome e IDs distintos,pendente,-,-
+FM-004,Identificação do jogador,estatica,XML:0014 RID:422 RID:423 RID:723 RID:735 RID:737 RID:739 RID:744 RID:745 RID:746 RID:747 RID:748 RID:787,Conferir dois jogadores com mesmo nome e IDs distintos,implementado,src/fm2008/player.py,tests/test_player.py
 FM-005,Goleiros e posições,estatica,XML:0016 XML:btnPositionGK XML:btnPositionDC RID:394 RID:395 RID:1133,Comparar goleiro e zagueiro e registrar posições secundárias,pendente,-,-
 FM-006,Movimentos preferidos,estatica,XML:0017 RID:17 RID:19 RID:20,Comparar listas vazia e múltipla,pendente,-,-
 FM-007,Contrato,estatica,XML:0018 RID:279 RID:281 RID:357,Comparar jogador livre e contratado,pendente,-,-
@@ -27,8 +27,8 @@ FM-025,Opções e persistência,estatica,RID:65 RID:68 RID:69 RID:639,Cancelar e
 FM-026,Moeda,estatica,RID:67 RID:1093 RID:1094 RID:1095 RID:1096 RID:1101,Comparar libra euro e dólar com arredondamento na volta,pendente,-,-
 FM-027,Datas e idade,estatica,RID:1097 RID:1099 RID:110,Conferir aniversário e virada de ano bissexto,pendente,-,-
 FM-028,Nome de jogador,estatica,RID:416 RID:417 RID:418,Trocar prenome sobrenome e apelido separadamente,pendente,-,-
-FM-029,Dados físicos e esportivos,estatica,RID:422 RID:716,Conferir peso altura reputações seleções CA e PA,pendente,-,-
-FM-030,Condição e moral,estatica,RID:422 RID:716,Comparar fadiga ritmo condição e moral em dois jogadores,pendente,-,-
+FM-029,Dados físicos e esportivos,estatica,RID:422 RID:716 RID:714 RID:715,Conferir peso altura reputações seleções CA e PA,implementado,src/fm2008/player.py,tests/test_player.py
+FM-030,Condição e moral,estatica,RID:422 RID:716 RID:715,Comparar fadiga ritmo condição e moral em dois jogadores,implementado,src/fm2008/player.py,tests/test_player.py
 FM-031,Personalidade,estatica,RID:422 RID:673 RID:1233,Verificar oito traços em jogador e técnico,pendente,-,-
 FM-032,Lesão individual,estatica,RID:425 RID:718 RID:749,Alternar lesão e reler após salvar,pendente,-,-
 FM-033,Suspensão individual,estatica,RID:424 RID:720 RID:749,Alternar suspensão sem alterar lesão,pendente,-,-
