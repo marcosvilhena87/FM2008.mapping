@@ -1,14 +1,28 @@
 """Seleção de equipes de clubes e prévias locais (RIDs 1053, 1078, 1138 e 1144–46)."""
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import Optional
 
 from .edits import preview_squad
 from .entities import PROFILES
-from .loader import LoadError, exact, word
+from .loader import LoadError, exact, header, word
 from .player import Player
 from .player_capture import CaptureReads
 from .search import Entity
+
+
+@dataclass(frozen=True)
+class _TeamSource:
+    """Só os cabeçalhos e o vetor necessários para conferir uma seleção."""
+    headers: tuple[tuple[int, int, int], ...]
+    vector: int
+    size: int
+    tag: int
+
+    def validate(self, mem):
+        for address, ptr, count in self.headers:
+            if header(mem, address) != (ptr, count):
+                raise LoadError("A partida mudou após a seleção da equipe")
 
 
 @dataclass(frozen=True)
@@ -18,6 +32,7 @@ class TeamChoice:
     slot: int
     team_type: int
     count: int
+    _source: Optional[_TeamSource] = field(default=None, repr=False, compare=False)
 
     @property
     def language_key(self):
@@ -41,9 +56,23 @@ def _vector(mem, ptr, count):
     return tuple(word(mem, ptr + i*4) for i in range(count))
 
 
+def _check_id(value):
+    if type(value) is not int or not 0 <= value <= 0xffffffff:
+        raise LoadError("ID de clube ou equipe inválido")
+
+
+def _check_team(mem, source, club, team):
+    ptr = team.ptr
+    if (team.kind != "equipe" or team.role != "clube" or team.owner != club.ptr
+            or not 0 <= team.slot < source.size - 1
+            or word(mem, source.vector + 4*team.slot) != ptr
+            or word(mem, ptr) != source.tag
+            or word(mem, ptr+56) != club.ptr or word(mem, ptr+20) != team.id):
+        raise LoadError("Equipe inválida ou vínculo com clube alterado")
+
+
 def _teams(mem, index, club_id):
-    if type(club_id) is not int:
-        raise LoadError("Informe o ID numérico do clube")
+    _check_id(club_id)
     snap = index.snapshot
     if not snap or not snap.teams_vector:
         raise LoadError("Índice sem vetor de equipes")
@@ -51,6 +80,13 @@ def _teams(mem, index, club_id):
     club = _unique(index.search(club_id, "clube"), "Clube")
     if word(mem, club.ptr+20) != club.id:
         raise LoadError("Identidade do clube mudou")
+    # O índice do clube nasce da primeira equipe global, mesmo sem elenco.
+    anchor = index.at("equipe", club.slot)
+    if anchor is None:
+        raise LoadError("Equipe de origem do clube ausente")
+    source = _TeamSource(snap.headers, snap.teams_vector, len(snap.teams),
+                         PROFILES[snap.build.name][0])
+    _check_team(mem, source, club, anchor)
     count = exact(mem, club.ptr+108, 1)[0]
     if not count:
         return ()
@@ -60,13 +96,10 @@ def _teams(mem, index, club_id):
     choices = []
     for slot, ptr in enumerate(pointers):
         team = _unique(index.resolve(ptr, "equipe"), "Equipe")
-        if (team.role != "clube" or team.owner != club.ptr
-                or word(mem, snap.teams_vector + 4*team.slot) != ptr
-                or word(mem, ptr) != PROFILES[snap.build.name][0]
-                or word(mem, ptr+56) != club.ptr or word(mem, ptr+20) != team.id):
-            raise LoadError("Equipe inválida ou vínculo com clube alterado")
+        if team is not anchor:
+            _check_team(mem, source, club, team)
         choices.append(TeamChoice(club, team, slot, exact(mem, ptr+60, 1)[0],
-                                  exact(mem, ptr+184, 1)[0]))
+                                  exact(mem, ptr+184, 1)[0], source))
     return tuple(choices)
 
 
@@ -87,8 +120,7 @@ class SquadSnapshot:
     @classmethod
     def read(cls, source, index, club_id, team_id):
         mem = CaptureReads(source)
-        if type(team_id) is not int:
-            raise LoadError("Informe o ID numérico da equipe")
+        _check_id(team_id)
         choices = _teams(mem, index, club_id)
         choice = _unique([c for c in choices if c.team.id == team_id], "ID de equipe")
         vector = word(mem, choice.team.ptr+180) if choice.count else 0
@@ -112,6 +144,15 @@ class SquadSnapshot:
             warnings.append(warning)
         mem.verify()
         return cls(choice, pointers, tuple(players), tuple(warnings))
+
+    def selection(self, row=None):
+        """RIDs 1142–1143. A linha corresponde à grade de jogadores resolvidos."""
+        rows = tuple(p.identity for p in self.players if p is not None)
+        if row is None:
+            return rows
+        if type(row) is not int or not 0 <= row < len(rows):
+            raise IndexError("Linha de jogador inválida")
+        return (rows[row],)
 
     def preview(self, action):
         results = preview_squad(self.players, action)

@@ -16,7 +16,10 @@ from .preferred_moves import PreferredMoves
 from .staff import StaffSnapshot, StaffInfo, ManagerIndicators
 from .squad import SquadSnapshot, TeamChoice, list_teams
 
+from .club import ClubSnapshot, TeamSnapshot, ClubLink, Affiliation, Stadium, Finances
+
 __all__ = [
+    "ClubSnapshot", "TeamSnapshot", "ClubLink", "Affiliation", "Stadium", "Finances",
     "StaffSnapshot",
     "StaffInfo",
     "ManagerIndicators",
