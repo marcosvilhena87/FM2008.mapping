@@ -20,8 +20,8 @@ FM-018,Seletor auxiliar,estatica,RID:484 RID:485 RID:486 RID:495 RID:496 RID:513
 FM-019,Objeto atual do jogo,estatica,RID:169 RID:1098 RID:297 RID:515 RID:773 RID:781 RID:1003 RID:1005,Alternar jogador equipe nação e liga no jogo e consultar a tela atual,implementado,src/fm2008/session.py,tests/test_session.py
 FM-020,Árvore e navegação,estatica,RID:109 RID:110 RID:116 RID:170 RID:171,Testar extremos da árvore e troca de entidade na mesma seção,implementado,src/fm2008/session.py,tests/test_session.py
 FM-021,Links de contexto,estatica,RID:1090 RID:1091 RID:1092,Comparar cabeçalho com e sem clube nação ou liga,implementado,src/fm2008/session.py,tests/test_session.py
-FM-022,Janela e bandeja,estatica,RID:138 RID:142 RID:147 RID:165,Mover minimizar restaurar e fechar,pendente,-,-
-FM-023,Página ajuda e erros,estatica,RID:172 RID:173 RID:174,Inspecionar os três destinos sem abrir páginas externas,pendente,-,-
+FM-022,Janela e bandeja,estatica,RID:138 RID:142 RID:147 RID:165,Mover minimizar restaurar e fechar,implementado,src/fm2008/desktop.py,tests/test_desktop.py
+FM-023,Página ajuda e erros,estatica,RID:172 RID:173 RID:174,Inspecionar os três destinos sem abrir páginas externas,implementado,src/fm2008/desktop.py,tests/test_desktop.py
 FM-024,Idioma,estatica,RID:66 RID:115 RID:168,Trocar idioma e verificar controles e chaves ausentes,implementado,src/fm2008/settings.py,tests/test_settings.py
 FM-025,Opções e persistência,estatica,RID:65 RID:68 RID:69 RID:639,Cancelar e confirmar mudança de depuração e escala e reabrir,implementado,src/fm2008/settings.py,tests/test_settings.py
 FM-026,Moeda,estatica,RID:67 RID:1093 RID:1094 RID:1095 RID:1096 RID:1101 RID:422 RID:423,Comparar libra euro e dólar com arredondamento na volta,implementado,src/fm2008/player_info.py,tests/test_player_info.py

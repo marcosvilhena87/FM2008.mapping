@@ -20,8 +20,8 @@ FM-018,Seletor auxiliar,consulta,Selection,test_selection,FM-003,A,Seletor de AP
 FM-019,Objeto atual do jogo,consulta,EditorSession.open_current,test_current_team_context,FM-003,A,Tela atual integrada sem acionamento pela janela,"Resolver mudança de tela, referência nula e tipo desconhecido"
 FM-020,Árvore e navegação,parcial,EditorSession.step,test_history,FM-017 FM-019,B,Nós e histórico na API sem árvore gráfica,"Testar anterior, próximo, extremos e invalidação após recarga"
 FM-021,Links de contexto,parcial,EditorSession.follow,test_links,FM-020 FM-009 FM-010,B,Destinos navegáveis sem cabeçalho gráfico,Abrir vínculos válidos e desabilitar destino ausente
-FM-022,Janela e bandeja,ausente,-,-,-,B,Sem ciclo da janela e bandeja,"Minimizar, restaurar e fechar sem sessão residual"
-FM-023,Página ajuda e erros,ausente,-,-,FM-022,B,Três destinos HTTP legados sem ação equivalente,"Simular cada comando, cancelamento e indisponibilidade sem acesso automático"
+FM-022,Janela e bandeja,parcial,Desktop.restore,test_window,-,B,Validar foco e bandeja no Windows,Minimizar restaurar e fechar sem sessão residual
+FM-023,Página ajuda e erros,parcial,Desktop.navigate,test_links,FM-022,B,Disponibilidade dos sites históricos desconhecida,Simular confirmação cancelamento e falha sem acesso automático
 FM-024,Idioma,parcial,Settings.label,test_languages,FM-025,B,Catálogos e nós integrados sem janela gráfica,Alternar EN e PT e definir fallback para chaves ausentes
 FM-025,Opções e persistência,parcial,Settings.confirm,test_roundtrip,-,B,Persistência local e recarga implementadas sem diálogo gráfico,"Testar padrão, confirmar, cancelar, reiniciar e XML inválido"
 FM-026,Moeda,consulta,convert,test_rates,-,A,Taxas fixas sem seleção persistida,"Comparar GBP, EUR e USD em meios, negativos e limites"

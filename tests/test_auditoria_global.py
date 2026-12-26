@@ -15,7 +15,7 @@ class AuditoriaGlobal(TestCase):
         refs = review(self.matrix, self.coverage)
         self.assertEqual(len(refs), 316)
         self.assertEqual(Counter(r["alcance"] for r in self.coverage),
-                         {"prévia": 33, "consulta": 15, "parcial": 9, "ausente": 2})
+                         {"prévia": 33, "consulta": 15, "parcial": 11})
         events = list(event_map(refs))
         self.assertEqual(events, rows("eventos-cobertura"))
         self.assertEqual(Counter(e["evidencia"] for e in events),
@@ -30,6 +30,7 @@ class AuditoriaGlobal(TestCase):
                 review(self.matrix, [dict(self.coverage[0], **{field: value})] + self.coverage[1:])
 
     def test_pendente_sem_promocao(self):
+        self.matrix[21]["estado"] = "pendente"
         self.coverage[21]["alcance"] = "prévia"
         with self.assertRaisesRegex(ValueError, "FM-022"):
             review(self.matrix, self.coverage)
