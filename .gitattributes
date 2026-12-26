@@ -1,0 +1,2 @@
+# Preservar integralmente os catálogos XML originais no checkout do Windows.
+src/fm2008/Languages/*.xml -text

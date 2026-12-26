@@ -405,6 +405,11 @@ def display_player(
 
 
 def main(argv=None):
+    from time import perf_counter
+    from .settings import Settings, ConfigError, options_cli
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "opcoes":
+        return options_cli(argv[1:])
     parser = ArgumentParser(description="FM 2008 — consulta somente leitura")
     parser.add_argument(
         "--buscar",
@@ -494,6 +499,8 @@ def main(argv=None):
     parser.add_argument("--elenco", type=int, metavar="ID_CLUBE", help="Listar equipes do clube")
     parser.add_argument("--equipe", type=int, metavar="ID_EQUIPE", help="Exibir elenco da equipe")
     parser.add_argument("--operacao", choices=ACTIONS, help="Simular ação coletiva sem gravação")
+    parser.add_argument("--config-dir", default=".", help="Pasta do config.xml e de Languages")
+    parser.epilog = "Use python -m src.fm2008 opcoes --help para alterar preferências."
     args = parser.parse_args(argv)
     league_query = args.liga is not None or args.liga_da_equipe is not None
     if args.previa_liga and not league_query:
@@ -544,6 +551,11 @@ def main(argv=None):
     if args.campo and args.tipo not in (None, "jogador", "comissao"):
         parser.error("--campo requer jogador ou comissão")
     try:
+        settings = Settings(args.config_dir)
+        prefs = settings.current
+        args.moeda = args.moeda or prefs.currency
+        args.escala = args.escala or prefs.scale
+        start = perf_counter()
         with game() as (mem, version, private):
             searching = bool(league_query or args.buscar or args.atual or any(value is not None for value in (
                 args.nacao, args.selecao, args.clube, args.staff, args.elenco, args.player)))
@@ -554,6 +566,8 @@ def main(argv=None):
                 lambda step, key: print(f"[{step}/4] {names[key]}", flush=True),
                 include_nations=searching,
             )
+            if prefs.debug:
+                print(f"Debug | carga {perf_counter()-start:.6f} s", file=sys.stderr)
             print("Versão", result.build.name)
             for key, label in names.items():
                 print(label, len(getattr(result, key)))
@@ -578,24 +592,31 @@ def main(argv=None):
                     except ValueError as exc:
                         parser.error(str(exc))
                     print("Prévia local sem gravação")
+                print(settings.label("0101"))
                 display_league(league)
             if args.nacao is not None:
+                print(settings.label("0020"))
                 display_nation(NationSnapshot.from_id(mem, index, args.nacao))
             if args.selecao is not None:
+                print(settings.label("0020"))
                 display_nation(NationSnapshot.from_team_id(mem, index, args.selecao))
             if args.clube is not None:
                 club = ClubSnapshot.from_id(mem, index, args.clube)
                 try:
+                    print(settings.label("0021"))
                     display_club(club, args.moeda or "GBP")
                 except OverflowError as exc:
                     raise SystemExit(f"{exc}. Consulte em GBP.") from None
             if args.elenco is not None:
+                print(settings.label("0100"))
                 display_squad(mem, index, args.elenco, args.equipe, args.operacao)
             if args.staff is not None:
                 shot = StaffSnapshot.from_id(mem, index, args.staff)
+                print(settings.label("0103"))
                 display_staff(shot, args)
             if args.player is not None:
                 shot = PlayerSnapshot.from_id(mem, index, args.player, detailed=not args.resumido)
+                print(settings.label("0014"))
                 display_player(
                     shot.player,
                     args.moeda or "GBP",
@@ -664,7 +685,7 @@ def main(argv=None):
             print(f"{query} — {len(hits)} resultado(s)")
             for row in hits:
                 display(row)
-    except (LoadError, OSError, UnicodeError) as exc:
+    except (LoadError, OSError, UnicodeError, ConfigError) as exc:
         raise SystemExit(f"Falha ao carregar o FM 2008: {exc}") from None
 
 
