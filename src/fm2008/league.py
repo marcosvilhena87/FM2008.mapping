@@ -8,7 +8,7 @@ from .entities import PROFILES
 from .loader import LoadError, exact, word
 from .player_capture import CaptureReads
 from .search import Entity
-from .squad import _unique
+from .squad import _club_source, _unique
 
 STRIDE = 80
 # RID 327. As lacunas entre os gols não pertencem aos campos editáveis.
@@ -40,12 +40,13 @@ def _team_owner(mem, index, team):
             or word(mem, p + 56) != team.owner or word(mem, p + 84) != team.league):
         raise LoadError("Identidade ou vínculo da equipe mudou")
     owner = _unique(index.resolve(team.owner, team.role), "Proprietário da equipe")
-    if word(mem, owner.ptr + 20) != owner.id:
-        raise LoadError("ID do proprietário mudou")
     if owner.kind == "clube":
+        _club_source(mem, index, owner)
         if (_name(mem, owner.ptr, 56) != owner.short
                 or word(mem, owner.ptr + 220) != owner.nation):
             raise LoadError("Nome curto ou país do clube mudou")
+    elif word(mem, owner.ptr + 20) != owner.id:
+        raise LoadError("ID do país mudou")
     elif owner.slot < len(snap.nations) and (
             not snap.nations_vector or word(mem, snap.nations_vector + 4*owner.slot) != owner.ptr):
         raise LoadError("Posição do país mudou")
@@ -111,6 +112,7 @@ def _standings(mem, index, league, table):
     count = exact(mem, table - 4, 1)[0]
     data = exact(mem, table, count * STRIDE) if count else b""
     seen = set()
+    positions = set()
     rows = []
     for slot in range(count):
         start = slot * STRIDE
@@ -129,6 +131,11 @@ def _standings(mem, index, league, table):
         if ptr and ptr in seen:
             warnings.append("Equipe repetida")
         seen.add(ptr)
+        if position >= count:
+            warnings.append(f"Posição bruta {position} fora de 0 a {count-1}")
+        if position in positions:
+            warnings.append("Posição repetida")
+        positions.add(position)
         values = {k: unpack_from("<" + fmt, raw, off)[0] for k, (off, fmt) in STATS.items()}
         rows.append(Standing(slot, table + start, ptr, team, owner, position,
                              warnings=tuple(warnings), raw=raw, **values))
@@ -173,13 +180,17 @@ class LeagueSnapshot:
             _team_owner(mem, index, entity)
             if not entity.league:
                 raise LoadError("Equipe sem liga vinculada")
-            leagues = index.resolve(entity.league, "liga")
-            if not leagues:
-                raise LoadError("Liga da equipe ausente do índice")
-            league = leagues[0]
+            p = entity.league
         else:
-            league = entity
-        p = league.ptr
+            p = entity.ptr
+            if word(mem, snap.leagues_vector + 4*entity.slot) != p:
+                raise LoadError("Posição de origem da liga mudou")
+        leagues = index.resolve(p, "liga")
+        if not leagues:
+            raise LoadError("Liga ausente do índice")
+        league = leagues[0]  # RID 297 também na entrada por entidade.
+        if any((e.id, e.name) != (league.id, league.name) for e in leagues):
+            raise LoadError("Identidades divergentes para o mesmo ponteiro de liga")
         if (word(mem, snap.leagues_vector + 4*league.slot) != p
                 or word(mem, p + 20) != league.id or _name(mem, p, 60) != league.name):
             raise LoadError("Identidade da liga mudou")
@@ -187,6 +198,27 @@ class LeagueSnapshot:
         rows = _standings(mem, index, league, table) if table else ()
         mem.verify()
         return cls(snap.build.name, league, table, rows)
+
+    @property
+    def balance_warnings(self):
+        """Conferência condicional para tabelas fechadas, sem impor regras de pontos."""
+        rows = self.standings
+        warnings = []
+        played = sum(r.played for r in rows)
+        wins = sum(r.wins for r in rows)
+        losses = sum(r.losses for r in rows)
+        draws = sum(r.draws for r in rows)
+        scored = sum(r.goals_for for r in rows)
+        conceded = sum(r.goals_against for r in rows)
+        if played % 2:
+            warnings.append(f"Soma de jogos ímpar ({played})")
+        if wins != losses:
+            warnings.append(f"Vitórias ({wins}) diferentes das derrotas ({losses})")
+        if draws % 2:
+            warnings.append(f"Soma de empates ímpar ({draws})")
+        if scored != conceded:
+            warnings.append(f"Gols marcados ({scored}) diferentes dos sofridos ({conceded})")
+        return tuple(warnings)
 
     def preview(self, slot, **changes):
         if type(slot) is not int or not 0 <= slot < len(self.standings):

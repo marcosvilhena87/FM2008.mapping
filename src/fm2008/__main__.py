@@ -98,6 +98,11 @@ def display_league(shot):
             print("  Aviso:", warning)
         if not row.games_consistent:
             print("  Aviso: jogos diferentes da soma de vitórias, empates e derrotas")
+    checks = shot.balance_warnings
+    if checks:
+        print("Se a tabela inclui todos os participantes e apenas partidas entre eles, confira")
+        for message in checks:
+            print(" ", message)
 
 
 def display_nation(shot):

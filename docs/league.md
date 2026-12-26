@@ -99,3 +99,18 @@ python3 tools/validar.py
 LeagueEvidence compara a tabela de versões, a cadeia de ponteiros, as propriedades da grade e os sete pares de leitura e gravação com o CIL. Sem FMRTE_EXE esses testes são ignorados. Os testes sintéticos exercitam as quatro builds, os dois tipos de equipe, 255 registros, pontos negativos, identidade alterada e releitura de uma cópia binária após mudar todos os campos editáveis.
 
 **Homologação no jogo pendente.** Em cada versão, registre uma competição sem classificação e outra com classificação. Abra pelo contexto e por equipe, compare primeira e última linhas e registre a ordem. No editor original, em cópia descartável, altere um único campo por vez e confira a releitura após recarregar. Separe efeitos observados após o processamento de uma rodada dos efeitos do salvamento imediato.
+
+## Auditoria 07.1 do PR #6
+
+A revisão de bfb2bac reproduziu duas inconsistências da reconstrução e ampliou as verificações de integridade.
+
+- Quando apenas a equipe B aparecia na tabela, a ficha podia aceitar o clube mesmo após a troca da primeira equipe que originou sua entrada no índice global. A consulta agora compartilha a validação de origem de Club e Squad. Essa validação independe da presença da equipe principal na classificação.
+- Na consulta direta por uma entidade repetida, a ficha mantinha a segunda posição do vetor global. O RID 297 procura a primeira ocorrência do ponteiro. A leitura agora verifica a posição fornecida e a primeira ocorrência, inclusive quando a consulta parte de uma equipe. Identidades incompatíveis para o mesmo ponteiro interrompem a captura.
+- **EXT-LEAGUE-08** informa posições repetidas ou fora da faixa da tabela. O byte 255 continua aparecendo como posição zero. O aviso mantém o valor bruto. Nenhuma linha é reordenada.
+- **EXT-LEAGUE-09** calcula `balance_warnings` a partir da captura ou da prévia atual. Em uma tabela completa com jogos apenas entre seus participantes, as somas de jogos e empates devem ser pares, vitórias e derrotas devem se equilibrar e os gols marcados devem igualar os sofridos. Fases parciais, resultados herdados ou regras especiais podem explicar diferenças. Os avisos são informativos. Não se presume fórmula para os pontos nem se corrigem dados automaticamente.
+
+### Reprodução da auditoria
+
+O teste test_all_stat_values_preserve_other_bytes compara cada registro de 80 bytes com uma cópia montada por offsets independentes da implementação. Por build são 6 × 256 valores de estatísticas de um byte e 65.536 valores de pontos com sinal. São 268.288 comparações nas quatro builds, variando um campo de cada vez. O teste test_single_field_isolation também compara toda a tabela ao alterar a primeira, a intermediária e a última linha. A cobertura é sintética.
+
+A validação cruzada também usa uma seleção e uma equipe de clube com o mesmo ID. A consulta numérica ambígua falha. A entrada pela entidade recupera o proprietário correto por ponteiro e tipo. Para repetir a suíte de compatibilidade, disponibilize f47b4ca em ../base071 e execute `PYTHONPATH="$PWD" python3 -m unittest discover -s ../base071/tests` na raiz da candidata, com FMRTE_EXE absoluto.

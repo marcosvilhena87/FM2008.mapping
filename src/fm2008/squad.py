@@ -71,13 +71,8 @@ def _check_team(mem, source, club, team):
         raise LoadError("Equipe inválida ou vínculo com clube alterado")
 
 
-def _teams(mem, index, club_id):
-    _check_id(club_id)
+def _club_source(mem, index, club):
     snap = index.snapshot
-    if not snap or not snap.teams_vector:
-        raise LoadError("Índice sem vetor de equipes")
-    snap.validate(mem)
-    club = _unique(index.search(club_id, "clube"), "Clube")
     if word(mem, club.ptr+20) != club.id:
         raise LoadError("Identidade do clube mudou")
     # O índice do clube nasce da primeira equipe global, mesmo sem elenco.
@@ -87,6 +82,17 @@ def _teams(mem, index, club_id):
     source = _TeamSource(snap.headers, snap.teams_vector, len(snap.teams),
                          PROFILES[snap.build.name][0])
     _check_team(mem, source, club, anchor)
+    return source, anchor
+
+
+def _teams(mem, index, club_id):
+    _check_id(club_id)
+    snap = index.snapshot
+    if not snap or not snap.teams_vector:
+        raise LoadError("Índice sem vetor de equipes")
+    snap.validate(mem)
+    club = _unique(index.search(club_id, "clube"), "Clube")
+    source, anchor = _club_source(mem, index, club)
     count = exact(mem, club.ptr+108, 1)[0]
     if not count:
         return ()

@@ -17,6 +17,11 @@ from src.fm2008.loader import BUILDS, LoadError
 L, A, P, TABLE = 0x54000, 0xF0000, 0xF1000, 0xF2000
 
 
+# Referência independente do mapa usado pela implementação.
+EXPECTED_FIELDS = (("played", 21), ("wins", 22), ("draws", 23), ("losses", 24),
+                   ("goals_for", 26), ("goals_against", 28), ("points", 30))
+
+
 def record(team, position, played, wins, draws, losses, scored, allowed, points):
     data = bytearray([0xa5] * 80)
     pack_into("<IB", data, 0, team, position)
@@ -216,6 +221,100 @@ class LeagueTests(NationFixture, TestCase):
 
             with patch.object(self.m, "read", mutate), self.assertRaises(LoadError):
                 self.capture()
+
+    def test_secondary_team_requires_current_club_anchor(self):
+        for case in CASES:
+            with self.subTest(build=case[1]):
+                self.prepare(case)
+                self.table([self.rows[2]])
+                self.assertIs(self.capture().standings[0].owner, self.read().club)
+                self.m.put(0x31000, 0)
+                for read in (self.capture, self.read,
+                             lambda: LeagueSnapshot.from_team_id(self.m, self.index, 502)):
+                    with self.assertRaises(LoadError):
+                        read()
+
+    def test_league_alias_requires_both_slots(self):
+        for slot in (0, 1):
+            self.prepare()
+            self.m.put(0x21008, 3)
+            self.m.put(0x32004, L, 0)
+            self.index = build_index(self.m, self.m.snapshot())
+            alias = self.index.at("liga", 1)
+            self.assertIs(LeagueSnapshot.read(self.m, self.index, alias).league,
+                          self.index.at("liga", 0))
+            self.m.put(0x32000 + slot * 4, 0)
+            with self.assertRaises(LoadError):
+                LeagueSnapshot.read(self.m, self.index, alias)
+
+    def test_integrity_warnings_follow_previews(self):
+        self.prepare()
+        self.table([record(T, 0, 2, 1, 1, 0, 3, 2, -10),
+                    record(B, 1, 2, 0, 1, 1, 2, 3, 8)])
+        original = self.capture()
+        self.assertFalse(original.balance_warnings)
+        self.assertFalse(original.preview(0, points=-32768).balance_warnings)
+        changed = original.preview(0, played=3, wins=2, draws=0, goals_against=4)
+        self.assertFalse(changed.standings[0].games_consistent)
+        self.assertEqual(len(changed.balance_warnings), 4)
+        fixed = changed.preview(0, played=2, wins=1, draws=1, goals_against=2)
+        self.assertEqual(fixed, original)
+        self.assertEqual(self.capture(), original)
+
+    def test_rank_anomalies_do_not_reorder_or_rewrite(self):
+        self.prepare()
+        rows = [record(p, i, 0, 0, 0, 0, 0, 0, 0)
+                for p, i in ((T, 1), (SENIOR, 1), (B, 255))]
+        self.table(rows)
+        shot = self.capture()
+        self.assertEqual([r.position for r in shot.standings], [2, 2, 0])
+        self.assertIn("Posição repetida", shot.standings[1].warnings)
+        self.assertIn("255", shot.standings[2].warnings[0])
+        self.assertEqual(shot.encoded(), b"".join(rows))
+
+    def test_single_field_isolation(self):
+        for case in CASES:
+            self.prepare(case)
+            original = self.capture()
+            raw = b"".join(self.rows)
+            for slot in range(3):
+                for name, offset in EXPECTED_FIELDS:
+                    for value in ((-32768, -1, 0, 32767) if name == "points" else (0, 127, 128, 255)):
+                        with self.subTest(build=case[1], slot=slot, name=name, value=value):
+                            changed = original.preview(slot, **{name: value})
+                            expected = bytearray(raw)
+                            pack_into("<h" if name == "points" else "<B",
+                                      expected, 80*slot + offset, value)
+                            self.assertEqual(changed.encoded(), expected)
+            self.assertEqual(original, self.capture())
+
+    def test_all_stat_values_preserve_other_bytes(self):
+        for case in CASES:
+            self.prepare(case)
+            original = self.capture()
+            row = original.standings[1]
+            for name, offset in EXPECTED_FIELDS:
+                expected = bytearray(self.rows[1])
+                signed = name == "points"
+                for value in (range(-32768, 32768) if signed else range(256)):
+                    pack_into("<h" if signed else "<B", expected, offset, value)
+                    if row.preview(**{name: value}).encoded() != expected:
+                        self.fail(f"Build {case[1]}, campo {name}, valor {value}")
+            self.assertEqual(original, self.capture())
+
+    def test_same_id_different_owners(self):
+        self.prepare()
+        self.m.put(SENIOR + 20, 501)
+        self.index = build_index(self.m, self.m.snapshot())
+        club_team = self.read().team(501).choice.team
+        national_team = self.country().teams[1].entity
+        with self.assertRaises(LoadError):
+            LeagueSnapshot.from_team_id(self.m, self.index, 501)
+        shot = LeagueSnapshot.read(self.m, self.index, national_team)
+        self.assertEqual(shot, LeagueSnapshot.read(self.m, self.index, club_team))
+        self.assertIs(shot.standings[0].team, club_team)
+        self.assertIs(shot.standings[1].team, national_team)
+        self.assertEqual([r.owner.kind for r in shot.standings], ["clube", "nacao", "clube"])
 
     def test_cli(self):
         self.prepare()
