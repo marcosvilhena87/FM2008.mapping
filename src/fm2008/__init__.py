@@ -1,4 +1,4 @@
-"""API de leitura do Football Manager 2008."""
+"""API de leitura e edição do Football Manager 2008."""
 
 from .coach import CoachAttributes, CoachCareer
 from .contracts import Contract, LoanContract
@@ -22,7 +22,10 @@ from .nation import NationSnapshot, NationalTeam, NationalSlot
 
 from .league import LeagueSnapshot, Standing
 
+from .editing import Change, EditPlan, EditSession, SaveResult
+
 __all__ = [
+    "Change", "EditPlan", "EditSession", "SaveResult",
     "LeagueSnapshot", "Standing",
     "NationSnapshot", "NationalTeam", "NationalSlot",
     "ClubSnapshot", "TeamSnapshot", "ClubLink", "Affiliation", "Stadium", "Finances",

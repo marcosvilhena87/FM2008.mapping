@@ -1,4 +1,4 @@
-"""Adaptador Win32 restrito ao FM 2008. Não solicita permissão de escrita."""
+"""Adaptador Win32 restrito ao FM 2008. Somente o editor explícito solicita escrita."""
 
 import ctypes as C
 import os
@@ -146,7 +146,7 @@ class GameMemory:
 
 
 @contextmanager
-def game():
+def _connection(edit):
     if os.name != "nt":
         raise LoadError("A conexão com o FM 2008 requer Windows.")
     pid = find_game()
@@ -154,7 +154,7 @@ def game():
     close = bind(kernel, "CloseHandle", BOOL, HANDLE)
     handle = check(
         bind(kernel, "OpenProcess", HANDLE, DWORD, BOOL, DWORD)(
-            0x0400 | 0x0010, False, pid
+            0x0400 | 0x0010 | (0x0028 if edit else 0), False, pid
         )
     )
     try:
@@ -173,9 +173,57 @@ def game():
         )
         version, private = version_info(path.value)
         identify(version, private)
-        yield GameMemory(kernel, handle), version, private
+        if edit and os.path.basename(path.value).casefold() != "fm.exe":
+            raise LoadError("Edição disponível somente no executável fm.exe")
+        yield GameMemory(kernel, handle), version, private, kernel
     finally:
         close(handle)
+
+
+@contextmanager
+def game():
+    """Caminho de consultas da CLI. Mantém somente consulta e leitura."""
+    with _connection(False) as (mem, version, private, _):
+        yield mem, version, private
+
+
+def _check_region(mem, address, size):
+    region = Region()
+    check(mem._query(mem.handle, address, C.byref(region), C.sizeof(region)))
+    start = region.base or 0
+    if (size not in (1, 2, 4) or not 0x10000 <= address <= 2**32 - size
+            or region.state != 0x1000 or region.protect != 0x04 or region.kind != 0x20000
+            or address < start or address + size > start + region.size):
+        raise LoadError("Campo fora de região privada de dados gravável")
+
+
+@contextmanager
+def edit_game(*, writable=False):
+    """Carrega uma sessão de edição. Apenas writable=True habilita gravação."""
+    from .editing import EditSession
+    from .entities import build_index
+
+    if type(writable) is not bool:
+        raise TypeError("writable exige um booleano")
+    with _connection(writable) as (mem, version, private, kernel):
+        snapshot = load(mem, version, private, include_nations=True)
+        index = build_index(mem, snapshot)
+        writer = None
+        if writable:
+            transfer = bind(kernel, "WriteProcessMemory", BOOL, HANDLE, P, P, SIZE, C.POINTER(SIZE))
+
+            def writer(address, data):
+                _check_region(mem, address, len(data))
+                count = SIZE()
+                buffer = C.create_string_buffer(data, len(data))
+                check(transfer(mem.handle, address, buffer, len(data), C.byref(count)))
+                return count.value
+
+        session = EditSession(mem, index, version, private, writer=writer)
+        try:
+            yield session
+        finally:
+            session.close()
 
 
 def load_game(progress=lambda step, name: None):
