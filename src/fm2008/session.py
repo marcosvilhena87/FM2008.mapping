@@ -1,0 +1,344 @@
+"""Sessão de interface de uso sequencial. Sem cópia de endereços entre partidas."""
+from dataclasses import dataclass
+from typing import Optional
+
+from .club import ClubSnapshot
+from .editing import EditSession
+from .entities import build_index, current_entity
+from .league import LeagueSnapshot
+from .loader import load, LoadError
+from .nation import NationSnapshot
+from .player import PlayerSnapshot
+from .search import Entity
+from .squad import SquadSnapshot
+from .staff import StaffSnapshot
+
+
+# Nomes e ordem do RID 110. As seções não implicam permissão de gravação.
+NODES = {
+    "jogador": ("playerDetails", "playerAttributes", "playerPositions",
+                "playersPrefMoves", "playerContract", "playerRelations", "cloneCenter"),
+    "tecnico": ("staffDetails", "staffAttributes", "staffContract", "staffRelations"),
+    "treinador-humano": ("staffDetails", "staffAttributes", "staffContract"),
+    "jogador-tecnico": ("playerAndStaffDetails", "staffAttributes",
+                        "playerAndStaffAttributes", "playerAndStaffPositions",
+                        "playerStaffPrefMoves", "staffContract", "playerAndStaffRelations"),
+    "clube": ("clubDetails", "clubPlayers", "clubAffiliations"),
+    "nacao": ("nationDetails", "clubPlayers"),
+    "liga": ("leagueStandings",),
+}
+PANELS = {
+    "playerDetails": ("jogador",), "playerAndStaffDetails": ("jogador",),
+    "playerAttributes": ("atributos",), "playerAndStaffAttributes": ("atributos",),
+    "playerPositions": ("posicoes",), "playerAndStaffPositions": ("posicoes",),
+    "staffAttributes": ("comissao",), "clubDetails": ("clube", "financas", "equipe"),
+    "nationDetails": ("nacao",), "leagueStandings": ("classificacao",),
+}
+
+
+@dataclass(frozen=True)
+class Visit:
+    entity: Entity
+    node: str
+    team: Optional[Entity] = None
+
+    @property
+    def nodes(self):
+        e = self.entity
+        return NODES[e.role if e.kind == "comissao" else e.kind]
+
+
+def _row(rows, position):
+    if type(position) is not int or not 0 <= position < len(rows):
+        raise IndexError("Linha inválida")
+    return rows[position]
+
+
+class EditorSession:
+    """Uma partida, duas listas e um único plano pendente por vez."""
+
+    def __init__(self, source, index, version, private, *, writer=None):
+        self._source, self._index = source, index
+        self._version, self._private = version, private
+        self._snapshot = index.snapshot
+        self._edit = EditSession(source, index, version, private, writer=writer)
+        self._closed = False
+        self._reset()
+
+    def _reset(self):
+        self._results = self._items = ()
+        self._history = []
+        self._grid = None
+        self._cursor = -1
+        self._plan = None
+
+    def close(self):
+        self._edit.close()
+        self._closed = True
+        self._reset()
+
+    def _check(self, *, moving=False):
+        if self._closed:
+            raise LoadError("Sessão encerrada")
+        try:
+            if self._index.snapshot is not self._snapshot:
+                raise LoadError("Índice substituído")
+            self._snapshot.validate(self._source)
+        except Exception:
+            self.close()
+            raise
+        if moving and self._plan is not None:
+            raise LoadError("Salve ou cancele antes de mudar de ficha ou seção")
+
+    def reload(self):
+        self._check(moving=True)
+        self._reset()
+        try:
+            snapshot = load(self._source, self._version, self._private, include_nations=True)
+            index = build_index(self._source, snapshot)
+            self._edit._reindex(index)
+            self._snapshot, self._index = snapshot, index
+        except Exception:
+            self.close()
+            raise
+
+    @property
+    def results(self):
+        self._check()
+        return self._results
+
+    @property
+    def items(self):
+        self._check()
+        return self._items
+
+    @property
+    def history(self):
+        self._check()
+        return tuple(self._history)
+
+    @property
+    def active(self):
+        self._check()
+        return self._history[self._cursor] if self._cursor >= 0 else None
+
+    def search(self, query, kind=None, field=None):
+        self._check()
+        self._results = ()
+        self._results = self._index.search(query, kind, field)
+        return self._results
+
+    def add(self, *positions):
+        """Acumula resultados na ordem solicitada, inclusive repetições."""
+        self._check()
+        rows = tuple(_row(self._results, i) for i in positions)
+        self._items += rows
+        return rows
+
+    def clear(self):
+        self._check()
+        self._results = self._items = ()
+
+    def _unique(self, entity):
+        hits = self._index.search(entity.id, entity.kind)
+        if len(hits) != 1 or hits[0] is not entity:
+            raise LoadError("Entidade ausente, ambígua ou de outro índice")
+        return entity
+
+    def _read(self, visit):
+        e = self._unique(visit.entity)
+        m, idx = self._source, self._index
+        if e.kind == "jogador" or (e.role == "jogador-tecnico" and visit.node != "staffAttributes"):
+            shot = PlayerSnapshot.read(m, idx, e)
+        elif e.kind == "comissao":
+            shot = StaffSnapshot.read(m, idx, e)
+        elif e.kind == "liga":
+            shot = LeagueSnapshot.read(m, idx, e)
+        else:
+            cls = ClubSnapshot if e.kind == "clube" else NationSnapshot
+            shot = cls.from_id(m, idx, e.id)
+            if visit.team is not None:
+                team = self._unique(visit.team)
+                if not any((t.choice.team if e.kind == "clube" else t.entity) is team
+                           for t in shot.teams):
+                    raise LoadError("Equipe fora da ficha")
+        return shot
+
+    def card(self):
+        visit = self.active
+        if visit is None:
+            raise LoadError("Nenhuma ficha aberta")
+        return self._read(visit)
+
+    def _open(self, entity, node=None, team=None):
+        self._check(moving=True)
+        if entity.kind == "equipe":
+            team = entity
+            owners = self._index.resolve(team.owner, team.role)
+            if len(owners) != 1:
+                raise LoadError("Proprietário da equipe ambíguo ou ausente")
+            entity = owners[0]
+        nodes = Visit(entity, "").nodes
+        if node is None:
+            old = self.active
+            node = old.node if old and old.node in nodes else nodes[0]
+        if node not in nodes:
+            raise ValueError("Seção indisponível")
+        visit = Visit(entity, node, team)
+        shot = self._read(visit)
+        if visit != self.active:
+            self._grid = None
+            self._history[self._cursor+1:] = [visit]
+            self._cursor += 1
+        return shot
+
+    def open_item(self, position):
+        return self._open(_row(self.items, position))
+
+    def open_current(self):
+        self._check(moving=True)
+        entity = current_entity(self._source, self._snapshot, self._index)
+        return None if entity is None else self._open(entity)
+
+    def section(self, node):
+        visit = self.active
+        if not visit:
+            raise LoadError("Nenhuma ficha aberta")
+        return self._open(visit.entity, node, visit.team)
+
+    def step(self, direction):
+        self._check(moving=True)
+        v = self.active
+        if type(direction) is not int or direction not in (-1, 1):
+            raise ValueError("Use -1 ou 1")
+        if v:
+            i = v.nodes.index(v.node) + direction
+            if 0 <= i < len(v.nodes):
+                return self.section(v.nodes[i])
+        return None
+
+    def _move(self, delta):
+        self._check(moving=True)
+        target = self._cursor + delta
+        if not 0 <= target < len(self._history):
+            return None
+        shot = self._read(self._history[target])
+        self._grid = None
+        self._cursor = target
+        return shot
+
+    def back(self):
+        return self._move(-1)
+
+    def forward(self):
+        return self._move(1)
+
+    def links(self):
+        shot = self.card()
+        v = self.active
+        idx = self._index
+        links = {}
+
+        def add(name, targets):
+            if len(targets) == 1:
+                e = targets[0]
+                hits = idx.search(e.id, e.kind)
+                if len(hits) == 1 and hits[0] is e:
+                    links[name] = e
+
+        if v.entity.nation:
+            add("nacao", idx.resolve(v.entity.nation, "nacao"))
+        if isinstance(shot, PlayerSnapshot):
+            add("clube", shot.contract_clubs)
+            add("emprestimo", shot.loan_clubs)
+        elif isinstance(shot, StaffSnapshot):
+            add("clube", shot.clubs)
+        elif isinstance(shot, LeagueSnapshot):
+            for i, row in enumerate(shot.standings):
+                if row.team and row.owner and row.team.league == v.entity.ptr:
+                    add(f"equipe:{i}", (row.team,))
+        else:
+            for t in shot.teams:
+                e = t.choice.team if isinstance(shot, ClubSnapshot) else t.entity
+                add(f"equipe:{e.id}", (e,))
+                if e.league:
+                    add(f"liga:{e.id}", idx.resolve(e.league, "liga"))
+        return links
+
+    def follow(self, name):
+        self._check(moving=True)
+        target = self.links().get(name)
+        if target is None:
+            raise ValueError("Vínculo indisponível")
+        return self._open(target)
+
+    def _roster(self):
+        shot = self.card()
+        v = self.active
+        if v.node != "clubPlayers" or v.team is None:
+            raise LoadError("Escolha uma equipe e a seção clubPlayers")
+        if isinstance(shot, NationSnapshot):
+            return next(t.roster for t in shot.teams if t.entity is v.team)
+        return SquadSnapshot.read(self._source, self._index, v.entity.id, v.team.id)
+
+    def roster(self):
+        roster = self._roster()
+        self._grid = self._rows(roster)
+        return roster
+
+    @staticmethod
+    def _rows(roster):
+        if isinstance(roster, SquadSnapshot):
+            return roster.selection()
+        return tuple(s.player for s in roster if s.player is not None)
+
+    def add_roster(self, row=None):
+        rows = self._rows(self._roster())
+        if self._grid is not None and rows != self._grid:
+            raise LoadError("Elenco mudou. Atualize a grade antes de selecionar")
+        if row is not None:
+            rows = (_row(rows, row),)
+        for e in rows:
+            self._unique(e)
+        self._items += rows
+        return rows
+
+    def _target(self, panel):
+        v = self.active
+        if not v or panel not in PANELS.get(v.node, ()):
+            raise LoadError("Painel incompatível com a seção")
+        self.card()
+        target = v.team if panel == "equipe" else v.entity
+        if target is None:
+            raise LoadError("Selecione a equipe")
+        return target.id
+
+    def prepare(self, panel, *, slot=None, **values):
+        self._check(moving=True)
+        key = self._target(panel)
+        self._plan = self._edit.prepare(panel, key, slot=slot, **values)
+        return self._plan
+
+    def cancel(self, plan):
+        self._check()
+        self._edit.cancel(plan)
+        self._plan = None
+
+    def save(self, plan):
+        self._check()
+        if self._plan is not plan or plan is None:
+            raise LoadError("Plano inativo")
+        result = self._edit.save(plan)
+        self._plan = None
+        return result
+
+    def restore_plan(self, result):
+        self._check(moving=True)
+        if self._target(result.plan.panel) != result.plan.key:
+            raise LoadError("Restauração de outra ficha")
+        self._plan = self._edit.restore_plan(result)
+        return self._plan
+
+    def verify(self, receipt):
+        self._check()
+        return self._edit.verify(receipt)
