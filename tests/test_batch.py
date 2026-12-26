@@ -254,6 +254,21 @@ class BatchTests(TestCase):
         self.assertIn("RemoveAt", calls(1086))
         switches = [i.operand for i in cil.method(1085).instructions if i.opcode == "switch"]
         self.assertEqual([len(x) for x in switches], [15])
+        # Conferir cada destino do switch, inclusive os pares de campos.
+        labels = switches[0]
+        body = cil.method(1085).instructions
+        operations = []
+        for start, end in zip(labels, (*labels[1:], 0x2e2)):
+            operations.append(tuple(str(i.operand).split("::")[-1] for i in body
+                                    if start <= i.offset < end and
+                                    (i.opcode == "stfld" or (i.opcode.startswith("call")
+                                     and "::set_" in str(i.operand)))))
+        self.assertEqual(operations, [
+            ("set_FirstNamePointer", "set_SecondNamePointer"), ("set_CommonNamePointer",),
+            ("set_NationID", "set_NationPointer"), ("set_DiaMesNasc", "set_AnoNasc"),
+            ("Personality",), ("Attributes",), ("Positions",), ("set_Value",),
+            ("set_AskValue",), ("set_IntCaps",), ("set_IntGoals",), ("set_SubCaps",),
+            ("set_SubGoals",), ("set_Altura",), ("set_Peso",)])
         self.assertIn("get_CheckedIndices", calls(1085))
         for rid in (1085, 1144, 1145, 1146):
             self.assertIn("savePlayer", calls(rid))
@@ -295,8 +310,15 @@ class BatchTests(TestCase):
                     expected.update(enumerate(raw, address))
                     self.assertEqual(self.m.data, expected)
                     self.assertEqual(s.verify_batch(result.receipt()), ())
-                    self.assertTrue(s.save(s.restore_plan(result)).ok)
+                    m = self.m
+                    fresh = EditorSession(m, build_index(m, m.snapshot()), m.version, m.private)
+                    self.assertEqual(fresh.verify_batch(result.receipt()), ())
+                    restored = s.save(s.restore_plan(result))
+                    self.assertTrue(restored.ok, restored.error)
                     self.assertEqual(before, self.m.data)
+                    fresh = EditorSession(m, build_index(m, m.snapshot()), m.version, m.private)
+                    self.assertEqual(fresh.verify_batch(restored.receipt()), ())
+                    self.assertTrue(fresh.verify_batch(result.receipt()))
 
     def test_receipt_reopened_and_read_only(self):
         for s in self.builds():
@@ -343,3 +365,89 @@ class BatchTests(TestCase):
             with self.assertRaisesRegex(LoadError, "origem"):
                 s.prepare_clone()
             self.assertFalse(self.calls)
+
+    def test_shifted_external_block(self):
+        for s in self.builds():
+            self.center(s, (1,))
+            off = LAYOUTS[s._snapshot.build.name].skills
+            self.m.put(C+off, 0x110001)
+            with self.assertRaises(LoadError):
+                s.prepare_clone(exclude=set(CLONE_GROUPS)-{"attributes"})
+            self.assertFalse(self.calls)
+
+    def test_external_slot_replaced(self):
+        for s in self.builds():
+            self.center(s, (1,))
+            plan = s.prepare_clone(exclude=set(CLONE_GROUPS)-{"personality"})
+            self.m.put(0x30008, 0x59000)
+            result = s.save(plan)
+            self.assertFalse(result.ok)
+            self.assertFalse(self.calls)
+
+    def test_alias_after_first_write(self):
+        for s in self.builds():
+            self.squad(s)
+            plan = s.prepare_squad("heal")
+            write = s._edit._writer
+
+            def redirect(addr, raw):
+                count = write(addr, raw)
+                self.m.put(C+48, 0x110400)
+                return count
+
+            with patch.object(s._edit, "_writer", redirect):
+                result = s.save(plan)
+            self.assertFalse(result.ok)
+            self.assertEqual(len(self.calls), 1)
+            self.assertEqual(self.m.data[0x110400+20], 3)
+
+    def test_receipt_rejects_bad_values(self):
+        import json
+        for s in self.builds():
+            self.squad(s)
+            result = s.save(s.prepare_squad("recover"))
+            for key, value in (("before", True), ("before", 65536), ("after", "10000"),
+                               ("after", None), ("player", -1)):
+                doc = json.loads(result.receipt())
+                doc["batch"][0][key] = value
+                with self.assertRaises(ValueError):
+                    s.verify_batch(json.dumps(doc))
+
+    def test_clone_partial_identity_restore(self):
+        for s in self.builds():
+            self.center(s)
+            before = self.m.data.copy()
+            plan = s.prepare_clone(exclude=set(CLONE_GROUPS)-{"names"})
+            real = s._edit._writer
+
+            def fail_third(addr, raw):
+                return 0 if len(self.calls) == 2 else real(addr, raw)
+
+            with patch.object(s._edit, "_writer", fail_third):
+                result = s.save(plan)
+            self.assertFalse(result.ok)
+            self.assertEqual([c.player for c in result.confirmed], [12, 12])
+            self.assertEqual(result.attempted.player, 16)
+            self.assertEqual([e.id for e in s.search("Pedro", "jogador")], [16])
+            self.assertTrue(s.save(s.restore_plan(result)).ok)
+            self.assertEqual(self.m.data, before)
+            self.assertEqual(len(s.search("Pedro", "jogador")), 2)
+
+    def test_short_write_is_not_restorable(self):
+        for s in self.builds():
+            self.squad(s)
+            plan = s.prepare_squad("recover")
+            real = s._edit._writer
+
+            def short(addr, raw):
+                return real(addr, raw[:1] if self.calls else raw)
+
+            with patch.object(s._edit, "_writer", short):
+                result = s.save(plan)
+            self.assertFalse(result.ok)
+            self.assertEqual(len(result.confirmed), 1)
+            with self.assertRaises(LoadError):
+                result.receipt()
+            with self.assertRaises(LoadError):
+                s.restore_plan(result)
+            self.assertEqual(len(self.calls), 2)

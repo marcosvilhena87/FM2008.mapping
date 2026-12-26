@@ -97,3 +97,20 @@ Os recibos contêm IDs e valores lógicos, inclusive textos de nomes, sem endere
 ## Validação
 
 A [suíte de lotes](../tests/test_batch.py) usa as builds 44497, 48774, 52395 e 52512. Exercita as quinze exclusões, grupos isolados com comparação de bytes, duas ordens de destinos, restauração, mudança do doador, falhas parciais, interferência vizinha, referências compartilhadas e elencos vazios ou unitários. FMRTE_EXE habilita a conferência estática do executável original. Compare também a origem, uma equipe reserva e registros externos ao lote depois de reabrir cada partida real.
+
+## Fase 11.1 · Auditoria de integridade
+
+A auditoria reproduziu quatro falhas e acrescentou testes em cada build.
+
+| Falha | Correção |
+| --- | --- |
+| Um bloco externo começava um byte depois do bloco do destino | A verificação compara intervalos escritos com as faixas conhecidas de jogadores, habilidades, personalidade, estados, contratos e comissão. |
+| O vetor de jogadores mudou sem alterar seu tamanho ou endereço | A sessão compara o conteúdo dos vetores de jogadores e pessoas com a captura original. |
+| Outra entidade passou a compartilhar o bloco do próximo jogador durante o lote | A varredura se repete na mudança de jogador ou de bloco e no encerramento. O editor interrompe o lote ao detectar o conflito. |
+| Um recibo aceitava um valor anterior booleano ou fora da largura do campo | A comparação valida IDs, tipos e faixas brutas dos valores anteriores e posteriores. |
+
+Os mesmos controles se aplicam à restauração. Uma escrita curta que modificou bytes deixa a imagem incompatível com a inversão do prefixo. A sessão recusa essa inversão. Uma falha sem efeito no destino seguinte permite restaurar os campos confirmados se as verificações ainda passarem.
+
+A suíte compara as operações dos quinze ramos do switch do RID 1085. Nas 60 combinações de grupo isolado e build, confere os bytes, compara o recibo em uma nova sessão simulada, restaura e confere o recibo inverso. A referência é a mesma memória sintética, sem salvar ou recarregar arquivos do jogo. Os recibos de nomes comparam textos, sem exigir os mesmos ponteiros.
+
+As varreduras adicionais priorizam a integridade. O custo cresce com o tamanho da base e o número de mudanças de bloco. Ponteiros ilegíveis podem impedir a aplicação. A varredura de referências externas não ocorre entre todos os bytes de um mesmo bloco. O jogo pode alterar a memória entre uma conferência e uma gravação. Use somente partidas descartáveis e pausadas até concluir a validação real.

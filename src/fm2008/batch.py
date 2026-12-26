@@ -1,4 +1,5 @@
 """Planos coletivos para jogadores comuns. Endereços ficam privados no editor."""
+from bisect import bisect_left
 from dataclasses import asdict, dataclass, replace
 import json
 from struct import pack
@@ -165,53 +166,55 @@ def _operation(shot, preview, action):
 
 
 def _owners(mem, snapshot, patches, shots):
-    """Recusa escrita indireta em bloco também referenciado por outro jogador."""
-    wanted = {}
-    for patch in patches:
-        kind = patch.block
-        if not kind:
-            continue
-        shot = shots[patch.change.player]
-        if kind == "skills":
-            ptr = shot.skills.pointer
-        elif kind == "personality":
-            ptr = shot.player.personality.pointer
-        elif kind == "status":
-            ptr = shot.status.block
-        else:
-            ptr = shot.player.contract.pointer
-        owners = wanted.setdefault(kind, {})
-        if owners.setdefault(ptr, shot.identity.sports) != shot.identity.sports:
-            raise LoadError("Bloco compartilhado entre destinos")
-    if not wanted:
+    """Confere os intervalos escritos contra os blocos conhecidos da partida."""
+    if not patches:
         return
+    for vector, entries in ((snapshot.players_vector, snapshot.players),
+                            (snapshot.persons_vector, snapshot.persons)):
+        if not vector or exact(mem, vector, 4*len(entries)) != pack(f"<{len(entries)}I", *entries):
+            raise LoadError("Vetor de jogadores ou pessoas mudou")
+
+    # Um endereço inicial diferente também pode atingir os mesmos bytes.
+    writes = {}
+    for patch in patches:
+        shot = shots[patch.change.player]
+        owner = shot.identity.sports
+        for addr in range(patch.address, patch.address+len(patch.new)):
+            writes[addr] = (owner, patch.block)
+    addresses = sorted(writes)
+
+    def check(ptr, size, owner, kind):
+        if not ptr:
+            return
+        start = bisect_left(addresses, ptr)
+        end = bisect_left(addresses, ptr+size)
+        for i in range(start, end):
+            if writes[addresses[i]] != (owner, kind):
+                raise LoadError(f"Bloco compartilhado ou sobreposto: {kind or 'jogador'}")
+
     layout = LAYOUTS[snapshot.build.name]
 
-    def check(kind, ptr, owner):
-        if ptr in wanted[kind] and wanted[kind][ptr] != owner:
-            raise LoadError(f"Bloco compartilhado: {kind}")
+    def contracts(link, owner):
+        if link:
+            check(link, 8, None, "link")
+            check(word(mem, link), 84, owner, "contract")
+            if owner is not None:
+                check(word(mem, link+4), 60, None, "loan")
 
     for p in snapshot.players[:-1]:
-        if not p:
-            continue
-        for kind, offset in (("skills", layout.skills), ("personality", 440), ("status", 48)):
-            if kind in wanted:
-                check(kind, word(mem, p+offset), p)
-        if "contract" in wanted:
-            link = word(mem, p+CONTRACT_LINK)
-            if link:
-                check("contract", word(mem, link), p)
-                check("contract", word(mem, link+4), None)
+        if p:
+            check(p, 448, p, "")
+            check(word(mem, p+layout.skills), 108, p, "skills")
+            check(word(mem, p+440), 36, p, "personality")
+            check(word(mem, p+48), 33, p, "status")
+            contracts(word(mem, p+CONTRACT_LINK), p)
     for i in snapshot.staff_indices:
         p = snapshot.persons[i]
-        if "contract" in wanted:
-            link = word(mem, p+160)
-            if link:
-                check("contract", word(mem, link), None)
-        if "personality" in wanted:
-            check("personality", word(mem, p+204), None)
-        if "skills" in wanted and word(mem, p) == snapshot.build.staff_types[1]:
-            check("skills", word(mem, p+layout.hybrid_skills), None)
+        check(p, 212, None, "staff")
+        contracts(word(mem, p+160), None)
+        check(word(mem, p+204), 36, None, "personality")
+        if word(mem, p) == snapshot.build.staff_types[1]:
+            check(word(mem, p+layout.hybrid_skills), 108, None, "skills")
 
 
 def compile_batch(editor, action, *, source=None, targets=(), excluded=(), extra=False,
@@ -262,7 +265,6 @@ def compile_batch(editor, action, *, source=None, targets=(), excluded=(), extra
                 shot = capture(player.identity)
                 patches.extend(_operation(shot, result.player, action))
     mem.verify()
-    _owners(editor._source, snapshot, patches, shots)
     used = set()
     for patch in patches:
         span = set(range(patch.address, patch.address+len(patch.old)))
@@ -272,6 +274,7 @@ def compile_batch(editor, action, *, source=None, targets=(), excluded=(), extra
             raise LoadError("Campos sobrepostos ou valor anterior divergente")
         used.update(span)
     mem.verify()
+    _owners(editor._source, snapshot, patches, shots)
     plan = BatchPlan(snapshot.build.name, action, source.id if source else None, tuple(rows),
                      tuple(p.change for p in patches), excluded, team.id if team else None, extra)
     return plan, tuple(patches), mem.blocks, shots
@@ -299,7 +302,12 @@ def apply_batch(editor, plan):
     attempted = error = None
     try:
         _check(editor, blocks, patches, shots)
+        previous = None
         for patch in patches:
+            boundary = patch.change.player, patch.block
+            if previous is not None and boundary != previous:
+                _owners(editor._source, editor._snapshot, patches, shots)
+            previous = boundary
             _verify(editor._source, blocks)
             attempted = patch.change
             editor._undo = None
@@ -311,6 +319,7 @@ def apply_batch(editor, plan):
             blocks = updated
             confirmed.append(attempted)
             attempted = None
+        _check(editor, blocks, patches, shots)
     except Exception as exc:
         error = f"{type(exc).__name__}: {exc}"
     result = BatchResult(plan, tuple(confirmed), attempted, error)
@@ -329,6 +338,26 @@ def reverse_batch(editor, result):
     return plan
 
 
+def _valid_value(change, value):
+    group, field = change.group, change.field
+    if group in ("names", "common"):
+        return type(value) is str
+    if group == "birth":
+        return (type(value) is list and len(value) == 2
+                and all(type(n) is int and -32768 <= n <= 32767 for n in value))
+    if group == "nation":
+        return value is None or (type(value) is int and 0 <= value <= 0xffffffff)
+    if type(value) is not int:
+        return False
+    if field in ("preferred_moves", "unhappy"):
+        return 0 <= value < 2**64
+    if field in ("value", "asking_price"):
+        return -2**31 <= value < 2**31
+    if field in EXTRA or field in ("height", "weight"):
+        return -32768 <= value <= 32767
+    return 0 <= value <= 255
+
+
 def verify_batch(mem, index, receipt):
     """Compara valores lógicos após reabrir. Nenhuma referência de memória no JSON."""
     doc = json.loads(receipt, object_pairs_hook=_unique_object)
@@ -344,6 +373,9 @@ def verify_batch(mem, index, receipt):
         c = BatchChange(**item)
         if type(c.player) is not int or type(c.group) is not str or type(c.field) is not str:
             raise ValueError("Tipo inválido no recibo")
+        if not 0 <= c.player <= 0xffffffff or not all(
+                _valid_value(c, value) for value in (c.before, c.after)):
+            raise ValueError("Valor incompatível com o campo do recibo")
         key = c.player, c.group, c.field
         if key in seen:
             raise ValueError("Campo duplicado")
