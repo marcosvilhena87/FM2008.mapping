@@ -17,7 +17,7 @@ BR, CL = 0x60000, 0x62000
 SENIOR, YOUTH, VECTOR, SQUAD = 0x56000, 0xE0000, 0xE1000, 0xE2000
 
 
-class NationTests(ClubFixture, TestCase):
+class NationFixture(ClubFixture):
     def prepare(self, case=CASES[-1]):
         super().prepare(case)
         m = self.m
@@ -47,6 +47,8 @@ class NationTests(ClubFixture, TestCase):
     def country(self):
         return NationSnapshot.from_id(self.m, self.index, 11)
 
+
+class NationTests(NationFixture, TestCase):
     def test_four_builds(self):
         for case in CASES:
             with self.subTest(build=case[1]):

@@ -111,6 +111,7 @@ class Snapshot:
     persons_vector: int = 0
     teams_vector: int = 0
     nations_vector: int = 0
+    leagues_vector: int = 0
 
     def validate(self, mem):
         for address, ptr, count in self.headers:
@@ -220,6 +221,7 @@ def load(
         players_vector=initial["players"][0],
         persons_vector=initial["persons"][0],
         teams_vector=initial["teams"][0],
+        leagues_vector=initial["leagues"][0],
         nations_vector=initial["nations"][0] if "nations" in initial else 0,
         headers=tuple((addr, *initial[name]) for name, addr in addresses.items()),
         **groups,
