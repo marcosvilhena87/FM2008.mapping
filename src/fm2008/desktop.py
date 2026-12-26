@@ -1,6 +1,7 @@
 """Janela do editor. Tk e a bandeja só são carregados no modo gráfico."""
 from contextlib import ExitStack
 from types import MappingProxyType
+import re
 import sys
 import webbrowser
 
@@ -36,7 +37,10 @@ class Desktop:
         if not self.block:
             dx, dy = x - previous[0], y - previous[1]
             # Tk interpreta "-N" a partir da borda oposta. "+-N" é absoluto.
-            self.root.geometry(f"+{self.root.winfo_x()+dx}+{self.root.winfo_y()+dy}")
+            position = self.root.geometry()
+            coords = re.search(r"([+-]\d+)([+-]\d+)$", position)
+            if coords:
+                self.root.geometry(f"+{int(coords[1])+dx}+{int(coords[2])+dy}")
         self.block = not self.block
 
     def minimize(self):
@@ -64,7 +68,9 @@ class Desktop:
 
     def navigate(self, key, confirm, launch=webbrowser.open):
         url = LINKS[key]
-        if self.closed or not confirm(url) or self.closed:
+        if self.closed:
+            return "cancelled"
+        if not confirm(url) or self.closed:
             return "cancelled"
         try:
             return "opened" if launch(url) else "failed"
@@ -83,8 +89,15 @@ class Desktop:
         root.protocol("WM_DELETE_WINDOW", self.close)
         header = ttk.Label(root, text=TITLE, padding=14, cursor="fleur")
         header.pack(fill="x")
-        header.bind("<Motion>", lambda e: self.drag(e.x, e.y, e.state & 0x100))
-        header.bind("<ButtonRelease-1>", lambda e: self.drag(0, 0, False))
+        bar = ttk.Frame(root, padding=14)
+
+        def motion(event):
+            if event.widget in (root, header, bar):
+                # A barra nativa não faz parte das coordenadas da geometria Tk.
+                self.drag(event.x, event.y, event.state & 0x100)
+
+        root.bind("<Motion>", motion)
+        root.bind("<ButtonRelease-1>", lambda e: self.drag(0, 0, False))
 
         def visit(key):
             def confirm(url):
@@ -98,7 +111,6 @@ class Desktop:
         for key in LINKS:
             ttk.Button(root, text=self.options.label(key, key),
                        command=lambda k=key: visit(k)).pack(fill="x", padx=14, pady=3)
-        bar = ttk.Frame(root, padding=14)
         bar.pack(fill="x")
         ttk.Button(bar, text=self.text("Minimizar", "Minimize"),
                    command=self.minimize).pack(side="left")
@@ -119,6 +131,7 @@ class WindowsTray:
         import win32con as wc
         import pywintypes
 
+        self.closed = False
         self.gui = gui
         self.hwnd = self.data = None
         self.error = pywintypes.error
@@ -131,11 +144,15 @@ class WindowsTray:
 
         def dispatch(hwnd, msg, wparam, lparam):
             if msg == callback:
-                if lparam == wc.WM_LBUTTONDBLCLK:
+                if (not self.closed and wparam == 1 and
+                        lparam in (wc.WM_LBUTTONDBLCLK, wc.WM_RBUTTONDBLCLK, wc.WM_MBUTTONDBLCLK)):
                     restore()
                 return 0
-            if msg == restart and self.hwnd:
-                self.show()
+            if msg == restart and self.data and not self.closed:
+                try:
+                    self.show()
+                except self.error:
+                    return 0  # A barra de tarefas continua disponível.
                 return 0
             return gui.DefWindowProc(hwnd, msg, wparam, lparam)
 
@@ -159,6 +176,9 @@ class WindowsTray:
         self.gui.Shell_NotifyIcon(self.gui.NIM_ADD, self.data)
 
     def close(self):
+        if self.closed:
+            return
+        self.closed = True
         gui = self.gui
         try:
             if self.hwnd:
@@ -174,11 +194,16 @@ class WindowsTray:
 
 
 def run_window(options, session=None):
-    import tkinter as tk
     try:
-        root = tk.Tk()
-    except tk.TclError as exc:
-        raise OSError(str(exc)) from exc
+        import tkinter as tk
+        try:
+            root = tk.Tk()
+        except tk.TclError as exc:
+            raise OSError(str(exc)) from exc
+    except Exception:
+        if session is not None:
+            session.close()
+        raise
     window = Desktop(root, options, session)
     try:
         window.build()
@@ -204,10 +229,6 @@ def window_cli(argv):
         with game() as (mem, version, private):
             index = build_index(mem, load(mem, version, private, include_nations=True))
             session = EditorSession(mem, index, version, private, config_dir=args.config_dir)
-            try:
-                return run_window(session, session)
-            finally:
-                if not session._closed:
-                    session.close()
+            return run_window(session, session)
     except (ImportError, LoadError, ValueError, OSError) as exc:
         parser.error(str(exc))

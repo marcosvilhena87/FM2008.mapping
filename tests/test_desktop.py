@@ -36,19 +36,18 @@ class DesktopTests(TestCase):
 
     def test_drag(self):
         root = Mock()
-        root.winfo_x.return_value = 5
-        root.winfo_y.return_value = 12
+        root.geometry.return_value = "320x200+5+12"
         window = Desktop(root, None)
         window.drag(20, 10, True)
         root.geometry.assert_not_called()
         window.drag(10, 20, True)
-        root.geometry.assert_called_once_with("+-5+22")
+        root.geometry.assert_called_with("+-5+22")
         window.drag(12, 22, True)
         window.drag(20, 28, True)
         root.geometry.assert_called_with("+13+18")
         window.drag(0, 0, False)
         window.drag(40, 50, True)
-        self.assertEqual(root.geometry.call_count, 2)
+        self.assertEqual(root.geometry.call_count, 4)
 
     def test_links(self):
         window = Desktop(Mock(), None)
@@ -90,6 +89,9 @@ class DesktopTests(TestCase):
             dispatch(1, 49152, 0, 0)
             self.assertEqual(gui.Shell_NotifyIcon.call_count, 2)
             tray.close()
+            tray.close()
+            dispatch(1, 32769, 1, 515)
+            restore.assert_called_once()
             gui.Shell_NotifyIcon.assert_called_with(gui.NIM_DELETE, tray.data)
             gui.DestroyWindow.assert_called_once()
             gui.UnregisterClass.assert_called_once()
@@ -119,6 +121,33 @@ class DesktopTests(TestCase):
             self.assertIsNotNone(window.tray)
         window.minimize()
         window.root.update()
-        window.restore()
+        if window.tray:
+            import win32gui
+            import win32con
+            hwnd = window.tray.hwnd
+            win32gui.SendMessage(hwnd, window.tray.data[3], 1, win32con.WM_LBUTTONDBLCLK)
+        else:
+            window.restore()
         window.root.update()
         self.assertEqual(window.root.state(), "normal")
+
+        window.close()
+        if window.tray:
+            self.assertFalse(win32gui.IsWindow(hwnd))
+
+    def test_cleanup_after_error(self):
+        session = Mock()
+        window = Desktop(Mock(), session, session)
+        window.tray = Mock()
+        window.tray.close.side_effect = OSError
+        with self.assertRaises(OSError):
+            window.close()
+        session.close.assert_called_once()
+        window.root.destroy.assert_called_once()
+
+    def test_close_during_confirmation(self):
+        window = Desktop(Mock(), None)
+        launch = Mock()
+        result = window.navigate("tipHelp", lambda url: window.close() or True, launch)
+        self.assertEqual(result, "cancelled")
+        launch.assert_not_called()
