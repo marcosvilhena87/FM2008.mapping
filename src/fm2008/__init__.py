@@ -26,7 +26,9 @@ from .editing import Change, EditPlan, EditSession, SaveResult
 
 from .session import EditorSession, Visit
 
+from .batch import BatchPlan, BatchResult, BatchChange, BatchRow, GROUPS as CLONE_GROUPS
 __all__ = [
+    "BatchPlan", "BatchResult", "BatchChange", "BatchRow", "CLONE_GROUPS",
     "EditorSession", "Visit",
     "Change", "EditPlan", "EditSession", "SaveResult",
     "LeagueSnapshot", "Standing",

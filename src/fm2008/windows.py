@@ -191,7 +191,7 @@ def _check_region(mem, address, size):
     region = Region()
     check(mem._query(mem.handle, address, C.byref(region), C.sizeof(region)))
     start = region.base or 0
-    if (size not in (1, 2, 4) or not 0x10000 <= address <= 2**32 - size
+    if (size not in (1, 2, 4, 8) or not 0x10000 <= address <= 2**32 - size
             or region.state != 0x1000 or region.protect != 0x04 or region.kind != 0x20000
             or address < start or address + size > start + region.size):
         raise LoadError("Campo fora de região privada de dados gravável")

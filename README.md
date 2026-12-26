@@ -2,6 +2,8 @@
 
 Reconstrução modernizada do editor FMRTE 2008 para Football Manager 2008. O objetivo é preservar os comportamentos observáveis por versão e identificar separadamente cada extensão.
 
+**Fase 11 · [Elencos e central de clonagem](docs/lotes.md)** — A sessão integrada prepara, confere e restaura lotes por jogador. Leia os limites antes de usar uma cópia de partida.
+
 **Fase 10 · [Sessão, seleção e navegação](docs/sessao.md)** — A pesquisa e os elencos alimentam a mesma lista. A ficha ativa determina o destino da edição.
 
 **Fase 09 · [Edição, salvamento e verificação](docs/edicao.md)** — A API prepara planos por entidade e compara os valores após gravar. A CLI continua em leitura. A escrita no Windows exige ativação explícita e ainda aguarda testes em partidas reais.
