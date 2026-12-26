@@ -15,7 +15,7 @@ class AuditoriaGlobal(TestCase):
         refs = review(self.matrix, self.coverage)
         self.assertEqual(len(refs), 316)
         self.assertEqual(Counter(r["alcance"] for r in self.coverage),
-                         {"prévia": 36, "consulta": 12, "parcial": 2, "ausente": 9})
+                         {"prévia": 36, "consulta": 12, "parcial": 3, "ausente": 8})
         events = list(event_map(refs))
         self.assertEqual(events, rows("eventos-cobertura"))
         self.assertEqual(Counter(e["evidencia"] for e in events),
@@ -30,8 +30,8 @@ class AuditoriaGlobal(TestCase):
                 review(self.matrix, [dict(self.coverage[0], **{field: value})] + self.coverage[1:])
 
     def test_pendente_sem_promocao(self):
-        self.coverage[15]["alcance"] = "prévia"
-        with self.assertRaisesRegex(ValueError, "FM-016"):
+        self.coverage[19]["alcance"] = "prévia"
+        with self.assertRaisesRegex(ValueError, "FM-020"):
             review(self.matrix, self.coverage)
 
     @skipUnless(os.getenv("FMRTE_EXE"), "Defina FMRTE_EXE")

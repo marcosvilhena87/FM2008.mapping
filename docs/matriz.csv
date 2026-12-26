@@ -14,7 +14,7 @@ FM-012,Ajustes de atributos,estatica,XML:btnPlayerDecOne XML:btnPlayerIncOne RID
 FM-013,Perfis de jogador,estatica,XML:btnPlayerLegend XML:btnPlayerPoor RID:1123 RID:1124 RID:1130 RID:1121 RID:1125 RID:1126 RID:1127 RID:1128 RID:1129 RID:1134,"Comparar atributos antes e depois de cada perfil em cópia (simulação local, gravação pendente)",implementado,src/fm2008/player_attributes.py,tests/test_player_attributes.py
 FM-014,Insatisfação,estatica,XML:btnClearUnhappy XML:2001 RID:269 RID:275 RID:276 RID:271 RID:272 RID:274 RID:281,Conferir efeito sobre motivos simultâneos em cópia,implementado,src/fm2008/contracts.py,tests/test_contracts.py
 FM-015,Progresso e erros,estatica,RID:133 RID:134 RID:135 RID:136 RID:137 RID:583 RID:611,Comparar fim da carga e falha antes de liberar edição,implementado,src/fm2008/loader.py,tests/test_loader.py
-FM-016,Salvar painel,estatica,RID:131 RID:5,Alterar duas telas e conferir qual persiste ao salvar,pendente,-,-
+FM-016,Salvar painel,estatica,RID:131 RID:5,Alterar duas telas e conferir qual persiste ao salvar,implementado,src/fm2008/editing.py,tests/test_editing.py
 FM-017,Selecionar e limpar resultados,estatica,RID:108 RID:166 RID:167,Selecionar dois resultados e conferir ambas as listas após limpar,implementado,src/fm2008/search.py,tests/test_search.py
 FM-018,Seletor auxiliar,estatica,RID:484 RID:485 RID:486 RID:495 RID:496 RID:513 RID:514 RID:777 RID:778 RID:779,Pesquisar nação por ID e nome e comparar aceitar com cancelar,implementado,src/fm2008/search.py,tests/test_search.py
 FM-019,Objeto atual do jogo,estatica,RID:169 RID:1098 RID:297 RID:515 RID:773 RID:781 RID:1003 RID:1005,Alternar jogador equipe nação e liga no jogo e consultar a tela atual,implementado,src/fm2008/entities.py,tests/test_search.py

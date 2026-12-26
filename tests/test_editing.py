@@ -248,6 +248,30 @@ class EditingTests(TestCase):
             with self.assertRaises(LoadError):
                 windows._check_region(self.mem, C, 2)
 
+    def test_receipt_strict_types_and_duplicate_keys(self):
+        s = self.session
+        receipt = s.save(s.prepare("clube", 77, morale=18)).receipt()
+        data = json.loads(receipt)
+        calls = self.calls.copy()
+        for invalid in (receipt.replace('"after":', '"after": 17, "after":'),
+                        receipt.replace('"key":', '"key": 1, "key":'),
+                        json.dumps(dict(data, identity=[77.0 if v == 77 else v for v in data["identity"]])),
+                        receipt.replace('"before": ' + str(data["changes"][0]["before"]),
+                                        '"before": 65536')):
+            with self.assertRaises((LoadError, ValueError)):
+                s.verify(invalid)
+        self.assertEqual(self.calls, calls)
+
+    def test_failed_preflight_preserves_previous_restore(self):
+        s = self.session
+        result = s.save(s.prepare("clube", 77, morale=18))
+        plan = s.prepare("clube", 77, morale=19)
+        self.mem.write(C+232, "h", 17)
+        self.assertFalse(s.save(plan).ok)
+        self.assertEqual(len(self.calls), 1)
+        self.mem.write(C+232, "h", 18)
+        self.assertTrue(s.save(s.restore_plan(result)).ok)
+
     def test_every_allowed_field_in_four_builds(self):
         from src.fm2008.panels import resolve
         panels = (("jogador", 11), ("atributos", 11), ("posicoes", 11), ("comissao", 13),
@@ -256,18 +280,33 @@ class EditingTests(TestCase):
         for case in CASES:
             self.prepare(case)
             before = self.mem.data.copy()
+            total = 0
             for panel, key in panels:
                 slot = 0 if panel == "classificacao" else None
                 view = resolve(self.mem, self.index, panel, key, slot)
-                for field, (_, _, (low, high)) in view.layout.items():
+                for field, (offset, fmt, (low, high)) in view.layout.items():
                     with self.subTest(build=case[1], panel=panel, field=field):
-                        value = low if view.get(field) != low else high
+                        total += 1
                         s = self.session
-                        result = s.save(s.prepare(panel, key, slot=slot, **{field: value}))
-                        self.assertTrue(result.ok, result)
-                        self.assertEqual(self.open().verify(result.receipt()), ())
-                        self.assertTrue(s.save(s.restore_plan(result)).ok)
-                        self.assertEqual(before, self.mem.data)
+                        for invalid in (low - 1, high + 1):
+                            with self.assertRaises(ValueError):
+                                s.prepare(panel, key, slot=slot, **{field: invalid})
+                        for value in (low, high):
+                            if value == view.get(field):
+                                continue
+                            self.calls.clear()
+                            result = s.save(s.prepare(panel, key, slot=slot, **{field: value}))
+                            self.assertTrue(result.ok, result)
+                            raw = pack("<" + fmt, value)
+                            address = view.base + offset
+                            self.assertEqual(self.calls, [(address, raw)])
+                            expected = before.copy()
+                            expected.update(enumerate(raw, address))
+                            self.assertEqual(expected, self.mem.data)
+                            self.assertEqual(self.open().verify(result.receipt()), ())
+                            self.assertTrue(s.save(s.restore_plan(result)).ok)
+                            self.assertEqual(before, self.mem.data)
+            self.assertEqual(total, 158)
 
     def test_reopened_session_resolves_new_table_address(self):
         from test_league import P, TABLE

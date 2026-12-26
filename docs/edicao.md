@@ -85,3 +85,13 @@ python -m tools.auditoria_global --original ../FMRTE2008
 ```
 
 O teste do contexto de edição substitui a conexão e a transferência Win32 por uma partida artificial. Mesmo no CI do Windows ele não grava em fm.exe. Para homologar, registrar por build a versão do jogo, a identificação da cópia, o recibo, o resultado imediato e o resultado após reabertura. Repetir o teste de cancelamento, a restauração e a conferência de outra entidade não selecionada. O total de 632 não substitui os 236 cenários funcionais da fase 08.
+
+## Fase 09.1 · Auditoria de FM-016
+
+A matriz registra a implementação da API e a cobertura classifica o cenário como parcial. Ainda é preciso alterar duas abas, salvar uma e conferir ambas após reabrir a partida. O balanço atual tem 12 consultas, 36 prévias, 3 cenários parciais e 8 ausentes.
+
+Uma recusa antes de chamar o gravador preserva a restauração anterior, sujeita a nova conferência dos dados. A primeira tentativa de escrita invalida esse histórico mesmo se o gravador falhar. Não há reversão automática.
+
+O verificador recusa chaves JSON repetidas, tipos divergentes na identidade e valores impossíveis para a largura do campo. Aceita valores brutos legados representáveis para permitir a conferência de restaurações. O recibo serve para comparação e não autentica a origem dos dados.
+
+Para cada campo e build, a suíte rejeita os dois valores imediatamente fora da faixa e exercita cada extremo que altera o valor inicial. Confere a chamada única ao gravador, a imagem completa da memória simulada após editar, o recibo e a restauração. Os limites declarados ainda exigem confronto com o jogo real.

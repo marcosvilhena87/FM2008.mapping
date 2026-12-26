@@ -14,7 +14,7 @@ FM-012,Ajustes de atributos,prévia,PlayerAttributes.adjust,test_steps,FM-035,C,
 FM-013,Perfis de jogador,prévia,PlayerAttributes.profile,test_profiles,FM-035 FM-029,C,CA e PA temporárias no fluxo original,Conferir cada perfil e documentar quais campos persistem
 FM-014,Insatisfação,prévia,Contract.with_reasons,test_flags,FM-007,C,Motivos em memória local,Marcar e limpar preservando bits desconhecidos
 FM-015,Progresso e erros,consulta,load,test_four_builds,FM-001,A,Progresso e exceções sem barra de estado,"Interromper carga parcial e conferir erro, progresso e recuperação"
-FM-016,Salvar painel,ausente,-,-,FM-001 FM-015,B,Sem despacho do painel ativo nem escrita no processo,"Simular erro intermediário, impedir sucesso falso e conferir releitura"
+FM-016,Salvar painel,parcial,EditSession.save,test_every_allowed_field_in_four_builds,FM-001 FM-015,B,API por painel com despacho entre abas e persistência em partida ainda pendentes,"Simular erro intermediário, impedir sucesso falso e conferir releitura"
 FM-017,Selecionar e limpar resultados,parcial,Selection,test_selection,FM-003,B,Seleção única sem lista acumulada,"Adicionar A e B, reabrir A e limpar ambas as listas"
 FM-018,Seletor auxiliar,consulta,Selection,test_selection,FM-003,A,Seletor de API sem diálogo modal,Cancelar sem alterar alvo e confirmar um homônimo por identidade
 FM-019,Objeto atual do jogo,consulta,current_entity,test_builds_and_current,FM-003,A,Objeto atual sem comando de navegação,"Resolver mudança de tela, referência nula e tipo desconhecido"

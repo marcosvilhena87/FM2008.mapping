@@ -2,7 +2,7 @@
 
 from dataclasses import asdict, dataclass
 import json
-from struct import pack
+from struct import error as StructError, pack
 from threading import Lock
 from typing import Optional
 
@@ -43,6 +43,13 @@ class SaveResult:
         if not self.ok:
             raise LoadError("Gravação não confirmada")
         return json.dumps(asdict(self.plan), ensure_ascii=False)
+
+
+def _unique_object(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("Chave repetida no recibo")
+    return obj
 
 
 def _patched(blocks, address, data):
@@ -125,7 +132,7 @@ class EditSession:
             _, base, expected = self._active(plan)
             if self._writer is None:
                 raise LoadError("Sessão somente para leitura")
-            self._pending = self._undo = None
+            self._pending = None
             confirmed = []
             attempted = None
             try:
@@ -137,6 +144,7 @@ class EditSession:
                     if exact(self._source, address, len(data)) != pack("<" + fmt, change.before):
                         raise LoadError("Valor anterior mudou")
                     attempted = change.name
+                    self._undo = None  # Somente uma tentativa de escrita invalida o histórico.
                     count = self._writer(address, data)
                     if type(count) is not int or count != len(data):
                         raise LoadError("Contagem de gravação incorreta")
@@ -176,13 +184,15 @@ class EditSession:
     def verify(self, receipt):
         """Confere valores por ID em nova captura. O recibo nunca instrui uma escrita."""
         with self._lock:
-            r = json.loads(receipt)
+            r = json.loads(receipt, object_pairs_hook=_unique_object)
             if not isinstance(r, dict) or set(r) != {"build", "panel", "key", "slot", "identity", "changes"}:
                 raise ValueError("Recibo inválido")
             if r["build"] != self._snapshot.build.name:
                 raise LoadError("Recibo de outra build")
             view, _ = self._capture(r["panel"], r["key"], r["slot"])
-            if tuple(r["identity"]) != view.identity:
+            identity = r["identity"]
+            if (type(identity) is not list or tuple(identity) != view.identity
+                    or any(type(a) is not type(b) for a, b in zip(identity, view.identity))):
                 raise LoadError("Identidade divergente do recibo")
             changes = r["changes"]
             if not isinstance(changes, list) or not changes or any(
@@ -193,5 +203,14 @@ class EditSession:
                 raise ValueError("Alterações inválidas no recibo")
             if len({c["name"] for c in changes}) != len(changes):
                 raise ValueError("Recibo vazio ou duplicado")
+            for change in changes:
+                name = change["name"]
+                view.get(name)
+                fmt = "<" + view.layout[name][1]
+                try:
+                    for value in (change["before"], change["after"]):
+                        pack(fmt, value)
+                except (StructError, OverflowError) as exc:
+                    raise ValueError(f"Valor incompatível com o campo {name}") from exc
             return tuple(Change(c["name"], c["after"], view.get(c["name"]))
                          for c in changes if view.get(c["name"]) != c["after"])
