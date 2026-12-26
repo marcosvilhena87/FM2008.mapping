@@ -155,7 +155,9 @@ def build_index(mem, snapshot):
         if p:
             attempt("liga", i, simple, "liga", i, p, 60)
     for i, p in enumerate(snapshot.nations[:-1]):
-        if p:
+        # RID 515 devolve a primeira ocorrência. Uma referência indireta
+        # ainda sem posição deve ceder lugar ao primeiro slot do vetor.
+        if p and nations.get(p) is None:
             nations[p] = i
     next_slot = len(snapshot.nations)
     for p, slot in nations.items():

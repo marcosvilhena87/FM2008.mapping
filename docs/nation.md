@@ -107,3 +107,16 @@ python3 tools/validar.py
 NationEvidence compara o despacho, os marcadores, os acessores e as chamadas de painel com o executável. Sem FMRTE_EXE os testes de CIL são omitidos. Os testes sintéticos incluem ID compartilhado entre jogador e país, seleções em ordem diferente da lista global, estádio compartilhado com clube, ausência de estádio, vínculos de comissão, relações, alteração concorrente e 60 combinações do painel.
 
 A homologação no jogo permanece pendente. Em cada build, compare dois países e duas categorias do mesmo país, alterne seleções com e sem estádio e verifique a nacionalidade de um convocado e de um técnico. Em uma partida descartável, compare a prévia com a releitura após mudar um campo por vez no editor original. Registre as diferenças seguindo o [método](metodo.md).
+
+## Auditoria 06.1 do PR #5
+
+A revisão de 281bc7f reproduziu quatro inconsistências. A suíte de regressão cobre as correções abaixo.
+
+| Caso | Comportamento consolidado |
+|---|---|
+| Convocado com nome antigo no índice | A captura confere os ponteiros e os textos de prenome, sobrenome e apelido com o mesmo leitor de Player e Staff. Confere também o nome longo e curto na abertura por clube. A verificação final inclui alterações de texto durante a leitura. |
+| País sem lista nacional nem seleção | A consulta direta revalida o primeiro vínculo de origem do índice, seja com jogador, comissão ou clube. Se esse vínculo mudou, refaça a pesquisa. A nacionalidade primária pode ser diferente da seleção que convocou o atleta. |
+| Mesmo ponteiro nacional em duas posições | O índice mantém a primeira posição, como o RID 515. Uma troca nessa posição invalida a captura. |
+| EXT-NATION-09 — mesmo ID em uma equipe de clube e uma seleção | O RID 984 retorna o primeiro resultado antes do filtro de 487. A consulta por seleção filtra as equipes nacionais antes de exigir resultado único. Duas seleções com o mesmo ID continuam ambíguas. A busca genérica mantém todos os resultados. |
+
+Para repetir o teste de compatibilidade, disponibilize a revisão 92ddf87 em ../base061 e defina FMRTE_EXE com o caminho absoluto do executável de referência. Execute `PYTHONPATH="$PWD" python3 -m unittest discover -s ../base061/tests` na raiz da versão candidata. A suíte antiga importa o pacote da candidata. O teste automatizado não substitui a conferência com partidas reais.

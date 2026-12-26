@@ -7,6 +7,7 @@ from .entities import PROFILES, read_staff_component
 from .loader import LoadError, exact, word
 from .player import LAYOUTS
 from .player_capture import CaptureReads
+from .player_names import PlayerNames
 from .search import Entity
 from .squad import _unique, _vector
 
@@ -27,7 +28,10 @@ INDICATORS = {
 def _by_id(index, value, kind):
     if type(value) is not int or not 0 <= value <= 0xffffffff:
         raise LoadError("ID de país ou seleção inválido")
-    return _unique(index.search(value, kind), kind)
+    hits = index.search(value, kind)
+    if kind == "equipe":
+        return _unique([e for e in hits if e.role == "nacao"], "Seleção")
+    return _unique(hits, "País")
 
 
 @dataclass(frozen=True)
@@ -39,7 +43,6 @@ class NationalSlot:
 
 def _roster(mem, index, team):
     # O limite de 200 no RID 1078 é do elenco, não do vetor do RID 519.
-    snap = index.snapshot
     count = exact(mem, team.ptr + 184, 1)[0]
     if not count:
         return ()
@@ -56,11 +59,8 @@ def _roster(mem, index, team):
             result.append(NationalSlot(ptr, None, "Sem jogador comum único no índice"))
             continue
         player = hits[0]
-        if (not snap.players_vector or word(mem, snap.players_vector + 4*player.slot) != ptr
-                or word(mem, ptr) != LAYOUTS[snap.build.name].player_tag
-                or word(mem, ptr + 236 + 20) != player.id
-                or word(mem, ptr + 236 + 80) != player.nation):
-            raise LoadError("Identidade do convocado mudou")
+        # O país primário do convocado pode diferir da seleção.
+        _linked_country(mem, index, player)
         result.append(NationalSlot(ptr, player))
     return tuple(result)
 
@@ -145,9 +145,17 @@ class NationSnapshot:
                 raise LoadError("Entidade sem vínculo nacional direto")
             nation = _unique(index.resolve(ptr, "nacao"), "País")
         p = nation.ptr
-        if nation.slot < len(snap.nations) and (
-                not snap.nations_vector or word(mem, snap.nations_vector + 4*nation.slot) != p):
-            raise LoadError("País removido do vetor nacional")
+        if nation.slot < len(snap.nations):
+            if (not snap.nations_vector or snap.nations[nation.slot] != p
+                    or word(mem, snap.nations_vector + 4*nation.slot) != p):
+                raise LoadError("País removido do vetor nacional")
+        elif entity.kind == "nacao" and not index.teams(p):
+            # Sem vetor nem seleção, o país só existe no índice por um vínculo.
+            origin = next((e for e in index.entities if e.nation == p
+                           and e.kind in ("jogador", "comissao", "clube")), None)
+            if origin is None:
+                raise LoadError("País sem origem no índice")
+            _linked_country(mem, index, origin)
         if word(mem, p + 20) != nation.id or _name(mem, p, 40) != nation.name:
             raise LoadError("Identidade do país mudou")
         teams = _selections(mem, index, nation)
@@ -187,11 +195,15 @@ def _linked_country(mem, index, entity):
                 or word(mem, team.ptr) != PROFILES[snap.build.name][0]
                 or word(mem, team.ptr + 56) != p or word(mem, team.ptr + 20) != team.id):
             raise LoadError("Clube sem equipe de origem válida")
+        short = _name(mem, p, 56)
+        if short != entity.short or (_name(mem, p, 40) or short) != entity.name:
+            raise LoadError("Nome do clube mudou")
         offset = 220
     elif entity.kind == "comissao":
         ptr = read_staff_component(mem, index, entity, lambda m, addr: word(m, addr + 80))
         if ptr != entity.nation:
             raise LoadError("País da comissão mudou")
+        PlayerNames.checked(mem, p, entity)
         return ptr
     else:
         if (not snap.players_vector or word(mem, snap.players_vector + 4*entity.slot) != p
@@ -201,4 +213,6 @@ def _linked_country(mem, index, entity):
         offset = 80
     if word(mem, p + 20) != entity.id or word(mem, p + offset) != entity.nation:
         raise LoadError("Identidade ou país de origem mudou")
+    if entity.kind == "jogador":
+        PlayerNames.checked(mem, p, entity)
     return entity.nation

@@ -198,6 +198,84 @@ class NationTests(ClubFixture, TestCase):
         with patch.object(self.m, "read", mutate), self.assertRaises(LoadError):
             self.country()
 
+    def test_national_id_collision(self):
+        for case in CASES:
+            with self.subTest(build=case[1]):
+                self.prepare(case)
+                self.m.put(T + 20, 503)
+                self.index = build_index(self.m, self.m.snapshot())
+                self.assertEqual(len(self.index.search(503, "equipe")), 2)
+                shot = NationSnapshot.from_team_id(self.m, self.index, 503)
+                self.assertEqual(shot.selected.entity.ptr, SENIOR)
+                self.assertEqual(self.read().team(503).choice.team.ptr, T)
+                self.m.put(YOUTH + 20, 503)
+                self.index = build_index(self.m, self.m.snapshot())
+                with self.assertRaises(LoadError):
+                    NationSnapshot.from_team_id(self.m, self.index, 503)
+
+    def test_first_national_slot(self):
+        self.prepare()
+        self.m.put(0x34004, BR)
+        self.index = build_index(self.m, self.m.snapshot())
+        self.assertEqual(self.country().nation.slot, 0)
+        self.m.put(0x34000, CL)
+        with self.assertRaises(LoadError):
+            self.country()
+
+    def test_country_discovered_only_by_link(self):
+        for case in CASES:
+            for addr in (C + 220, 0x40000 + 80, 0x50000 + 316):
+                with self.subTest(build=case[1], address=addr):
+                    self.prepare(case)
+                    self.m.zone = self.m.zone[:-8]
+                    self.m.put(addr, CL)
+                    self.index = build_index(self.m, self.m.snapshot())
+                    self.assertEqual(NationSnapshot.from_id(self.m, self.index, 17).nation.ptr, CL)
+                    # A convocação brasileira continua válida com outra nacionalidade primária.
+                    self.assertEqual(self.country().teams[1].roster[0].player.id, 11)
+                    self.m.put(addr, BR)
+                    with self.assertRaises(LoadError):
+                        NationSnapshot.from_id(self.m, self.index, 17)
+
+    def test_stale_names(self):
+        for kind, value, address in (("jogador", 11, 0x50000 + 280),
+                                     ("comissao", 13, 0x40000 + 44),
+                                     ("comissao", 14, 0x42000 + 44),
+                                     ("comissao", 15, 0x43000 + 44),
+                                     ("clube", 77, C + 40)):
+            with self.subTest(kind=kind, value=value):
+                self.prepare()
+                person, = self.index.search(value, kind)
+                self.m.put(address, self.m.name("Alterado", kind != "clube"))
+                with self.assertRaises(LoadError):
+                    NationSnapshot.read(self.m, self.index, person)
+                if kind == "jogador":
+                    with self.assertRaises(LoadError):
+                        self.country()
+                    with self.assertRaises(LoadError):
+                        PlayerSnapshot.from_id(self.m, self.index, value)
+                elif kind == "comissao":
+                    with self.assertRaises(LoadError):
+                        StaffSnapshot.from_id(self.m, self.index, value)
+                else:
+                    with self.assertRaises(LoadError):
+                        self.read()
+
+    def test_name_change_during_roster_capture(self):
+        self.prepare()
+        m = self.m
+        read = m.read
+        first = self.index.search(11, "jogador")[0].name_pointers[0]
+
+        def mutate(addr, size):
+            data = read(addr, size)
+            if addr == BR + 268:
+                m.records[first + 128] = "Lu".encode("utf-16-le")
+            return data
+
+        with patch.object(m, "read", mutate), self.assertRaises(LoadError):
+            self.country()
+
     def test_cli(self):
         self.prepare()
         for option, key in (("--nacao", 11), ("--selecao", 503)):
@@ -274,3 +352,16 @@ class NationEvidence(TestCase):
             self.assertEqual(sum(op.opcode == opcode for op in self.ops(rid)), 3)
         self.assertIn("get_NationName", self.names(1161))
         self.assertNotIn("get_NationID", self.names(1161))
+
+    def test_first_match_in_original_lists(self):
+        # Ambos retornam no primeiro acerto, antes de incrementar a posição.
+        for rid, lookup in ((515, "getNationPtrAtIndex"), (984, "getClubIdAtIndex")):
+            ops = self.ops(rid)
+            start = self.names(rid).index(lookup)
+            branch = ops[start + 2]
+            self.assertEqual(branch.opcode, "bne.un.s")
+            target = next(i for i, op in enumerate(ops) if op.offset == branch.operand)
+            self.assertEqual(ops[target - 1].opcode, "ret")
+            self.assertEqual(ops[target + 2].opcode, "add")
+        calls = self.names(487)
+        self.assertLess(calls.index("searchTeamByID"), calls.index("isTeamANation"))
