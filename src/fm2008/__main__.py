@@ -2,6 +2,7 @@ from argparse import ArgumentParser
 import sys
 from .player import PlayerSnapshot
 from .staff import StaffSnapshot
+from .league import LeagueSnapshot, STATS
 from .nation import NationSnapshot, DEVELOPMENT, EU, IMPORTANCE
 from .squad import SquadSnapshot, list_teams
 from .relations import LABELS
@@ -80,6 +81,23 @@ def display_stadium(s):
               f" | Uso {s.used} | Expansão {s.expansion} | Campo {s.length} × {s.width}")
     else:
         print("Sem estádio")
+
+
+def display_league(shot):
+    print(f"Liga {shot.league.id} | {shot.league.name} | {len(shot.standings)} linha(s)")
+    if not shot.standings:
+        print("Tabela vazia" if shot.table_ptr else "Sem classificação vinculada")
+        return
+    print("Linha | Pos | Equipe (ID) | J | V | E | D | GM | GS | SG | Pts")
+    for row in shot.standings:
+        label = f"{row.team_name} ({row.team.id})" if row.team else f"0x{row.team_ptr:08X}"
+        print(f"{row.slot} | {row.position} | {label} | {row.played} | {row.wins}"
+              f" | {row.draws} | {row.losses} | {row.goals_for} | {row.goals_against}"
+              f" | {row.goal_difference} | {row.points}")
+        for warning in row.warnings:
+            print("  Aviso:", warning)
+        if not row.games_consistent:
+            print("  Aviso: jogos diferentes da soma de vitórias, empates e derrotas")
 
 
 def display_nation(shot):
@@ -393,6 +411,10 @@ def main(argv=None):
     parser.add_argument("--campo", choices=("nome", "sobrenome", "apelido"))
     parser.add_argument("--atual", action="store_true", help="Resolver a tela atual")
     subject = parser.add_mutually_exclusive_group()
+    subject.add_argument("--liga", type=int, metavar="ID", help="Consultar a classificação por ID de liga")
+    subject.add_argument("--liga-da-equipe", type=int, metavar="ID", help="Consultar a liga pelo ID da equipe")
+    parser.add_argument("--previa-liga", nargs=3, action="append", metavar=("LINHA", "CAMPO", "VALOR"),
+                        help="Simular alteração local em " + ", ".join(STATS))
     subject.add_argument("--nacao", type=int, metavar="ID", help="Consultar país pelo ID nacional")
     subject.add_argument("--selecao", type=int, metavar="ID", help="Abrir país pelo ID da seleção")
     subject.add_argument("--clube", type=int, metavar="ID", help="Consultar clube e equipes por ID do clube")
@@ -468,6 +490,9 @@ def main(argv=None):
     parser.add_argument("--equipe", type=int, metavar="ID_EQUIPE", help="Exibir elenco da equipe")
     parser.add_argument("--operacao", choices=ACTIONS, help="Simular ação coletiva sem gravação")
     args = parser.parse_args(argv)
+    league_query = args.liga is not None or args.liga_da_equipe is not None
+    if args.previa_liga and not league_query:
+        parser.error("--previa-liga exige --liga ou --liga-da-equipe")
     no_subject = args.player is None and args.staff is None
     if args.equipe is not None and args.elenco is None:
         parser.error("--equipe requer --elenco ID_CLUBE")
@@ -515,7 +540,7 @@ def main(argv=None):
         parser.error("--campo requer jogador ou comissão")
     try:
         with game() as (mem, version, private):
-            searching = bool(args.buscar or args.atual or any(value is not None for value in (
+            searching = bool(league_query or args.buscar or args.atual or any(value is not None for value in (
                 args.nacao, args.selecao, args.clube, args.staff, args.elenco, args.player)))
             result = load(
                 mem,
@@ -536,6 +561,19 @@ def main(argv=None):
                     f"Índice parcial. {len(index.issues)} falhas. Primeira ocorrência {index.issues[0]}",
                     file=sys.stderr,
                 )
+            if league_query:
+                league = (LeagueSnapshot.from_id(mem, index, args.liga) if args.liga is not None
+                          else LeagueSnapshot.from_team_id(mem, index, args.liga_da_equipe))
+                if args.previa_liga:
+                    try:
+                        for line, key, value in args.previa_liga:
+                            if key not in STATS:
+                                parser.error("Campo de liga inválido. Use " + ", ".join(STATS))
+                            league = league.preview(int(line), **{key: int(value)})
+                    except ValueError as exc:
+                        parser.error(str(exc))
+                    print("Prévia local sem gravação")
+                display_league(league)
             if args.nacao is not None:
                 display_nation(NationSnapshot.from_id(mem, index, args.nacao))
             if args.selecao is not None:

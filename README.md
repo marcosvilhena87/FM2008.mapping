@@ -2,6 +2,8 @@
 
 Reconstrução modernizada do editor FMRTE 2008 para Football Manager 2008. O objetivo é preservar os comportamentos observáveis por versão e identificar separadamente cada extensão.
 
+**Fase 07 · League e Standings** — Pesquise com `py -3 -m src.fm2008 --buscar "Liga" --tipo liga`. Consulte a classificação por ID com `--liga` ou pelo ID da equipe com `--liga-da-equipe`. Use `--previa-liga` para simular mudanças sem gravar na partida.
+
 **Fase 06 · Nation** — No Windows, com uma partida aberta, pesquise com `py -3 -m src.fm2008 --buscar "Brasil" --tipo nacao`. Consulte o ID do país com `--nacao` ou o ID da equipe nacional com `--selecao`. A ficha mostra indicadores, convocações e estádios por seleção.
 
 **Club e Team** — Consulte `py -3 -m src.fm2008 --buscar "Porto" --tipo clube` e use o ID do clube em `py -3 -m src.fm2008 --clube 77 --moeda EUR`. A ficha reúne as equipes, os estádios, as finanças e as filiações. O ID é ilustrativo. As prévias da API são locais.
@@ -10,6 +12,7 @@ Reconstrução modernizada do editor FMRTE 2008 para Football Manager 2008. O ob
 
 ## Guia do projeto
 
+- [Competições, classificação e prévias das sete estatísticas](docs/league.md)
 - [Países, seleções e indicadores de Nation](docs/nation.md)
 - [Club, Team, finanças, estádios e filiações](docs/club.md)
 - [Comissão técnica, contratos e perfis](docs/staff.md)
