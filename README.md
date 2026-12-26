@@ -2,6 +2,8 @@
 
 Reconstrução modernizada do editor FMRTE 2008 para Football Manager 2008. O objetivo é preservar os comportamentos observáveis por versão e identificar separadamente cada extensão.
 
+**Fase 13 · [Janela e bandeja](docs/janela.md)** — No Windows, instale `py -3 -m pip install pywin32` para a bandeja e execute `py -3 -m src.fm2008 janela`. Acrescente `--jogo` para conectar a sessão de leitura.
+
 **Fase 12 · [Opções e idiomas](docs/opcoes.md)** — Consulte as preferências com `py -3 -m src.fm2008 opcoes`. Para aplicar português, use `py -3 -m src.fm2008 opcoes --idioma portugues.xml --confirmar`.
 
 **Fase 11 · [Elencos e central de clonagem](docs/lotes.md)** — A sessão integrada prepara, confere e restaura lotes por jogador. Leia os limites antes de usar uma cópia de partida.

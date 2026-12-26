@@ -408,6 +408,9 @@ def main(argv=None):
     from time import perf_counter
     from .settings import Settings, ConfigError, options_cli
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "janela":
+        from .desktop import window_cli
+        return window_cli(argv[1:])
     if argv and argv[0] == "opcoes":
         return options_cli(argv[1:])
     parser = ArgumentParser(description="FM 2008 — consulta somente leitura")
@@ -500,7 +503,7 @@ def main(argv=None):
     parser.add_argument("--equipe", type=int, metavar="ID_EQUIPE", help="Exibir elenco da equipe")
     parser.add_argument("--operacao", choices=ACTIONS, help="Simular ação coletiva sem gravação")
     parser.add_argument("--config-dir", default=".", help="Pasta do config.xml e de Languages")
-    parser.epilog = "Use python -m src.fm2008 opcoes --help para alterar preferências."
+    parser.epilog = "Use python -m src.fm2008 janela para abrir a interface ou python -m src.fm2008 opcoes --help para alterar preferências."
     args = parser.parse_args(argv)
     league_query = args.liga is not None or args.liga_da_equipe is not None
     if args.previa_liga and not league_query:

@@ -47,7 +47,7 @@ class Matriz(unittest.TestCase):
         self.check("docs/matriz.csv", "FM-002", "FM-001", "duplicado")
 
     def test_estado_prematuro(self):
-        self.check("docs/matriz.csv", ",pendente,", ",homologado,", "revisar evidência")
+        self.check("docs/matriz.csv", ",implementado,", ",homologado,", "revisar evidência")
 
     def test_evento_sem_metodo(self):
         self.check(
