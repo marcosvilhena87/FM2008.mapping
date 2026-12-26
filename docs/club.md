@@ -98,3 +98,22 @@ python3 tools/validar.py
 FM-010, 011 e 048–052 têm testes sintéticos em tests/test_club.py. ClubEvidence compara inicializadores, campos, chamadas e chaves diretamente no CIL quando FMRTE_EXE está definido. Sem o executável esses testes são ignorados. Os dados simulados cobrem dois clubes de nomes parecidos, equipe B antes da principal, compartilhamento de estádio, caixa negativo, ano bissexto, benefícios desconhecidos e alteração durante a leitura.
 
 **Homologação pendente.** Em cópia descartável de cada versão no Windows, registre IDs, equipe, idioma e moeda. Compare as fichas com o original antes e depois de alternar equipe. Teste um clube sem finanças e outro com filiações em ambas as direções. Compare no original a releitura de moral, gasto salarial e benefícios após alterar um campo por vez. Registre os resultados conforme o [método](metodo.md). A validação da matriz comprova os vínculos documentais.
+
+## Auditoria 05.1 do PR #4
+
+A revisão de 153a5da reproduziu quatro falhas na reconstrução. Os controles abaixo são extensões locais de consistência. Não há evidência de que o editor original faça essas verificações.
+
+| Cenário reproduzido | Resultado após a revisão |
+|---|---|
+| A consulta da equipe 501 aceitava 501.0 | As APIs de clube, equipe e elenco exigem inteiro sem sinal de 32 bits, como Player e Staff. |
+| A equipe trocou de proprietário depois da seleção | TeamSnapshot.read exige uma escolha de list_teams ou da ficha do clube. Confere cabeçalhos, posição global, identidade, vínculo, posição no clube, tipo, quantidade de atletas e liga. Ao final relê os bytes. |
+| O clube perdeu a equipe que originou sua entrada no índice e o vetor interno estava vazio | A captura revalida a equipe de origem antes de aceitar a lista vazia. |
+| O ID ou o nome curto do clube afiliado mudou depois da pesquisa | A ficha e a seleção comparam os dois campos com o índice por ponteiro. Contrapartes sem equipe indexada continuam legíveis diretamente, sem inferir uma correspondência pelo nome. |
+
+O teste test_shared_index_player_staff_and_loan usa a mesma partida sintética para as cinco fichas. Nas quatro builds, o clube 77 é o empregador e o clube 78 recebe o empréstimo do jogador 11. Uma relação aponta ao clube 77 e outra à equipe B de ID 502. O teste compara a carreira esportiva e a técnica do híbrido 14, os contratos de 13 a 15 e a seleção do elenco 501. Compara também os bytes antes e depois das prévias de moral institucional e inspiração dos jogadores.
+
+Para repetir a verificação de compatibilidade, disponibilize a árvore de ac133bf em ../base04 e execute da raiz da revisão candidata, com FMRTE_EXE absoluto. O comando usa os testes antigos com o pacote Python da revisão candidata.
+
+```sh
+PYTHONPATH="$PWD" python3 -m unittest discover -s ../base04/tests
+```

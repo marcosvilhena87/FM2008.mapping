@@ -6,7 +6,9 @@ from io import StringIO
 from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
-from test_player import CASES, PlayerMatch
+from test_player import CASES
+from test_staff import StaffMatch
+from src.fm2008 import TeamSnapshot, PlayerSnapshot, StaffSnapshot
 from src.fm2008 import ClubLink, ClubSnapshot, SquadSnapshot
 from src.fm2008.__main__ import main
 from src.fm2008.entities import build_index
@@ -19,7 +21,7 @@ D, U = 0xD6000, 0xD7000
 
 class ClubTests(TestCase):
     def prepare(self, case=CASES[-1]):
-        m = self.m = PlayerMatch(case)
+        m = self.m = StaffMatch(case)
         m.put(C + 104, 0xD0000)
         m.put(0xD0000, B, T)
         m.write(C + 108, "B", 2)
@@ -99,6 +101,92 @@ class ClubTests(TestCase):
                 a, = c.affiliations
                 self.assertEqual((a.main.id, a.other.id, a.start, a.payment, a.primary, a.benefits),
                                  (77, 78, date(2008, 2, 29), 800, 389, (1, 8)))
+
+    def test_shared_index_player_staff_and_loan(self):
+        for case in CASES:
+            with self.subTest(build=case[1]):
+                self.prepare(case)
+                m = self.m
+                # O clube do empréstimo difere do empregador. O segundo
+                # relacionamento aponta à equipe B e não ao clube proprietário.
+                m.put(0xB6000 + 8, D)
+                m.write(0xB4000, "IBxBBIBxBB", C, 1, 3, 80, B, 4, 25, 90)
+                before = m.records.copy(), m.data.copy()
+                club = self.read()
+                team = club.team(502)
+                self.assertEqual(TeamSnapshot.read(m, team.choice), team)
+                self.assertEqual(ClubSnapshot.from_team_id(m, self.index, 502), club)
+                squad = SquadSnapshot.read(m, self.index, 77, 501)
+                player = PlayerSnapshot.from_id(m, self.index, 11)
+                self.assertEqual(squad.players[0], player.player)
+                self.assertEqual(player.contract_clubs, (club.club,))
+                self.assertEqual(player.loan_clubs, self.index.search(78, "clube"))
+                self.assertEqual(player.loan_clubs[0].ptr, club.affiliations[0].other.ptr)
+                targets = ((club.club,), (team.choice.team,))
+                self.assertEqual(player.relation_targets, targets)
+                hybrid = PlayerSnapshot.from_id(m, self.index, 14)
+                for pid in (13, 14, 15):
+                    staff = StaffSnapshot.from_id(m, self.index, pid)
+                    self.assertEqual(staff.clubs, (club.club,))
+                    if pid != 15:
+                        self.assertEqual(staff.relation_targets, targets)
+                    if pid == 14:
+                        self.assertEqual(hybrid.contract_clubs, staff.clubs)
+                        self.assertEqual(hybrid.player.contract, staff.contract)
+                        self.assertEqual(hybrid.coach, staff.career)
+                self.assertEqual(club.preview(morale=20).morale, 20)
+                self.assertEqual(squad.preview("inspire")[0].player.info.morale, 100)
+                self.assertEqual(self.read(), club)
+                self.assertEqual((m.records, m.data), before)
+
+    def test_direct_team_revalidates_both_vectors(self):
+        for addr, value in ((T + 56, D), (T + 20, 502), (T, 0), (C + 20, 78),
+                            (0x31000, B), (0xD0004, B), (0x20008, 4)):
+            with self.subTest(address=addr):
+                self.prepare()
+                choice = self.read().team(501).choice
+                self.m.put(addr, value)
+                with self.assertRaises(LoadError):
+                    TeamSnapshot.read(self.m, choice)
+        for addr in (T + 60, T + 184, C + 108):
+            self.prepare()
+            choice = self.read().team(501).choice
+            self.m.write(addr, "B", 0 if addr == C + 108 else 3)
+            with self.assertRaises(LoadError):
+                TeamSnapshot.read(self.m, choice)
+
+    def test_stale_anchor_and_affiliation(self):
+        self.prepare()
+        self.m.write(C + 108, "B", 0)
+        self.assertEqual(self.read().teams, ())
+        self.m.put(0x31000, 0)
+        with self.assertRaises(LoadError):
+            self.read()
+        for offset, value in ((20, 99), (56, 0)):
+            self.prepare()
+            self.m.put(D + offset, value)
+            with self.assertRaises(LoadError):
+                self.read()
+            with self.assertRaises(LoadError):
+                ClubLink.select(self.m, self.index, 78)
+        self.prepare()
+        self.m.put(0x31000 + 12, 0)
+        self.index = build_index(self.m, self.m.snapshot())
+        self.assertEqual(self.read().affiliations[0].other.id, 78)
+
+    def test_invalid_id_before_lookup(self):
+        self.prepare()
+        club = self.read()
+        for value in (501.0, True, None, -1, 2**32, 10**5000):
+            with patch.object(self.index, "search", side_effect=AssertionError):
+                with self.assertRaises(LoadError):
+                    ClubSnapshot.from_id(self.m, self.index, value)
+                with self.assertRaises(LoadError):
+                    ClubSnapshot.from_team_id(self.m, self.index, value)
+                with self.assertRaises(LoadError):
+                    club.team(value)
+                with self.assertRaises(LoadError):
+                    SquadSnapshot.read(self.m, self.index, 77, value)
 
     def test_previews(self):
         self.prepare()

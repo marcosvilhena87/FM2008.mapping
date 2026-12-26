@@ -9,7 +9,7 @@ from .loader import LoadError, exact, word
 from .player_capture import CaptureReads
 from .player_info import convert, decode_date, encode_date
 from .search import Entity
-from .squad import TeamChoice, _teams, _unique, _vector
+from .squad import TeamChoice, _check_id, _check_team, _teams, _unique, _vector
 
 FINANCE_TAGS = {
     "v8_0_0": 0x0155EEDC, "v8_0_1": 0x01585954,
@@ -116,6 +116,27 @@ class TeamSnapshot:
 
     @classmethod
     def read(cls, mem, choice):
+        """Revalida uma seleção anterior de list_teams antes de abrir a ficha."""
+        reads = CaptureReads(mem)
+        source = choice._source
+        if source is None:
+            raise LoadError("Selecione a equipe pelo índice da partida")
+        source.validate(reads)
+        club, ptr = choice.club, choice.team.ptr
+        _check_team(reads, source, club, choice.team)
+        count = exact(reads, club.ptr + 108, 1)[0]
+        vector = word(reads, club.ptr + 104)
+        if (word(reads, club.ptr + 20) != club.id or not 0 <= choice.slot < count < 200
+                or vector < 0x10000 or word(reads, vector + 4 * choice.slot) != ptr
+                or exact(reads, ptr + 60, 1)[0] != choice.team_type
+                or exact(reads, ptr + 184, 1)[0] != choice.count):
+            raise LoadError("Seleção de equipe desatualizada")
+        team = cls._read(reads, choice)
+        reads.verify()
+        return team
+
+    @classmethod
+    def _read(cls, mem, choice):
         ptr = choice.team.ptr
         league = word(mem, ptr + 84)
         if league != choice.team.league:
@@ -138,6 +159,14 @@ class ClubLink:
     def read(cls, mem, ptr):
         return cls(ptr, _number(mem, ptr, 20, "I") if ptr else None, _name(mem, ptr, 56))
 
+    def check(self, index):
+        # Algumas contrapartes não têm equipe no índice global.
+        matches = index.resolve(self.ptr, "clube") if self.ptr else ()
+        if matches:
+            club = _unique(matches, "Clube de filiação")
+            if (club.id, club.short) != (self.id, self.short):
+                raise LoadError("Clube da filiação divergiu do índice")
+
     @classmethod
     def select(cls, source, index, club_id):
         mem = CaptureReads(source)
@@ -145,6 +174,7 @@ class ClubLink:
         if not choices:
             raise LoadError("Clube sem equipe para seleção")
         link = cls.read(mem, choices[0].club.ptr)
+        link.check(index)
         mem.verify()
         return link
 
@@ -225,8 +255,7 @@ class ClubSnapshot:
     @classmethod
     def from_team_id(cls, source, index, team_id):
         """Caminho do RID 997 seguido pelo construtor 1052."""
-        if type(team_id) is not int:
-            raise LoadError("Informe o ID numérico da equipe")
+        _check_id(team_id)
         team = _unique(index.search(team_id, "equipe"), "Equipe")
         if team.role != "clube":
             raise LoadError("Seleção nacional sem ficha de clube")
@@ -256,13 +285,17 @@ class ClubSnapshot:
         if len(set(links)) != count or 0 in links:
             raise LoadError("Filiação ausente ou duplicada")
         shot = cls(club, long_name, _name(mem, nation, 40),
-                   tuple(TeamSnapshot.read(mem, c) for c in choices),
+                   tuple(TeamSnapshot._read(mem, c) for c in choices),
                    finances, f, tag, tuple(Affiliation.read(mem, p) for p in links),
                    **_fields(mem, ptr, CLUB))
+        for link in shot.affiliations:
+            link.main.check(index)
+            link.other.check(index)
         mem.verify()
         return shot
 
     def team(self, team_id):
+        _check_id(team_id)
         return _unique([t for t in self.teams if t.choice.team.id == team_id], "Equipe")
 
     def preview(self, *, original=False, **changes):
