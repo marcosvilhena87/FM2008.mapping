@@ -71,3 +71,11 @@ A confirmação escreve um temporário na mesma pasta, sincroniza e substitui co
 ## Validação
 
 A suíte tests/test_settings.py cobre as 24 combinações originais, alteração externa, falha na substituição, cancelamento, tradução e conversões nas quatro builds simuladas. Com FMRTE_EXE, também confere a enumeração das moedas, nós, chamadas e operadores CIL. Para comparar os arquivos com o repositório de referência, execute python -m tools.auditoria_global --original ../FMRTE2008. A abertura do arquivo gravado no editor legado, a interface gráfica e a integração com partidas reais ainda precisam de homologação.
+
+## Fase 12.1 — Auditoria de integração
+
+A comparação dos 550 identificadores com o índice inclui chaves ausentes, textos vazios e a sequência de busca de traduções. A exportação preserva retornos de carro e personalizações em memória, valida o catálogo antes de criá-lo e rejeita nomes incompatíveis com o Windows. Apenas a recarga explícita descarta as personalizações temporárias.
+
+A sessão confere a identidade da ficha e o valor bruto dos campos a alterar entre a conversão e a preparação do plano. Se detectar mudança, interrompe a operação. A verificação começa na chamada de prepare_displayed e não cobre o tempo que o usuário passou lendo uma tela anterior.
+
+Cada combinação de build, moeda e escala percorre nove painéis. Os testes comparam 3.792 valores exibidos e executam 216 ciclos de alteração, releitura e restauração em memória simulada. Cada ciclo envia a ficha inteira, exige uma única mudança e compara a memória restaurada com a cópia inicial.

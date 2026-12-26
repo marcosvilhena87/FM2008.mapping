@@ -270,3 +270,129 @@ class SettingsTests(TestCase):
         with self.assertRaises(ConfigError):
             s.reload()
         self.assertEqual(s.get_string("0010"), "Segundo")
+
+    def test_export_preserves_active_catalog(self):
+        s = self.store
+        s.set_string("0010", "Título local")
+        s.export("copia.xml", "Cópia", {"texto": "A\r\nB"})
+        self.assertEqual(s.get_string("0010"), "Título local")
+        self.assertEqual(s.languages["copia.xml"].strings["texto"], "A\r\nB")
+        s.preview(language="copia.xml")
+        s.confirm()
+        (self.folder / "Languages" / "copia.xml").unlink()
+        s.export("backup.xml", "Backup", {})
+        self.assertEqual(s.get_string("0010"), "Título local")
+
+    def test_invalid_filename_and_dictionary(self):
+        for bad in (" idioma.xml", "A?.xml", "NUL.xml", ".xml"):
+            with self.subTest(bad=bad), self.assertRaises(ConfigError):
+                self.store.export(bad, "X", {})
+        folder = self.folder / "Languages"
+        folder.mkdir(exist_ok=True)
+        xml = (BUILTIN / "english.xml").read_bytes()
+        (folder/"wrong.xml").write_bytes(xml.replace(b"System.Collections.SortedList", b"Invalid"))
+        self.store.reload()
+        self.assertIn("wrong.xml", self.store.errors)
+
+    def test_no_overwrite_during_display_conversion(self):
+        f = test_session.SessionTests()
+        for s in f.builds():
+            s.open_current()
+            prepare = s._edit.prepare
+
+            def mutate(*args, **kwargs):
+                f.mem.write(0x50000+36, "i", 88888)
+                return prepare(*args, **kwargs)
+
+            with patch.object(s._edit, "prepare", side_effect=mutate):
+                with self.assertRaises(LoadError):
+                    s.prepare_displayed("jogador", value=10000)
+            self.assertFalse(f.calls)
+            s.cancel(s.prepare_displayed("jogador", value=10000))
+
+    def test_every_translation_key(self):
+        import csv
+        from src.fm2008.settings import Language
+        path = Path(__file__).resolve().parents[1] / "docs/indices/idiomas.csv"
+        with path.open(encoding="utf-8", newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        keys = ["" if r["chave"] == "(vazia)" else r["chave"] for r in rows]
+        self.assertEqual(len(keys), 550)
+        self.assertEqual(len(set(keys)), 550)
+        english = self.store.languages["english.xml"].strings
+        for filename, col in (("english.xml", "ingles"), ("portugues.xml", "portugues")):
+            self.store.preview(language=filename)
+            self.store.confirm()
+            current = Settings(self.folder)
+            lang = current.language
+            expected = {key for key, row in zip(keys, rows) if row[col] == "1"}
+            self.assertEqual(set(lang.strings), expected)
+            self.assertEqual(Language.parse(filename, lang.xml()), lang)
+            for key in keys:
+                literal = lang.strings.get(key, "")
+                self.assertEqual(current.get_string(key), literal)
+                self.assertEqual(current.label(key, "?"), literal or english.get(key) or "?")
+            self.assertTrue(all(current.get_string(k) for k in NODE_KEYS.values()))
+
+    def test_all_panels_with_preferences(self):
+        from src.fm2008.panels import resolve
+        from src.fm2008.coach import COACH_FIELDS
+        panels = (
+            ("jogador", 11, "playerDetails", "jogador", "value", 10000),
+            ("jogador", 11, "playerAttributes", "atributos", "Crossing", 90),
+            ("jogador", 11, "playerPositions", "posicoes", "NewPosAtcMidCenter", 20),
+            ("comissao", 13, "staffAttributes", "comissao", "CoachDetermination", 90),
+            ("clube", 77, "clubDetails", "clube", "morale", 12),
+            ("clube", 77, "clubDetails", "financas", "cash", -270000),
+            ("equipe", 501, "clubDetails", "equipe", "reputation", 7200),
+            ("nacao", 11, "nationDetails", "nacao", "development", 1),
+            ("liga", 11, "leagueStandings", "classificacao", "points", -3),
+        )
+        scaled = {"CoachDetermination", *COACH_FIELDS[26:]}
+        f = test_session.SessionTests()
+        total = 0
+        for original in f.builds():
+            m = f.mem
+            s = EditorSession(m, original._index, m.version, m.private,
+                              writer=f.write, config_dir=self.folder)
+            baseline = m.data.copy()
+            for currency, rate in (("EUR", 1.45), ("GBP", 1.0), ("USD", 1.93)):
+                for scale, factor in ((20, 5), (100, 1)):
+                    lang = "english.xml" if scale == 20 else "portugues.xml"
+                    s.preview_options(language=lang, currency=currency, scale=scale)
+                    s.confirm_options()
+                    for kind, key, node, panel, field, edited in panels:
+                        with self.subTest(build=m.private, currency=currency, scale=scale, panel=panel):
+                            s.clear()
+                            s.search(key, kind)
+                            s.add(0)
+                            s.open_item(0)
+                            s.section(node)
+                            self.assertEqual(s.sections()[node], s.languages[lang].strings[NODE_KEYS[node]])
+                            slot = 0 if panel == "classificacao" else None
+                            raw = resolve(m, original._index, panel, key, slot)
+                            shown = s.displayed_values(panel, slot=slot)
+                            self.assertEqual(set(shown), set(raw.layout))
+                            for name, value in shown.items():
+                                source = raw.get(name)
+                                if (name in ("value", "asking_price") or
+                                        (panel == "financas" and name != "percentage")):
+                                    source = round(source * rate)
+                                elif panel == "atributos" or name in scaled:
+                                    source //= factor
+                                self.assertEqual(value, source, name)
+                                total += 1
+                            requested = edited
+                            if field in ("cash", "value"):
+                                requested = round(edited * rate)
+                            elif panel in ("atributos", "comissao"):
+                                requested //= factor
+                            shown[field] = requested
+                            plan = s.prepare_displayed(panel, slot=slot, **shown)
+                            self.assertEqual([(c.name, c.after) for c in plan.changes], [(field, edited)])
+                            result = s.save(plan)
+                            self.assertTrue(result.ok, result.error)
+                            self.assertEqual(s.displayed_values(panel, slot=slot)[field], requested)
+                            self.assertTrue(s.save(s.restore_plan(result)).ok)
+                            self.assertEqual(baseline, m.data)
+        self.assertEqual(total, 158 * 4 * 3 * 2)

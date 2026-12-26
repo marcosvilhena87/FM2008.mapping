@@ -18,9 +18,16 @@ class ConfigError(ValueError):
     pass
 
 
+_RESERVED = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"} | {
+    prefix + digit for prefix in ("COM", "LPT") for digit in "123456789¹²³"
+}
+
+
 def _filename(value):
     if (type(value) is not str or not value.casefold().endswith(".xml")
-            or PureWindowsPath(value).name != value or ":" in value
+            or value.strip() != value or not value[:-4].strip(" .")
+            or value.split(".")[0].rstrip().upper() in _RESERVED
+            or PureWindowsPath(value).name != value or any(c in '<>:"|?*' for c in value)
             or any(ord(c) < 32 for c in value)):
         raise ConfigError("Use apenas o nome do arquivo XML do idioma")
     return value
@@ -96,7 +103,9 @@ class Language:
     def parse(cls, filename, data):
         root = _xml(data, "Language")
         if (len(root) != 2 or not (root.findtext("Name") or "").strip()
-                or root.find("Strings") is None or len(root.find("Name"))):
+                or root.find("Strings") is None or len(root.find("Name"))
+                or root.find("Strings").get("className", "System.Collections.SortedList")
+                != "System.Collections.SortedList"):
             raise ConfigError(f"Idioma incompleto: {filename}")
         values = {}
         for entry in root.find("Strings"):
@@ -115,7 +124,8 @@ class Language:
         strings = ET.SubElement(root, "Strings", className="System.Collections.SortedList")
         for key, value in sorted(self.strings.items()):
             ET.SubElement(strings, "DictionaryEntry", key=key, className="System.String").text = value
-        return ET.tostring(root, encoding="utf-8")
+        # XML normaliza CR literal para LF ao ler, inclusive em traduções.
+        return ET.tostring(root, encoding="utf-8").replace(b"\r", b"&#13;")
 
 
 @lru_cache(maxsize=2)
@@ -250,10 +260,12 @@ class Settings:
             raise ConfigError("Nome ou textos de idioma inválidos")
         catalog = Language(filename, name.strip(), {**self.language.strings, **changes})
         data = catalog.xml()
-        Language.parse(filename, data)
+        checked = Language.parse(filename, data)
+        if checked != catalog:
+            raise ConfigError("O XML alteraria textos do catálogo")
         _write(folder / filename, data, None)
-        self._languages, self.errors = self._catalogs()
-        return self.languages[filename]
+        self._languages = MappingProxyType({**self.languages, filename: checked})
+        return checked
 
 
 # RID 110. A identidade dos nós independe das traduções.

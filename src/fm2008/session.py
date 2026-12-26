@@ -514,6 +514,9 @@ class EditorSession:
 
     def displayed_values(self, panel, *, slot=None):
         """Valores de apresentação. A API prepare continua recebendo dados brutos."""
+        return self._presentation(panel, slot)[1]
+
+    def _presentation(self, panel, slot):
         from .panels import resolve
         from .player_capture import CaptureReads
         key = self._target(panel)
@@ -530,7 +533,7 @@ class EditorSession:
                 result[name] = raw // self.preferences.multiplier
             else:
                 result[name] = raw
-        return result
+        return view, result
 
     @staticmethod
     def _unit(panel, name):
@@ -544,7 +547,7 @@ class EditorSession:
 
     def prepare_displayed(self, panel, *, slot=None, **values):
         self._check(moving=True)
-        shown = self.displayed_values(panel, slot=slot)
+        view, shown = self._presentation(panel, slot)
         raw = {}
         for name, value in values.items():
             if name not in shown or type(value) is not int:
@@ -557,4 +560,9 @@ class EditorSession:
             elif unit == "money":
                 value = self.preferences.money(value, to_pounds=True)
             raw[name] = value
-        return self.prepare(panel, slot=slot, **raw)
+        plan = self.prepare(panel, slot=slot, **raw)
+        if (plan.identity != view.identity
+                or any(c.before != view.get(c.name) for c in plan.changes)):
+            self.cancel(plan)
+            raise LoadError("Ficha alterada durante a conversão. Atualize os valores")
+        return plan
