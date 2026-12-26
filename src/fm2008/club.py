@@ -102,6 +102,11 @@ class Stadium:
     length: int
     width: int
 
+    @classmethod
+    def _from_team(cls, mem, team_ptr):
+        ptr = word(mem, team_ptr + 108)
+        return cls(ptr, _name(mem, ptr, 36), **_fields(mem, ptr, STADIUM)) if ptr else None
+
     def preview(self, **changes):
         return _preview(self, STADIUM, changes)
 
@@ -141,8 +146,7 @@ class TeamSnapshot:
         league = word(mem, ptr + 84)
         if league != choice.team.league:
             raise LoadError("Liga da equipe mudou")
-        s = word(mem, ptr + 108)
-        stadium = Stadium(s, _name(mem, s, 36), **_fields(mem, s, STADIUM)) if s else None
+        stadium = Stadium._from_team(mem, ptr)
         return cls(choice, _name(mem, league, 60), stadium, **_fields(mem, ptr, TEAM))
 
     def preview(self, **changes):
