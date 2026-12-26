@@ -22,8 +22,8 @@ FM-020,Árvore e navegação,parcial,EditorSession.step,test_history,FM-017 FM-0
 FM-021,Links de contexto,parcial,EditorSession.follow,test_links,FM-020 FM-009 FM-010,B,Destinos navegáveis sem cabeçalho gráfico,Abrir vínculos válidos e desabilitar destino ausente
 FM-022,Janela e bandeja,ausente,-,-,-,B,Sem ciclo da janela e bandeja,"Minimizar, restaurar e fechar sem sessão residual"
 FM-023,Página ajuda e erros,ausente,-,-,FM-022,B,Três destinos HTTP legados sem ação equivalente,"Simular cada comando, cancelamento e indisponibilidade sem acesso automático"
-FM-024,Idioma,ausente,-,-,FM-025,B,Rótulos isolados sem troca global de idioma,Alternar EN e PT e definir fallback para chaves ausentes
-FM-025,Opções e persistência,ausente,-,-,-,B,Opções da CLI sem persistência de config.xml,"Testar padrão, confirmar, cancelar, reiniciar e XML inválido"
+FM-024,Idioma,parcial,Settings.label,test_languages,FM-025,B,Catálogos e nós integrados sem janela gráfica,Alternar EN e PT e definir fallback para chaves ausentes
+FM-025,Opções e persistência,parcial,Settings.confirm,test_roundtrip,-,B,Persistência local e recarga implementadas sem diálogo gráfico,"Testar padrão, confirmar, cancelar, reiniciar e XML inválido"
 FM-026,Moeda,consulta,convert,test_rates,-,A,Taxas fixas sem seleção persistida,"Comparar GBP, EUR e USD em meios, negativos e limites"
 FM-027,Datas e idade,consulta,age_on,test_age,FM-001,A,Cálculo legado e idade civil precisam de indicação explícita,"Conferir aniversário, virada de ano e 29 de fevereiro"
 FM-028,Nome de jogador,prévia,preview_names,test_selection,FM-004 FM-018,C,Seleção de nomes sem painel completo,"Testar apelido vazio, tamanho UTF-16 e doador obsoleto"

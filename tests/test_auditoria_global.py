@@ -15,7 +15,7 @@ class AuditoriaGlobal(TestCase):
         refs = review(self.matrix, self.coverage)
         self.assertEqual(len(refs), 316)
         self.assertEqual(Counter(r["alcance"] for r in self.coverage),
-                         {"prévia": 33, "consulta": 15, "parcial": 7, "ausente": 4})
+                         {"prévia": 33, "consulta": 15, "parcial": 9, "ausente": 2})
         events = list(event_map(refs))
         self.assertEqual(events, rows("eventos-cobertura"))
         self.assertEqual(Counter(e["evidencia"] for e in events),

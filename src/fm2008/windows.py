@@ -204,9 +204,13 @@ def _open_session(factory, writable):
 
     if type(writable) is not bool:
         raise TypeError("writable exige um booleano")
+    from time import perf_counter
     with _connection(writable) as (mem, version, private, kernel):
+        start = perf_counter()
         snapshot = load(mem, version, private, include_nations=True)
+        loaded = perf_counter()
         index = build_index(mem, snapshot)
+        indexed = perf_counter()
         writer = None
         if writable:
             transfer = bind(kernel, "WriteProcessMemory", BOOL, HANDLE, P, P, SIZE, C.POINTER(SIZE))
@@ -220,6 +224,8 @@ def _open_session(factory, writable):
 
         session = factory(mem, index, version, private, writer=writer)
         try:
+            if hasattr(session, "preferences") and session.preferences.debug:
+                session._timings.update(carga=loaded-start, indice=indexed-loaded)
             yield session
         finally:
             session.close()
@@ -236,7 +242,8 @@ def edit_game(*, writable=False):
     return _open_session(EditSession, writable)
 
 
-def editor_game(*, writable=False):
+def editor_game(*, writable=False, config_dir="."):
     """Sessão integrada, somente leitura por padrão."""
     from .session import EditorSession
-    return _open_session(EditorSession, writable)
+    from functools import partial
+    return _open_session(partial(EditorSession, config_dir=config_dir), writable)

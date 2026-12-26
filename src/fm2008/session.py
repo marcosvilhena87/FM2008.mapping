@@ -2,6 +2,8 @@
 from dataclasses import dataclass
 from typing import Optional
 
+from time import perf_counter
+from .settings import NODE_KEYS, Settings
 from .batch import BatchResult
 from .club import ClubSnapshot
 from .editing import EditSession
@@ -59,7 +61,9 @@ def _row(rows, position):
 class EditorSession:
     """Uma partida, duas listas e um único plano pendente por vez."""
 
-    def __init__(self, source, index, version, private, *, writer=None):
+    def __init__(self, source, index, version, private, *, writer=None, config_dir="."):
+        self._options = Settings(config_dir)
+        self._timings = {}
         self._source, self._index = source, index
         self._version, self._private = version, private
         self._snapshot = index.snapshot
@@ -77,6 +81,7 @@ class EditorSession:
         self._plan = None
 
     def close(self):
+        self._options.cancel()
         self._edit.close()
         self._closed = True
         self._reset()
@@ -91,6 +96,8 @@ class EditorSession:
         except Exception:
             self.close()
             raise
+        if moving and self._options.draft is not None:
+            raise LoadError("Confirme ou cancele as opções")
         if moving and self._plan is not None:
             raise LoadError("Salve ou cancele antes de mudar de ficha ou seção")
 
@@ -129,7 +136,7 @@ class EditorSession:
     def search(self, query, kind=None, field=None):
         self._check()
         self._results = ()
-        self._results = self._index.search(query, kind, field)
+        self._results = self._timed("pesquisa", self._index.search, query, kind, field)
         return self._results
 
     def add(self, *positions):
@@ -149,7 +156,19 @@ class EditorSession:
             raise LoadError("Entidade ausente, ambígua ou de outro índice")
         return entity
 
+    def _timed(self, name, fn, *args):
+        if not self.preferences.debug:
+            return fn(*args)
+        start = perf_counter()
+        try:
+            return fn(*args)
+        finally:
+            self._timings[name] = perf_counter() - start
+
     def _read(self, visit):
+        return self._timed("ficha", self._read_card, visit)
+
+    def _read_card(self, visit):
         e = self._unique(visit.entity)
         m, idx = self._source, self._index
         if e.kind == "jogador" or (e.role == "jogador-tecnico" and visit.node != "staffAttributes"):
@@ -446,3 +465,104 @@ class EditorSession:
         from .batch import verify_batch
         self._check()
         return verify_batch(self._source, self._index, receipt)
+
+    @property
+    def preferences(self):
+        return self._options.current
+
+    @property
+    def languages(self):
+        return self._options.languages
+
+    @property
+    def diagnostics(self):
+        return dict(self._timings) if self.preferences.debug else {}
+
+    def label(self, key, default=""):
+        return self._options.label(key, default)
+
+    def sections(self):
+        v = self.active
+        return {n: self.label(NODE_KEYS[n], n) for n in v.nodes} if v else {}
+
+    def preview_options(self, **values):
+        self._check()
+        if self._plan is not None:
+            raise LoadError("Resolva o plano antes de mudar as opções")
+        return self._options.preview(**values)
+
+    def cancel_options(self):
+        self._check()
+        return self._options.cancel()
+
+    def _refresh_options(self, fn):
+        self._check()
+        if self._plan is not None:
+            raise LoadError("Resolva o plano antes de mudar as opções")
+        visit = self.active
+        shot = self._read(visit) if visit else None
+        prefs = fn()
+        self._displayed = shot
+        self._timings.clear()
+        return prefs
+
+    def confirm_options(self):
+        return self._refresh_options(self._options.confirm)
+
+    def reload_options(self):
+        return self._refresh_options(self._options.reload)
+
+    def displayed_values(self, panel, *, slot=None):
+        """Valores de apresentação. A API prepare continua recebendo dados brutos."""
+        return self._presentation(panel, slot)[1]
+
+    def _presentation(self, panel, slot):
+        from .panels import resolve
+        from .player_capture import CaptureReads
+        key = self._target(panel)
+        mem = CaptureReads(self._source)
+        view = resolve(mem, self._index, panel, key, slot)
+        mem.verify()
+        result = {}
+        for name in view.layout:
+            raw = view.get(name)
+            unit = self._unit(panel, name)
+            if unit == "money":
+                result[name] = self.preferences.money(raw)
+            elif unit == "scaled":
+                result[name] = raw // self.preferences.multiplier
+            else:
+                result[name] = raw
+        return view, result
+
+    @staticmethod
+    def _unit(panel, name):
+        from .coach import SCALED
+        if ((panel == "financas" and name != "percentage")
+                or (panel == "jogador" and name in ("value", "asking_price"))):
+            return "money"
+        if panel == "atributos" or (panel == "comissao" and name in SCALED):
+            return "scaled"
+        return "raw"
+
+    def prepare_displayed(self, panel, *, slot=None, **values):
+        self._check(moving=True)
+        view, shown = self._presentation(panel, slot)
+        raw = {}
+        for name, value in values.items():
+            if name not in shown or type(value) is not int:
+                raise ValueError("Campo ou valor inválido")
+            if shown[name] == value:
+                continue
+            unit = self._unit(panel, name)
+            if unit == "scaled":
+                value *= self.preferences.multiplier
+            elif unit == "money":
+                value = self.preferences.money(value, to_pounds=True)
+            raw[name] = value
+        plan = self.prepare(panel, slot=slot, **raw)
+        if (plan.identity != view.identity
+                or any(c.before != view.get(c.name) for c in plan.changes)):
+            self.cancel(plan)
+            raise LoadError("Ficha alterada durante a conversão. Atualize os valores")
+        return plan

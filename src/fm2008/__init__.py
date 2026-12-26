@@ -27,7 +27,10 @@ from .editing import Change, EditPlan, EditSession, SaveResult
 from .session import EditorSession, Visit
 
 from .batch import BatchPlan, BatchResult, BatchChange, BatchRow, GROUPS as CLONE_GROUPS
+from .settings import Preferences, Language, Settings, ConfigError
+
 __all__ = [
+    "Preferences", "Language", "Settings", "ConfigError",
     "BatchPlan", "BatchResult", "BatchChange", "BatchRow", "CLONE_GROUPS",
     "EditorSession", "Visit",
     "Change", "EditPlan", "EditSession", "SaveResult",
