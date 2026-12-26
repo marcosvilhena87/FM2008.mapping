@@ -45,3 +45,17 @@ O teste opcional em [test_session.py](../tests/test_session.py) lê o CIL do exe
 Execute `python -m unittest discover -s tests -p test_session.py -v` na raiz. Defina FMRTE_EXE para incluir o confronto estático. As quatro builds usam memória simulada. A matriz registra 14 consultas, 36 prévias, 3 cenários parciais e 6 ausentes.
 
 Em cada build real, selecione dois homônimos, alterne preservando a seção, edite somente o primeiro e confira os dois após reabrir a cópia. Repita com equipe principal e reserva, seleção nacional, técnico híbrido e linha de classificação. Registre IDs, seção, revisão, recibo e valores antes e depois. A interface gráfica e a persistência real seguem sem homologação.
+
+## Fase 10.1 · Auditoria da sessão
+
+A revisão reproduziu três falhas em memória simulada antes da correção.
+
+| Caso | Comportamento corrigido | Teste em cada build |
+| --- | --- | --- |
+| FM-019 | Quando a tela do jogo aponta para uma equipe, a visita conserva a equipe junto ao clube ou país. A consulta isolada continua retornando o proprietário por padrão. | test_current_team_context |
+| FM-021 | Se outra equipe ocupa a linha da classificação após a exibição, o clique é recusado e a visita não muda. Consulte novamente links() antes de escolher o destino. | test_changed_standing_before_click |
+| FM-016 e FM-056 | A sessão compara liga, equipe e proprietário exibidos com a identidade capturada pelo plano. Se houver divergência, cancela o plano antes de disponibilizá-lo. | test_changed_standing_before_plan e test_change_during_prepare |
+
+A sessão mantém a última ficha exibida separada das releituras internas. Abrir uma visita, navegar no histórico, solicitar card() ou listar links() atualiza a referência. Depois de preparar, a conferência de bytes pelo serviço de edição continua obrigatória. Uma consulta à pesquisa ou uma limpeza das listas não transfere a edição para outro registro.
+
+A suíte também cobre recarga com falha, invalidação da restauração após recarga e troca de linha entre preparação e gravação. Esses testes não garantem atomicidade contra alterações simultâneas do jogo. A validação em processo real e a reabertura de partidas continuam pendentes.

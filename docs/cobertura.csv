@@ -17,7 +17,7 @@ FM-015,Progresso e erros,consulta,load,test_four_builds,FM-001,A,Progresso e exc
 FM-016,Salvar painel,parcial,EditSession.save,test_every_allowed_field_in_four_builds,FM-001 FM-015,B,API por painel com despacho entre abas e persistência em partida ainda pendentes,"Simular erro intermediário, impedir sucesso falso e conferir releitura"
 FM-017,Selecionar e limpar resultados,consulta,EditorSession.add,test_shared_list,FM-003,B,Lista compartilhada na API sem eventos de janela,"Adicionar A e B, reabrir A e limpar ambas as listas"
 FM-018,Seletor auxiliar,consulta,Selection,test_selection,FM-003,A,Seletor de API sem diálogo modal,Cancelar sem alterar alvo e confirmar um homônimo por identidade
-FM-019,Objeto atual do jogo,consulta,EditorSession.open_current,test_history,FM-003,A,Tela atual integrada sem acionamento pela janela,"Resolver mudança de tela, referência nula e tipo desconhecido"
+FM-019,Objeto atual do jogo,consulta,EditorSession.open_current,test_current_team_context,FM-003,A,Tela atual integrada sem acionamento pela janela,"Resolver mudança de tela, referência nula e tipo desconhecido"
 FM-020,Árvore e navegação,parcial,EditorSession.step,test_history,FM-017 FM-019,B,Nós e histórico na API sem árvore gráfica,"Testar anterior, próximo, extremos e invalidação após recarga"
 FM-021,Links de contexto,parcial,EditorSession.follow,test_links,FM-020 FM-009 FM-010,B,Destinos navegáveis sem cabeçalho gráfico,Abrir vínculos válidos e desabilitar destino ausente
 FM-022,Janela e bandeja,ausente,-,-,-,B,Sem ciclo da janela e bandeja,"Minimizar, restaurar e fechar sem sessão residual"

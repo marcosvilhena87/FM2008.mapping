@@ -31,11 +31,18 @@ def read_text(mem, ptr):
     raise LoadError("Nome sem terminador")
 
 
-def current_entity(mem, snapshot, index):
+def current_entity(mem, snapshot, index, *, keep_team=False):
     if index.snapshot is not snapshot:
         raise LoadError("Índice de outra captura")
     snapshot.validate(mem)
-    return index.current(word(mem, PROFILES[snapshot.build.name][2]))
+    ptr = word(mem, PROFILES[snapshot.build.name][2])
+    if keep_team:
+        teams = index.resolve(ptr, "equipe")
+        if len(teams) > 1:
+            raise LoadError("Equipe ambígua na tela atual")
+        if teams:
+            return teams[0]
+    return index.current(ptr)
 
 
 def build_index(mem, snapshot):

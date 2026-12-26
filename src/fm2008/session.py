@@ -8,6 +8,7 @@ from .entities import build_index, current_entity
 from .league import LeagueSnapshot
 from .loader import load, LoadError
 from .nation import NationSnapshot
+from .panels import identity
 from .player import PlayerSnapshot
 from .search import Entity
 from .squad import SquadSnapshot
@@ -68,6 +69,7 @@ class EditorSession:
     def _reset(self):
         self._results = self._items = ()
         self._history = []
+        self._displayed = None
         self._grid = None
         self._cursor = -1
         self._plan = None
@@ -168,7 +170,8 @@ class EditorSession:
         visit = self.active
         if visit is None:
             raise LoadError("Nenhuma ficha aberta")
-        return self._read(visit)
+        self._displayed = self._read(visit)
+        return self._displayed
 
     def _open(self, entity, node=None, team=None):
         self._check(moving=True)
@@ -190,6 +193,7 @@ class EditorSession:
             self._grid = None
             self._history[self._cursor+1:] = [visit]
             self._cursor += 1
+        self._displayed = shot
         return shot
 
     def open_item(self, position):
@@ -197,7 +201,7 @@ class EditorSession:
 
     def open_current(self):
         self._check(moving=True)
-        entity = current_entity(self._source, self._snapshot, self._index)
+        entity = current_entity(self._source, self._snapshot, self._index, keep_team=True)
         return None if entity is None else self._open(entity)
 
     def section(self, node):
@@ -224,6 +228,7 @@ class EditorSession:
             return None
         shot = self._read(self._history[target])
         self._grid = None
+        self._displayed = shot
         self._cursor = target
         return shot
 
@@ -234,7 +239,9 @@ class EditorSession:
         return self._move(1)
 
     def links(self):
-        shot = self.card()
+        return self._links(self.card())
+
+    def _links(self, shot):
         v = self.active
         idx = self._index
         links = {}
@@ -267,9 +274,14 @@ class EditorSession:
 
     def follow(self, name):
         self._check(moving=True)
-        target = self.links().get(name)
+        visit = self.active
+        if not visit:
+            raise LoadError("Nenhuma ficha aberta")
+        target = self._links(self._displayed).get(name)
         if target is None:
             raise ValueError("Vínculo indisponível")
+        if self._links(self._read(visit)).get(name) is not target:
+            raise LoadError("Destino mudou. Atualize os vínculos")
         return self._open(target)
 
     def _roster(self):
@@ -307,7 +319,7 @@ class EditorSession:
         v = self.active
         if not v or panel not in PANELS.get(v.node, ()):
             raise LoadError("Painel incompatível com a seção")
-        self.card()
+        self._read(v)
         target = v.team if panel == "equipe" else v.entity
         if target is None:
             raise LoadError("Selecione a equipe")
@@ -316,7 +328,20 @@ class EditorSession:
     def prepare(self, panel, *, slot=None, **values):
         self._check(moving=True)
         key = self._target(panel)
-        self._plan = self._edit.prepare(panel, key, slot=slot, **values)
+        expected = None
+        if panel == "classificacao":
+            shot = self._displayed
+            if type(slot) is not int or not 0 <= slot < len(shot.standings):
+                raise ValueError("Linha inválida")
+            row = shot.standings[slot]
+            if not row.team or not row.owner:
+                raise LoadError("Equipe não identificada na linha exibida")
+            expected = identity(shot.league) + identity(row.team) + identity(row.owner)
+        plan = self._edit.prepare(panel, key, slot=slot, **values)
+        if expected is not None and plan.identity != expected:
+            self._edit.cancel(plan)
+            raise LoadError("Equipe da linha mudou. Atualize a classificação")
+        self._plan = plan
         return self._plan
 
     def cancel(self, plan):

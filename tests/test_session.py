@@ -262,3 +262,95 @@ class SessionTests(TestCase):
                     self.assertEqual(s.verify(result.receipt()), ())
                     self.assertTrue(s.save(s.restore_plan(result)).ok)
                     self.assertEqual(self.mem.data, before)
+
+    def test_current_team_context(self):
+        for s in self.builds():
+            for ptr, team, owner in ((T, 501, "clube"), (fixture.SENIOR, 503, "nacao")):
+                self.mem.put(self.mem.screen, ptr)
+                s.open_current()
+                self.assertEqual(s.active.entity.kind, owner)
+                self.assertEqual(s.active.team.id, team)
+                s.section("clubPlayers")
+                self.assertEqual(s.add_roster(0)[0].id, 11)
+
+    def swap_rows(self):
+        m = self.mem.data
+        a = fixture.TABLE
+        for i in range(80):
+            m[a+i], m[a+80+i] = m[a+80+i], m[a+i]
+
+    def test_changed_standing_before_click(self):
+        for s in self.builds():
+            self.mem.put(self.mem.screen, fixture.L)
+            s.open_current()
+            self.assertEqual(s.links()["equipe:0"].id, 501)
+            history = s.history
+            self.swap_rows()
+            with self.assertRaises(LoadError):
+                s.follow("equipe:0")
+            self.assertEqual(s.history, history)
+            self.assertEqual(s.links()["equipe:0"].id, 503)
+            s.follow("equipe:0")
+            self.assertEqual(s.active.team.id, 503)
+
+    def test_changed_standing_before_plan(self):
+        for s in self.builds():
+            s.search(11, "liga")
+            s.add(0)
+            s.open_item(0)
+            self.swap_rows()
+            with self.assertRaises(LoadError):
+                s.prepare("classificacao", slot=0, points=-3)
+            self.assertFalse(self.calls)
+            self.assertEqual(s.card().standings[0].team.id, 503)
+            plan = s.prepare("classificacao", slot=0, points=-3)
+            self.swap_rows()
+            self.assertFalse(s.save(plan).ok)
+            self.assertFalse(self.calls)
+
+    def test_change_during_prepare(self):
+        for s in self.builds():
+            self.mem.put(self.mem.screen, fixture.L)
+            s.open_current()
+            prepare = s._edit.prepare
+
+            def changed(*args, **kwargs):
+                self.swap_rows()
+                return prepare(*args, **kwargs)
+
+            with patch.object(s._edit, "prepare", side_effect=changed):
+                with self.assertRaises(LoadError):
+                    s.prepare("classificacao", slot=0, points=-3)
+            self.assertFalse(self.calls)
+            s.card()
+            s.cancel(s.prepare("classificacao", slot=0, points=-3))
+
+    def test_list_changes_do_not_retarget_pending_plan(self):
+        for s in self.builds():
+            s.open_current()
+            plan = s.prepare("jogador", fitness=9000)
+            s.clear()
+            s.search(12, "jogador")
+            s.add(0)
+            with self.assertRaises(LoadError):
+                s.open_item(0)
+            result = s.save(plan)
+            self.assertTrue(result.ok, result)
+            self.assertEqual(s.open_item(0).player.info.fitness, 9700)
+            self.assertEqual(s.back().player.info.fitness, 9000)
+            s.reload()
+            s.open_current()
+            with self.assertRaises(LoadError):
+                s.restore_plan(result)
+            self.assertEqual(len(self.calls), 1)
+
+    def test_failed_reload_closes_session(self):
+        for s in self.builds():
+            s.open_current()
+            with patch("src.fm2008.session.build_index", side_effect=LoadError("falha")):
+                with self.assertRaises(LoadError):
+                    s.reload()
+            for action in (s.card, s.back, s.reload, s.open_current):
+                with self.assertRaises(LoadError):
+                    action()
+            self.assertFalse(self.calls)
