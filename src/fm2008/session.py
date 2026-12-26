@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from typing import Optional
 
+from .batch import BatchResult
 from .club import ClubSnapshot
 from .editing import EditSession
 from .entities import build_index, current_entity
@@ -67,6 +68,7 @@ class EditorSession:
         self._reset()
 
     def _reset(self):
+        self._donor, self._targets = None, ()
         self._results = self._items = ()
         self._history = []
         self._displayed = None
@@ -355,10 +357,24 @@ class EditorSession:
             raise LoadError("Plano inativo")
         result = self._edit.save(plan)
         self._plan = None
+        if isinstance(result, BatchResult) and result.reindex:
+            # As chaves textuais do índice anterior já não representam a partida.
+            self._reset()
+            try:
+                index = build_index(self._source, self._snapshot)
+                self._edit._reindex(index, keep_batch=True)
+                self._index = index
+            except Exception as exc:
+                from dataclasses import replace
+                self.close()
+                return replace(result, error=f"{result.error or ''} Falha de reindexação: {exc}")
         return result
 
     def restore_plan(self, result):
         self._check(moving=True)
+        if isinstance(result, BatchResult):
+            self._plan = self._edit.restore_plan(result)
+            return self._plan
         if self._target(result.plan.panel) != result.plan.key:
             raise LoadError("Restauração de outra ficha")
         self._plan = self._edit.restore_plan(result)
@@ -367,3 +383,66 @@ class EditorSession:
     def verify(self, receipt):
         self._check()
         return self._edit.verify(receipt)
+
+    @property
+    def clone_list(self):
+        self._check()
+        return self._donor, self._targets
+
+    def select_source(self):
+        self._check(moving=True)
+        v = self.active
+        if not v or v.node != "cloneCenter":
+            raise LoadError("Abra cloneCenter na ficha de um jogador")
+        self.card()
+        if self._donor is not v.entity:
+            self._donor, self._targets = v.entity, ()
+        return self._donor
+
+    def add_targets(self, *positions):
+        self._check(moving=True)
+        if self._donor is None:
+            raise LoadError("Escolha a origem")
+        targets = list(self._targets)
+        for pos in positions:
+            entity = self._unique(_row(self._items, pos))
+            if entity.kind != "jogador" or entity is self._donor:
+                raise ValueError("Destino inválido")
+            if entity not in targets:
+                targets.append(entity)
+        self._targets = tuple(targets)
+        return self._targets
+
+    def remove_target(self, position):
+        self._check(moving=True)
+        entity = _row(self._targets, position)
+        self._targets = tuple(e for e in self._targets if e is not entity)
+        return entity
+
+    def clear_clone(self):
+        self._check(moving=True)
+        self._donor, self._targets = None, ()
+
+    def prepare_clone(self, *, exclude=(), extra_info=False):
+        self._check(moving=True)
+        v = self.active
+        if not v or v.node != "cloneCenter" or v.entity is not self._donor:
+            raise LoadError("Volte à central da origem selecionada")
+        self._plan = self._edit._prepare_batch("clone", source=self._donor,
+                                               targets=self._targets, excluded=exclude,
+                                               extra=extra_info)
+        return self._plan
+
+    def prepare_squad(self, action):
+        self._check(moving=True)
+        v = self.active
+        if (not v or v.node != "clubPlayers" or not v.team or v.team.role != "clube"
+                or action not in ("heal", "unban", "recover", "inspire")):
+            raise LoadError("Escolha uma equipe de clube e uma operação coletiva")
+        self._plan = self._edit._prepare_batch(action, team=v.team, grid=self._grid)
+        return self._plan
+
+    def verify_batch(self, receipt):
+        from .batch import verify_batch
+        self._check()
+        return verify_batch(self._source, self._index, receipt)

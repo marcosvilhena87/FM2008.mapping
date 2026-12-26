@@ -74,12 +74,21 @@ class EditSession:
         self._pending = self._undo = None
         self._closed = False
 
-    def _reindex(self, index):
+    def _reindex(self, index, *, keep_batch=False):
         with self._lock:
             if self._closed or self._pending or index.snapshot.build != self._snapshot.build:
                 raise LoadError("Recarga incompatível")
             self._index, self._snapshot = index, index.snapshot
-            self._undo = None
+            if not keep_batch:
+                self._undo = None
+
+    def _prepare_batch(self, action, **options):
+        from .batch import compile_batch
+        with self._lock:
+            if self._closed or self._pending or self._index.snapshot is not self._snapshot:
+                raise LoadError("Sessão indisponível")
+            self._pending = compile_batch(self, action, **options)
+            return self._pending[0]
 
     def _capture(self, panel, key, slot):
         if self._closed or self._index.snapshot is not self._snapshot:
@@ -136,6 +145,9 @@ class EditSession:
 
     def save(self, plan):
         with self._lock:
+            from .batch import BatchPlan, apply_batch
+            if isinstance(plan, BatchPlan):
+                return apply_batch(self, plan)
             _, base, expected = self._active(plan)
             if self._writer is None:
                 raise LoadError("Sessão somente para leitura")
@@ -179,6 +191,9 @@ class EditSession:
         with self._lock:
             if self._pending or not self._undo or self._undo[0] is not result:
                 raise LoadError("Restauração indisponível")
+            from .batch import BatchResult, reverse_batch
+            if isinstance(result, BatchResult):
+                return reverse_batch(self, result)
             _, base, expected = self._undo
             p = result.plan
             self._check(p, base, expected)

@@ -1,5 +1,7 @@
 # Fase 03.8.5 · Seleção e operações coletivas
 
+A [Fase 11](lotes.md) integra as ações à sessão de edição. Este documento descreve as prévias da CLI.
+
 FM-053 a FM-055 cobrem a escolha do elenco, leitura, simulação local
 e conferência das diferenças por atleta. A persistência e a homologação
 no jogo estão pendentes.
