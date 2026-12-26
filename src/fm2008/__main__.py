@@ -7,7 +7,8 @@ from .relations import LABELS
 from .preferred_moves import LABELS as MOVES, PRESETS, PreferredMoves
 from .contracts import SQUAD, TRANSFER, LOAN
 from .personality import PERSONALITY
-from .player_info import RATES
+from .player_info import RATES, convert
+from .club import ClubSnapshot, TEAM_TYPES, STATUS, PRIMARY, BENEFITS
 from .positions import SHORTCUTS, shortcut_code
 from .player_attributes import PROFILES, GROUPS
 from .loader import LoadError, load
@@ -70,6 +71,38 @@ def display_squad(mem, index, club, team, action):
             print("  " + row.warning)
     if action:
         print(f"Jogadores com mudanças na prévia | {changed}")
+
+
+def display_club(shot, currency):
+    print(f"{shot.club.id} | {shot.long_name} ({shot.club.short}) | {shot.nation}")
+    print("Regime", STATUS.get(shot.status, shot.status), "| Moral", shot.morale,
+          "| Instalações", shot.facilities, "| Base", shot.youth, "| Academia", shot.academy)
+    print("Público mínimo, médio e máximo", shot.minimum, shot.average, shot.maximum)
+    if shot.finances:
+        f = shot.finances
+        values = f.amounts(currency)
+        print(f"{currency} | Caixa {values['cash']} | Transferências {values['transfer_budget']}"
+              f" | Restante {values['remaining']} | Disponível {f.percentage}%"
+              f" | Folha {values['wage_used']} de {values['wage_budget']}")
+    else:
+        print("Finanças ausentes" if not shot.finance_ptr else
+              f"Finanças com marcador incompatível {shot.finance_tag:#x}")
+    for team in shot.teams:
+        c = team.choice
+        print(f"Equipe {c.team.id} | {TEAM_TYPES.get(c.team_type, c.team_type)}"
+              f" | Elenco {c.count} | Liga {team.league or '—'}"
+              f" | Última posição {team.last_position} | Reputação {team.reputation}")
+        s = team.stadium
+        if s:
+            print(f"Estádio {s.name} | Capacidade {s.capacity} | Assentos {s.seating}"
+                  f" | Uso {s.used} | Expansão {s.expansion} | Campo {s.length} × {s.width}")
+        else:
+            print("Sem estádio")
+    for a in shot.affiliations:
+        print(f"Principal {a.main.short} ({a.main.id}) | Afiliado {a.other.short} ({a.other.id})"
+              f" | Início {a.start or (a.year, a.day)} | Anual {convert(a.payment, currency)} {currency}"
+              f" | Benefício {PRIMARY.get(a.primary, a.primary)} | Máscara {a.mask:#010x}",
+              ", ".join(BENEFITS[b] for b in a.benefits))
 
 
 def display_staff(shot, args):
@@ -336,6 +369,7 @@ def main(argv=None):
     parser.add_argument("--campo", choices=("nome", "sobrenome", "apelido"))
     parser.add_argument("--atual", action="store_true", help="Resolver a tela atual")
     subject = parser.add_mutually_exclusive_group()
+    subject.add_argument("--clube", type=int, metavar="ID", help="Consultar clube e equipes por ID do clube")
     subject.add_argument("--staff", type=int, metavar="ID", help="Consultar membro da comissão")
     subject.add_argument(
         "--player",
@@ -445,8 +479,8 @@ def main(argv=None):
         no_subject or args.resumido
     ):
         parser.error("Atributos exigem --player ou --staff sem --resumido")
-    if args.moeda and no_subject:
-        parser.error("--moeda requer --player ou --staff")
+    if args.moeda and no_subject and args.clube is None:
+        parser.error("--moeda requer --player ou --staff ou --clube")
     if args.resumido and args.player is None:
         parser.error("--resumido requer --player")
     if (args.tipo or args.campo) and not args.buscar:
@@ -455,7 +489,7 @@ def main(argv=None):
         parser.error("--campo requer jogador ou comissão")
     try:
         with game() as (mem, version, private):
-            searching = bool(args.staff is not None or args.elenco is not None or args.buscar or args.atual or args.player is not None)
+            searching = bool(args.clube is not None or args.staff is not None or args.elenco is not None or args.buscar or args.atual or args.player is not None)
             result = load(
                 mem,
                 version,
@@ -475,6 +509,12 @@ def main(argv=None):
                     f"Índice parcial. {len(index.issues)} falhas. Primeira ocorrência {index.issues[0]}",
                     file=sys.stderr,
                 )
+            if args.clube is not None:
+                club = ClubSnapshot.from_id(mem, index, args.clube)
+                try:
+                    display_club(club, args.moeda or "GBP")
+                except OverflowError as exc:
+                    raise SystemExit(f"{exc}. Consulte em GBP.") from None
             if args.elenco is not None:
                 display_squad(mem, index, args.elenco, args.equipe, args.operacao)
             if args.staff is not None:

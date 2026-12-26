@@ -113,6 +113,15 @@ class SquadSnapshot:
         mem.verify()
         return cls(choice, pointers, tuple(players), tuple(warnings))
 
+    def selection(self, row=None):
+        """RIDs 1142–1143. A linha corresponde à grade de jogadores resolvidos."""
+        rows = tuple(p.identity for p in self.players if p is not None)
+        if row is None:
+            return rows
+        if type(row) is not int or not 0 <= row < len(rows):
+            raise IndexError("Linha de jogador inválida")
+        return (rows[row],)
+
     def preview(self, action):
         results = preview_squad(self.players, action)
         return tuple(replace(row, warning=warning) if warning else row

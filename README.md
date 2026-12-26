@@ -2,10 +2,13 @@
 
 Reconstrução modernizada do editor FMRTE 2008 para Football Manager 2008. O objetivo é preservar os comportamentos observáveis por versão e identificar separadamente cada extensão.
 
+**Club e Team** — Consulte `py -3 -m src.fm2008 --buscar "Porto" --tipo clube` e use o ID do clube em `py -3 -m src.fm2008 --clube 77 --moeda EUR`. A ficha reúne as equipes, os estádios, as finanças e as filiações. O ID é ilustrativo. As prévias da API são locais.
+
 **Fase 04.1 · Auditoria da comissão técnica** — No Windows com uma partida aberta, use `py -3 -m src.fm2008 --buscar "João" --tipo comissao` e depois `py -3 -m src.fm2008 --staff 12345` com o ID encontrado. Requer Python 3.9+. A homologação no jogo permanece pendente.
 
 ## Guia do projeto
 
+- [Club, Team, finanças, estádios e filiações](docs/club.md)
 - [Comissão técnica, contratos e perfis](docs/staff.md)
 - [Auditoria final de Player e limites da validação](docs/player-final.md)
 - [Escolha da equipe e prévias coletivas](docs/squad.md)
