@@ -198,9 +198,8 @@ def _check_region(mem, address, size):
 
 
 @contextmanager
-def edit_game(*, writable=False):
+def _open_session(factory, writable):
     """Carrega uma sessão de edição. Apenas writable=True habilita gravação."""
-    from .editing import EditSession
     from .entities import build_index
 
     if type(writable) is not bool:
@@ -219,7 +218,7 @@ def edit_game(*, writable=False):
                 check(transfer(mem.handle, address, buffer, len(data), C.byref(count)))
                 return count.value
 
-        session = EditSession(mem, index, version, private, writer=writer)
+        session = factory(mem, index, version, private, writer=writer)
         try:
             yield session
         finally:
@@ -229,3 +228,15 @@ def edit_game(*, writable=False):
 def load_game(progress=lambda step, name: None):
     with game() as (memory, version, private):
         return load(memory, version, private, progress)
+
+
+def edit_game(*, writable=False):
+    """API de edição por painel, preservada para clientes existentes."""
+    from .editing import EditSession
+    return _open_session(EditSession, writable)
+
+
+def editor_game(*, writable=False):
+    """Sessão integrada, somente leitura por padrão."""
+    from .session import EditorSession
+    return _open_session(EditorSession, writable)

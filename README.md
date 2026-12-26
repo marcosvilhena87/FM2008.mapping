@@ -2,6 +2,8 @@
 
 Reconstrução modernizada do editor FMRTE 2008 para Football Manager 2008. O objetivo é preservar os comportamentos observáveis por versão e identificar separadamente cada extensão.
 
+**Fase 10 · [Sessão, seleção e navegação](docs/sessao.md)** — A pesquisa e os elencos alimentam a mesma lista. A ficha ativa determina o destino da edição.
+
 **Fase 09 · [Edição, salvamento e verificação](docs/edicao.md)** — A API prepara planos por entidade e compara os valores após gravar. A CLI continua em leitura. A escrita no Windows exige ativação explícita e ainda aguarda testes em partidas reais.
 
 **Fase 08 · [Auditoria dos 59 cenários e plano de consolidação](docs/auditoria-global.md)** — Consulte a [cobertura por funcionalidade](docs/cobertura.csv) e o [mapa de eventos](docs/eventos-cobertura.csv). A homologação em partida continua pendente.

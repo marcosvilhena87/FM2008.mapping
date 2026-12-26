@@ -74,6 +74,13 @@ class EditSession:
         self._pending = self._undo = None
         self._closed = False
 
+    def _reindex(self, index):
+        with self._lock:
+            if self._closed or self._pending or index.snapshot.build != self._snapshot.build:
+                raise LoadError("Recarga incompatível")
+            self._index, self._snapshot = index, index.snapshot
+            self._undo = None
+
     def _capture(self, panel, key, slot):
         if self._closed or self._index.snapshot is not self._snapshot:
             raise LoadError("Sessão encerrada ou índice substituído")

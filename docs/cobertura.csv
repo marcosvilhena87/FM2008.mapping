@@ -15,11 +15,11 @@ FM-013,Perfis de jogador,prévia,PlayerAttributes.profile,test_profiles,FM-035 F
 FM-014,Insatisfação,prévia,Contract.with_reasons,test_flags,FM-007,C,Motivos em memória local,Marcar e limpar preservando bits desconhecidos
 FM-015,Progresso e erros,consulta,load,test_four_builds,FM-001,A,Progresso e exceções sem barra de estado,"Interromper carga parcial e conferir erro, progresso e recuperação"
 FM-016,Salvar painel,parcial,EditSession.save,test_every_allowed_field_in_four_builds,FM-001 FM-015,B,API por painel com despacho entre abas e persistência em partida ainda pendentes,"Simular erro intermediário, impedir sucesso falso e conferir releitura"
-FM-017,Selecionar e limpar resultados,parcial,Selection,test_selection,FM-003,B,Seleção única sem lista acumulada,"Adicionar A e B, reabrir A e limpar ambas as listas"
+FM-017,Selecionar e limpar resultados,consulta,EditorSession.add,test_shared_list,FM-003,B,Lista compartilhada na API sem eventos de janela,"Adicionar A e B, reabrir A e limpar ambas as listas"
 FM-018,Seletor auxiliar,consulta,Selection,test_selection,FM-003,A,Seletor de API sem diálogo modal,Cancelar sem alterar alvo e confirmar um homônimo por identidade
-FM-019,Objeto atual do jogo,consulta,current_entity,test_builds_and_current,FM-003,A,Objeto atual sem comando de navegação,"Resolver mudança de tela, referência nula e tipo desconhecido"
-FM-020,Árvore e navegação,ausente,-,-,FM-017 FM-019,B,Sem árvore nem histórico de nós,"Testar anterior, próximo, extremos e invalidação após recarga"
-FM-021,Links de contexto,ausente,-,-,FM-020 FM-009 FM-010,B,Objetos resolvidos sem cabeçalho clicável,Abrir vínculos válidos e desabilitar destino ausente
+FM-019,Objeto atual do jogo,consulta,EditorSession.open_current,test_current_team_context,FM-003,A,Tela atual integrada sem acionamento pela janela,"Resolver mudança de tela, referência nula e tipo desconhecido"
+FM-020,Árvore e navegação,parcial,EditorSession.step,test_history,FM-017 FM-019,B,Nós e histórico na API sem árvore gráfica,"Testar anterior, próximo, extremos e invalidação após recarga"
+FM-021,Links de contexto,parcial,EditorSession.follow,test_links,FM-020 FM-009 FM-010,B,Destinos navegáveis sem cabeçalho gráfico,Abrir vínculos válidos e desabilitar destino ausente
 FM-022,Janela e bandeja,ausente,-,-,-,B,Sem ciclo da janela e bandeja,"Minimizar, restaurar e fechar sem sessão residual"
 FM-023,Página ajuda e erros,ausente,-,-,FM-022,B,Três destinos HTTP legados sem ação equivalente,"Simular cada comando, cancelamento e indisponibilidade sem acesso automático"
 FM-024,Idioma,ausente,-,-,FM-025,B,Rótulos isolados sem troca global de idioma,Alternar EN e PT e definir fallback para chaves ausentes
@@ -50,7 +50,7 @@ FM-048,Finanças de clube,prévia,Finances.preview,test_previews,FM-010 FM-026,C
 FM-049,Estrutura e público,prévia,ClubSnapshot.preview,test_previews,FM-010,C,Moral relida no original e escala ambígua,"Isolar moral, instalações, academia e públicos mínimo, médio e máximo"
 FM-050,Estádio,prévia,Stadium.preview,test_four_builds,FM-009 FM-010,C,Estádio pode ser compartilhado,Confirmar impacto entre clube e seleção e tratar estádio nulo
 FM-051,Benefícios de filiação,prévia,Affiliation.preview,test_multiple_links_and_shared_stadium,FM-011 FM-026 FM-027,C,Benefícios por vínculo sem interface,"Editar taxa, data e sinalizadores sem afetar outra filiação"
-FM-052,Elenco por equipe,parcial,SquadSnapshot.selection,test_selection_and_cli,FM-010 FM-004 FM-017,C,Retorna uma linha ou todas sem inserir na lista da sessão,Comparar seleção e inclusão de todos com linhas não resolvidas
+FM-052,Elenco por equipe,consulta,EditorSession.add_roster,test_roster,FM-010 FM-004 FM-017,C,Elenco integrado sem grade gráfica,Comparar seleção e inclusão de todos com linhas não resolvidas
 FM-053,Curar elenco,prévia,SquadSnapshot.preview,test_four_builds_and_singleton,FM-052 FM-032 FM-030,D,Prévia inclui último jogador omitido no legado,"Verificar primeiro, último e elenco unitário sem trocar posições"
 FM-054,Remover suspensões,prévia,SquadSnapshot.preview,test_four_builds_and_singleton,FM-052 FM-033,D,Prévia sem execução coletiva real,"Testar elenco vazio, unitário e parcial preservando lesões"
 FM-055,Inspirar equipe,prévia,SquadSnapshot.preview,test_no_contract_and_unknown_flag,FM-052 FM-014 FM-030,D,Inspiração sem contrato e moral exigem comparação,Auditar resultado por atleta incluindo ausência de contrato

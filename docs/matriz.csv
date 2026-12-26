@@ -15,11 +15,11 @@ FM-013,Perfis de jogador,estatica,XML:btnPlayerLegend XML:btnPlayerPoor RID:1123
 FM-014,Insatisfação,estatica,XML:btnClearUnhappy XML:2001 RID:269 RID:275 RID:276 RID:271 RID:272 RID:274 RID:281,Conferir efeito sobre motivos simultâneos em cópia,implementado,src/fm2008/contracts.py,tests/test_contracts.py
 FM-015,Progresso e erros,estatica,RID:133 RID:134 RID:135 RID:136 RID:137 RID:583 RID:611,Comparar fim da carga e falha antes de liberar edição,implementado,src/fm2008/loader.py,tests/test_loader.py
 FM-016,Salvar painel,estatica,RID:131 RID:5,Alterar duas telas e conferir qual persiste ao salvar,implementado,src/fm2008/editing.py,tests/test_editing.py
-FM-017,Selecionar e limpar resultados,estatica,RID:108 RID:166 RID:167,Selecionar dois resultados e conferir ambas as listas após limpar,implementado,src/fm2008/search.py,tests/test_search.py
+FM-017,Selecionar e limpar resultados,estatica,RID:108 RID:166 RID:167,Selecionar dois resultados e conferir ambas as listas após limpar,implementado,src/fm2008/session.py,tests/test_session.py
 FM-018,Seletor auxiliar,estatica,RID:484 RID:485 RID:486 RID:495 RID:496 RID:513 RID:514 RID:777 RID:778 RID:779,Pesquisar nação por ID e nome e comparar aceitar com cancelar,implementado,src/fm2008/search.py,tests/test_search.py
-FM-019,Objeto atual do jogo,estatica,RID:169 RID:1098 RID:297 RID:515 RID:773 RID:781 RID:1003 RID:1005,Alternar jogador equipe nação e liga no jogo e consultar a tela atual,implementado,src/fm2008/entities.py,tests/test_search.py
-FM-020,Árvore e navegação,estatica,RID:109 RID:110 RID:116 RID:170 RID:171,Testar extremos da árvore e troca de entidade na mesma seção,pendente,-,-
-FM-021,Links de contexto,estatica,RID:1090 RID:1091 RID:1092,Comparar cabeçalho com e sem clube nação ou liga,pendente,-,-
+FM-019,Objeto atual do jogo,estatica,RID:169 RID:1098 RID:297 RID:515 RID:773 RID:781 RID:1003 RID:1005,Alternar jogador equipe nação e liga no jogo e consultar a tela atual,implementado,src/fm2008/session.py,tests/test_session.py
+FM-020,Árvore e navegação,estatica,RID:109 RID:110 RID:116 RID:170 RID:171,Testar extremos da árvore e troca de entidade na mesma seção,implementado,src/fm2008/session.py,tests/test_session.py
+FM-021,Links de contexto,estatica,RID:1090 RID:1091 RID:1092,Comparar cabeçalho com e sem clube nação ou liga,implementado,src/fm2008/session.py,tests/test_session.py
 FM-022,Janela e bandeja,estatica,RID:138 RID:142 RID:147 RID:165,Mover minimizar restaurar e fechar,pendente,-,-
 FM-023,Página ajuda e erros,estatica,RID:172 RID:173 RID:174,Inspecionar os três destinos sem abrir páginas externas,pendente,-,-
 FM-024,Idioma,estatica,RID:66 RID:115 RID:168,Trocar idioma e verificar controles e chaves ausentes,pendente,-,-
@@ -50,7 +50,7 @@ FM-048,Finanças de clube,estatica,RID:578 RID:1023 RID:1022 RID:1024 RID:1093 R
 FM-049,Estrutura e público,estatica,RID:577 RID:1054 RID:563 RID:572 RID:573 RID:576 RID:578 RID:1053,Conferir instalações base moral status profissional e públicos (leitura e simulação local),implementado,src/fm2008/club.py,tests/test_club.py
 FM-050,Estádio,estatica,RID:577 RID:1161 RID:1076 RID:1053 RID:1075,Comparar capacidade assentos expansão uso e dimensões (leitura e simulação local),implementado,src/fm2008/club.py,tests/test_club.py
 FM-051,Benefícios de filiação,estatica,RID:218 RID:219 RID:223 RID:224 RID:1060 RID:215 RID:217 RID:220 RID:221 RID:1057 RID:1059,Conferir benefício principal adicionais data e pagamento (leitura e simulação local),implementado,src/fm2008/club.py,tests/test_club.py
-FM-052,Elenco por equipe,estatica,RID:1138 RID:1141 RID:1142 RID:1143 RID:1053 RID:1078,Alternar equipe e comparar duplo clique com inclusão coletiva (leitura e simulação local),implementado,src/fm2008/squad.py,tests/test_club.py
+FM-052,Elenco por equipe,estatica,RID:1138 RID:1141 RID:1142 RID:1143 RID:1053 RID:1078,Alternar equipe e comparar duplo clique com inclusão coletiva (leitura e simulação local),implementado,src/fm2008/session.py,tests/test_session.py
 FM-053,Curar elenco,estatica,RID:787 RID:1052 RID:1053 RID:1078 RID:1138 RID:1141 RID:1144 RID:749,Conferir remoção da lesão e isolamento da outra equipe (prévia local e persistência pendente),implementado,src/fm2008/squad.py,tests/test_squad.py
 FM-054,Remover suspensões,estatica,RID:787 RID:1052 RID:1053 RID:1078 RID:1138 RID:1141 RID:1145 RID:749,Comparar suspensos e não suspensos na equipe selecionada (prévia local e persistência pendente),implementado,src/fm2008/squad.py,tests/test_squad.py
 FM-055,Inspirar equipe,estatica,RID:787 RID:1052 RID:1053 RID:1078 RID:1138 RID:1141 RID:1146 RID:749,Conferir cinco valores e casos sem contrato (prévia local e persistência pendente),implementado,src/fm2008/squad.py,tests/test_squad.py

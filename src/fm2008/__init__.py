@@ -24,7 +24,10 @@ from .league import LeagueSnapshot, Standing
 
 from .editing import Change, EditPlan, EditSession, SaveResult
 
+from .session import EditorSession, Visit
+
 __all__ = [
+    "EditorSession", "Visit",
     "Change", "EditPlan", "EditSession", "SaveResult",
     "LeagueSnapshot", "Standing",
     "NationSnapshot", "NationalTeam", "NationalSlot",
