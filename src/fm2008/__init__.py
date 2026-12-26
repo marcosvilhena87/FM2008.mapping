@@ -18,7 +18,10 @@ from .squad import SquadSnapshot, TeamChoice, list_teams
 
 from .club import ClubSnapshot, TeamSnapshot, ClubLink, Affiliation, Stadium, Finances
 
+from .nation import NationSnapshot, NationalTeam, NationalSlot
+
 __all__ = [
+    "NationSnapshot", "NationalTeam", "NationalSlot",
     "ClubSnapshot", "TeamSnapshot", "ClubLink", "Affiliation", "Stadium", "Finances",
     "StaffSnapshot",
     "StaffInfo",

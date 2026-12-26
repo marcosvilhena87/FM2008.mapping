@@ -2,6 +2,7 @@ from argparse import ArgumentParser
 import sys
 from .player import PlayerSnapshot
 from .staff import StaffSnapshot
+from .nation import NationSnapshot, DEVELOPMENT, EU, IMPORTANCE
 from .squad import SquadSnapshot, list_teams
 from .relations import LABELS
 from .preferred_moves import LABELS as MOVES, PRESETS, PreferredMoves
@@ -73,6 +74,34 @@ def display_squad(mem, index, club, team, action):
         print(f"Jogadores com mudanças na prévia | {changed}")
 
 
+def display_stadium(s):
+    if s:
+        print(f"Estádio {s.name} | Capacidade {s.capacity} | Assentos {s.seating}"
+              f" | Uso {s.used} | Expansão {s.expansion} | Campo {s.length} × {s.width}")
+    else:
+        print("Sem estádio")
+
+
+def display_nation(shot):
+    def label(value, options):
+        name = options[value - 1] if 1 <= value <= len(options) else "Sem opção conhecida"
+        return f"{value} ({name})"
+
+    print(f"País {shot.nation.id} | {shot.nation.name} | Reputação {shot.reputation}")
+    print(f"Desenvolvimento {label(shot.development, DEVELOPMENT)}"
+          f" | UE {label(shot.eu_member, EU)} | Importância {label(shot.importance, IMPORTANCE)}")
+    print(f"Fator econômico {shot.economic_factor} | Padrão das ligas {shot.league_standard}")
+    if not shot.teams:
+        print("Sem seleção vinculada")
+    for team in shot.teams:
+        marker = " | Selecionada" if team is shot.selected else ""
+        print(f"Seleção {team.entity.id} | Tipo {team.team_type} | Vagas {len(team.roster)}{marker}")
+        display_stadium(team.stadium)
+        for i, slot in enumerate(team.roster):
+            player = slot.player
+            print(f"[{i}]", f"{player.id} | {player.name}" if player else slot.warning)
+
+
 def display_club(shot, currency):
     print(f"{shot.club.id} | {shot.long_name} ({shot.club.short}) | {shot.nation}")
     print("Regime", STATUS.get(shot.status, shot.status), "| Moral", shot.morale,
@@ -92,12 +121,7 @@ def display_club(shot, currency):
         print(f"Equipe {c.team.id} | {TEAM_TYPES.get(c.team_type, c.team_type)}"
               f" | Elenco {c.count} | Liga {team.league or '—'}"
               f" | Última posição {team.last_position} | Reputação {team.reputation}")
-        s = team.stadium
-        if s:
-            print(f"Estádio {s.name} | Capacidade {s.capacity} | Assentos {s.seating}"
-                  f" | Uso {s.used} | Expansão {s.expansion} | Campo {s.length} × {s.width}")
-        else:
-            print("Sem estádio")
+        display_stadium(team.stadium)
     for a in shot.affiliations:
         print(f"Principal {a.main.short} ({a.main.id}) | Afiliado {a.other.short} ({a.other.id})"
               f" | Início {a.start or (a.year, a.day)} | Anual {convert(a.payment, currency)} {currency}"
@@ -369,6 +393,8 @@ def main(argv=None):
     parser.add_argument("--campo", choices=("nome", "sobrenome", "apelido"))
     parser.add_argument("--atual", action="store_true", help="Resolver a tela atual")
     subject = parser.add_mutually_exclusive_group()
+    subject.add_argument("--nacao", type=int, metavar="ID", help="Consultar país pelo ID nacional")
+    subject.add_argument("--selecao", type=int, metavar="ID", help="Abrir país pelo ID da seleção")
     subject.add_argument("--clube", type=int, metavar="ID", help="Consultar clube e equipes por ID do clube")
     subject.add_argument("--staff", type=int, metavar="ID", help="Consultar membro da comissão")
     subject.add_argument(
@@ -489,7 +515,8 @@ def main(argv=None):
         parser.error("--campo requer jogador ou comissão")
     try:
         with game() as (mem, version, private):
-            searching = bool(args.clube is not None or args.staff is not None or args.elenco is not None or args.buscar or args.atual or args.player is not None)
+            searching = bool(args.buscar or args.atual or any(value is not None for value in (
+                args.nacao, args.selecao, args.clube, args.staff, args.elenco, args.player)))
             result = load(
                 mem,
                 version,
@@ -509,6 +536,10 @@ def main(argv=None):
                     f"Índice parcial. {len(index.issues)} falhas. Primeira ocorrência {index.issues[0]}",
                     file=sys.stderr,
                 )
+            if args.nacao is not None:
+                display_nation(NationSnapshot.from_id(mem, index, args.nacao))
+            if args.selecao is not None:
+                display_nation(NationSnapshot.from_team_id(mem, index, args.selecao))
             if args.clube is not None:
                 club = ClubSnapshot.from_id(mem, index, args.clube)
                 try:

@@ -19,7 +19,7 @@ F, S, A = 0xD3000, 0xD4000, 0xD5000
 D, U = 0xD6000, 0xD7000
 
 
-class ClubTests(TestCase):
+class ClubFixture:
     def prepare(self, case=CASES[-1]):
         m = self.m = StaffMatch(case)
         m.put(C + 104, 0xD0000)
@@ -75,6 +75,8 @@ class ClubTests(TestCase):
     def read(self):
         return ClubSnapshot.from_id(self.m, self.index, 77)
 
+
+class ClubTests(ClubFixture, TestCase):
     def test_four_builds(self):
         for case in CASES:
             with self.subTest(case=case):
