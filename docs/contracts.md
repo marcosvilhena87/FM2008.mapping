@@ -49,7 +49,7 @@ Deslocamentos decimais a partir do contrato individual. Os 14 pares de acessores
 | C03 | 358 getClubPointer retorna Zero incondicionalmente. A interface 279 usa cPointer diretamente. Não se identificou chamada direta a 358. | clubs usa o ponteiro +8 e o índice da captura. Retorna todos os candidatos. A CLI prefere o nome completo quando há um único clube, senão mostra o ponteiro. |
 | C04 | 368 soma quatro ao descritor mesmo se for nulo. O marcador divergente resulta em ausência de empréstimo. | Interromper a cadeia no nulo. Conferir novamente descritor, vínculos, pessoa, clube e tipo antes de aceitar a leitura. A conferência não garante uma captura atômica. |
 | C05 | 282 começa com 4 e 0. Valores isolados 0, 2 ou 64 terminam na mesma seleção padrão. O evento 284 pode substituir o byte durante a troca da seleção. | statuses retorna None para combinações não canônicas. Preservar o byte até edição explícita. preview_original_statuses expõe a seleção antiga. |
-| C06 | 357 e 364 descartam os resultados das gravações, conforme A10 da auditoria geral. | A API trabalha com cópias imutáveis, sem escrita no processo. |
+| C06 | 357 e 364 descartam os resultados das gravações, conforme A10 da auditoria geral. | A API de contratos trabalha com cópias imutáveis, sem escrita no processo. |
 | C07 | 39 das 64 entradas têm texto idêntico nos XML inglês e português. Há também traduções parciais. | Preservar ambos no índice. A CLI identifica os motivos pelas chaves originais. |
 | C08 | A reconstrução anterior exibia somente presença dos contratos. | Ficha detalhada apresenta valores, vigência, clube, estados e motivos. A API compartilha somente os campos comuns, evitando aplicar bônus do principal ao empréstimo. |
 

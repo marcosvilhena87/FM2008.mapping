@@ -39,7 +39,7 @@ As duas versões 8.0.2 compartilham os quatro localizadores. Os três identifica
 ## Diferenças deliberadas e limites
 
 - O original pode assumir um perfil após aviso. Aqui uma combinação desconhecida interrompe a operação. A grafia 8.0.0 é aceita como equivalente de 8.0.
-- O adaptador aceita somente uma instância visível. Solicita apenas consulta e leitura. Não usa privilégios de depuração.
+- O adaptador aceita somente uma instância visível. A carga comum solicita apenas consulta e leitura. A [sessão de edição](edicao.md) permite optar pela gravação. Nenhum caminho usa privilégios de depuração.
 - A busca é síncrona. As regiões são processadas em blocos de até 1 MiB, preservando marcadores entre blocos contíguos. Dois descritores válidos distintos para o mesmo grupo interrompem a carga.
 - O limite defensivo de dois milhões de posições por grupo é uma escolha desta implementação. Vetores vazios, inteiramente nulos ou truncados falham. A releitura dos cabeçalhos detecta troca de vetor ou tamanho, mas não alterações internas que conservem ambos.
 - A versão original inclui rotinas independentes de clubes e nações sem chamada direta em 585. Elas não são tratadas como grupos adicionais.

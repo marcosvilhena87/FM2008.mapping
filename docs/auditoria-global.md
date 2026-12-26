@@ -1,5 +1,7 @@
 # Fase 08 · Preservação funcional do FMRTE 2008
 
+Para a implementação posterior de FM-016, consulte a [fase 09](edicao.md). As contagens abaixo são históricas.
+
 **A reconstrução permite consultar dados e simular edições. A preservação integral permanece em aberto.** O primeiro fluxo a completar é pesquisar dois jogadores, alternar entre eles, editar um painel e provar que somente a alteração pretendida persistiu. Sem esse fluxo, um teste de conversão ou uma cópia local correta pode esconder falhas de seleção, endereço ou gravação.
 
 Base auditada [e72efa0](https://github.com/marcosvilhena87/FM2008.mapping/tree/e72efa0b69c4c6ebd3e5d2012ad0365c2bbea7d3), após o PR #6. Referência [FMRTE2008 cac57ca](https://github.com/marcosvilhena87/FMRTE2008/tree/cac57cad924126c40d4a7afdcc79fb1e4ffe22de). SHA-256 do FMRTE.exe `e7ba25394eb1f69fc73814a4cbe198a45a5681670f7472a07d9ba9f2a0b3fb07`. O executável foi lido como dados. Não houve execução do editor nem acesso a uma partida.

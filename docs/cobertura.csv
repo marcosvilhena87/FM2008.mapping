@@ -14,7 +14,7 @@ FM-012,Ajustes de atributos,prévia,PlayerAttributes.adjust,test_steps,FM-035,C,
 FM-013,Perfis de jogador,prévia,PlayerAttributes.profile,test_profiles,FM-035 FM-029,C,CA e PA temporárias no fluxo original,Conferir cada perfil e documentar quais campos persistem
 FM-014,Insatisfação,prévia,Contract.with_reasons,test_flags,FM-007,C,Motivos em memória local,Marcar e limpar preservando bits desconhecidos
 FM-015,Progresso e erros,consulta,load,test_four_builds,FM-001,A,Progresso e exceções sem barra de estado,"Interromper carga parcial e conferir erro, progresso e recuperação"
-FM-016,Salvar painel,ausente,-,-,FM-001 FM-015,B,Sem despacho do painel ativo nem escrita no processo,"Simular erro intermediário, impedir sucesso falso e conferir releitura"
+FM-016,Salvar painel,parcial,EditSession.save,test_every_allowed_field_in_four_builds,FM-001 FM-015,B,API por painel com despacho entre abas e persistência em partida ainda pendentes,"Simular erro intermediário, impedir sucesso falso e conferir releitura"
 FM-017,Selecionar e limpar resultados,parcial,Selection,test_selection,FM-003,B,Seleção única sem lista acumulada,"Adicionar A e B, reabrir A e limpar ambas as listas"
 FM-018,Seletor auxiliar,consulta,Selection,test_selection,FM-003,A,Seletor de API sem diálogo modal,Cancelar sem alterar alvo e confirmar um homônimo por identidade
 FM-019,Objeto atual do jogo,consulta,current_entity,test_builds_and_current,FM-003,A,Objeto atual sem comando de navegação,"Resolver mudança de tela, referência nula e tipo desconhecido"
@@ -57,4 +57,4 @@ FM-055,Inspirar equipe,prévia,SquadSnapshot.preview,test_no_contract_and_unknow
 FM-056,Classificação da liga,prévia,LeagueSnapshot,test_seven_fields_roundtrip,FM-010 FM-009,C,Sete estatísticas locais sem prova de recálculo,"Reler linha de 80 bytes, pontos negativos e posição sem reordenar"
 FM-057,Lista de clonagem,ausente,-,-,FM-017 FM-004,D,Sem lista de origem e destino do Clone Center,"Adicionar, remover, trocar alvo e invalidar referências antigas"
 FM-058,Clonagem seletiva,ausente,-,-,FM-057 FM-016 FM-005 FM-006 FM-028 FM-029 FM-031 FM-034 FM-035,D,Cópia isolada de personalidade sem orquestração seletiva,Comparar cada opção e combinações preservando doador e grupos excluídos
-FM-059,Indicadores nacionais,prévia,NationSnapshot.preview_panel,test_panel_roundtrip,FM-009 FM-050,C,Indicadores locais sem releitura em partida,"Isolar ranking, pontos, reputação, economia, UE, importância, desenvolvimento e padrão"
+FM-059,Indicadores nacionais,prévia,NationSnapshot.preview_panel,test_panel_roundtrip,FM-009 FM-050,C,Indicadores locais sem releitura em partida,"Isolar reputação, economia, UE, importância, desenvolvimento e padrão. Ranking e pontos FIFA sem campo confirmado"
