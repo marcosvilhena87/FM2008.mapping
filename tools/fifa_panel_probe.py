@@ -8,8 +8,22 @@ RTTI MSVC via vftable[-1], CompleteObjectLocator +12 e TypeDescriptor +8.
 FIFA_RANKINGS_PANEL (0x9470e0) instala quatro tabelas virtuais e chama
 0x946f90 em 0x94713f com this+0x90. Destruição correspondente em 0x947068.
 O laço 0x947f52..0x947f92 compara 16 bits em painel+0x98. Conservamos
-o filtro de 32 bits de fifa.probe. Sem suporte a relocação. Investigar
-a chamada 0x947ff4 para 0x760eb0 com this+0x90 e repetir após recarga.
+o filtro de 32 bits de fifa.probe. Sem suporte a relocação. Evidência da execução Windows de ead418e,
+05/02/2007 no jogo: 284319744 bytes, 6 marcadores, 1 cabeçalho, 1 painel
+compatível (208 linhas), sem rejeições. A primeira falha segue sem causa
+determinada. Endereços de sessão não são usados para resolução.
+
+Correção da análise estática: 0x947fc0 pertence a FINANCE_HISTORY_PANEL
+(vftable 0x1557f94 +0x14). Descartar a pista 0x947ff4 -> 0x760eb0.
+FIFA_RANKINGS_PANEL (0x1557cf4 +0x14) -> 0x947240, evento 0x35,
+extrai 'mesg' e chama 0x760730 em 0x94728e com this+0x90.
+0x76074d/0x7607c5: resolução via 0xc2f6e0. 0x76075e pede 12 bytes
+por registro cliente, independentemente do espaçamento de 24 observado.
+Referência +0, leituras +4/+6/+8 via 0xf44cf0 (2 bytes, troca condicional
+de ordem). Comparador 0x7605f0 usa +6 com sinal em ordem decrescente.
+Isso corrobora posição/pontos/variação no cliente. +10 não identificado.
+Próxima etapa: rastrear o produtor da mensagem 0x35. A origem persistente
+e o formato no arquivo de partida continuam indeterminados.
 """
 import argparse
 import json
