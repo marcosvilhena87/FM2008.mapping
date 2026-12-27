@@ -93,7 +93,7 @@ class StaffSnapshot:
             skills = 0
             if entity.role == "jogador-tecnico":
                 skills = SkillsSnapshot.read_pointer(mem, p + LAYOUTS[build].hybrid_skills)
-            career = CoachCareer.read(mem, p, entity.role, personality, skills)
+            career = CoachCareer.read(mem, p, entity.role, personality, skills, index=index)
             contract, _ = read_contracts(mem, p, staff=True)
             clubs = contract.clubs(index) if contract else ()
             manager = relations = targets = None

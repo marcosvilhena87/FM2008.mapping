@@ -160,7 +160,7 @@ class Player:
                 extra["attributes"] = skills.attributes
             extra["personality"] = Personality.read(mem, person)
             if hybrid and include_coach:
-                coach = CoachCareer.read_hybrid(mem, person, skills, extra["personality"])
+                coach = CoachCareer.read_hybrid(mem, person, skills, extra["personality"], index=index)
             if diagnostic_loan:
                 extra["contract"], extra["loan"], loan_evidence = read_contracts_diagnostic(mem, p, staff=hybrid)
             else:

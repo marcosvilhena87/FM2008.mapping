@@ -104,3 +104,32 @@ class HybridTests(NationFixture, TestCase):
         self.m.put(0x33000, 0)
         self.m.put(0x42000+20, 12)
         self.assertFalse(self.capture().hybrid_players)
+
+    def test_native_technical_block(self):
+        from src.fm2008.player import PlayerSnapshot
+        from src.fm2008.staff import StaffSnapshot
+        from struct import unpack
+        # Valores sintéticos exceto o último Int16 e os bytes vizinhos relatados.
+        self.m.write(BASE+240, "9h", 6000, 5100, 3000, 99, 140, 1042, 1042, 0, 15136)
+        self.assertEqual(unpack("<5h", self.m.read(BASE+248, 10)), (140, 1042, 1042, 0, 15136))
+        player = PlayerSnapshot.from_id(self.m, self.index, 14)
+        staff = StaffSnapshot.from_id(self.m, self.index, 14)
+        c = staff.career
+        self.assertEqual(c, player.coach)
+        self.assertEqual((c.home_rep, c.current_rep, c.world_rep, c.ca, c.pa),
+                         (6000, 5100, 3000, 99, 140))
+        self.assertEqual(c.pointer, 0xc0000)
+        self.assertEqual(player.player.info.ca, 161)
+        self.m.put(BASE+232, 0)
+        for api in (PlayerSnapshot, StaffSnapshot):
+            self.assertRaises(LoadError, api.from_id, self.m, self.index, 14)
+
+    def test_career_probe(self):
+        from tools.hybrid_career_probe import report
+        self.m.write(BASE+240, "5h", 6000, 5100, 3000, 99, 140)
+        result = report(self.m, self.index)
+        self.assertEqual(result["errors"], 0)
+        self.assertEqual(result["hybrids"][0]["coach_pa"], 140)
+        self.assertEqual(result["hybrids"][0]["shared_differences"], [])
+        self.m.put(BASE+232, 0)
+        self.assertEqual(report(self.m, self.index)["errors"], 1)

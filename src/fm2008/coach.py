@@ -79,13 +79,23 @@ class CoachCareer:
     attributes: Optional[CoachAttributes]
 
     @classmethod
-    def read_hybrid(cls, mem, person, skills, personality):
+    def read_hybrid(cls, mem, person, skills, personality, *, index=None):
         return cls.read(mem, person, "jogador-tecnico", personality,
-                        skills.pointer if skills else 0)
+                        skills.pointer if skills else 0, index=index)
 
     @classmethod
-    def read(cls, mem, person, role, personality, skills_ptr=0):
+    def read(cls, mem, person, role, personality, skills_ptr=0, *, index=None):
         start_values, link, lower = CAREER_LAYOUT[role]
+        if (role == "jogador-tecnico" and index is not None
+                and index.snapshot.build.name == "v8_0_2v1"):
+            base = person - 292
+            link_record = index.hybrid_players.get(base)
+            if link_record is not None:
+                link_record.checked(mem, index)
+                # ACTUAL_NON_PLAYER em B+232. Cinco WORDs em +8..+16.
+                start_values = 232 + 8 - 292
+            elif base in index.snapshot.players[:-1]:
+                raise LoadError("Base híbrida sem vínculo validado")
         values = unpack("<5h", exact(mem, person + start_values, 10))
         ptr = word(mem, person + link)
         if not ptr:

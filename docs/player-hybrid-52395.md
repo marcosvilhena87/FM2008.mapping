@@ -40,7 +40,7 @@ como PERSON interpretaria conteúdo técnico como identidade.
 O vetor Persons usa P. O valor 0x015E9CDC (22977756) já consta em
 staff_types[1]. O papel jogador-tecnico identifica dupla carreira, sem
 presumir o cargo de treinador principal. A área técnica conhecida começa
-em P−44 (B+248) e a referência de atributos técnicos fica em P−16.
+em P−52 (B+240) e a referência de atributos técnicos fica em P−16.
 As leituras esportivas existentes recuperam B por P−292.
 
 O índice guarda em index.hybrid_players[B] uma ligação com a entidade
@@ -97,3 +97,23 @@ de equipes, entradas não mapeadas, referências nacionais sinalizadas
 ou ocorrências em issues. O resultado cobre identidade e presença em
 elenco nesta coleta. Fichas completas, gravação, persistência e demais
 builds não foram homologadas por este teste.
+
+## Carreira técnica da dupla função
+
+Em 05/03/2007, as consultas Player e Staff de Dorinel Munteanu (2882)
+mostraram CA/PA esportivas 117/122 e repetiram os cinco valores técnicos
+140, 1042, 1042, 0, 15136. Ambas usavam o mesmo leitor deslocado.
+O construtor de ACTUAL_NON_PLAYER (0xCE5BEB a 0xCE5BFB) inicializa
+cinco palavras entre +8 e +16. Em 0xCE4821 e 0xCE4827 são atribuídos
+80 e 200 às últimas duas. Em 0xCE5496 a 0xCE54A1 calcula-se a diferença
+entre o limite e a capacidade atual. A partir de +18 há campos de byte.
+
+A base técnica T é B+232, ou P−60. Assim, as três reputações usam
+P−52, P−50, P−48 e CA/PA usam P−46, P−44. O 140 da amostra ocupa
+a posição de PA. CA e reputações precisam de nova coleta. A leitura
+corrigida requer vínculo híbrido validado na 52395. Foram preservados
+os demais perfis, o ponteiro de atributos e as restrições de gravação.
+
+Execute py -3 -m tools.hybrid_career_probe para confrontar as duas APIs.
+O indicador review é uma triagem de faixa. A concordância das APIs não
+substitui uma referência externa. A sonda não modifica a partida.
