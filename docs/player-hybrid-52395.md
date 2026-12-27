@@ -176,3 +176,32 @@ errors e reviews em conjunto. A triagem reviews cobre divergências entre
 campos compartilhados, ausência de atributos e faixas de CA/PA técnicas.
 Ela não certifica contratos, saúde ou persistência. A quantidade de híbridos
 pode mudar entre partidas.
+
+## Reteste d986b45 em 05/03/2007
+
+Na saída do operador na 52395, os nove IDs da tabela anterior apresentaram
+os dois marcadores nativos em [P−244]+12 e [P−244]+24. Foram 18 correspondências
+nativas e nenhuma legada. A cadeia até as duas listas foi observada nos nove
+casos. A função dos bytes seguintes continua em investigação. Nenhuma
+divergência compartilhada, erro, revisão ou entrada sem mapeamento.
+As reputações local e atual coincidiram novamente nos nove casos.
+
+Sete contratos principais apontaram para Person e resolveram um único clube.
+A leitura não retornou contrato para 304138 (Carille) e 2014799 (Tikhonov).
+Na coleta anterior, o primeiro não apareceu em equipes e o segundo apareceu
+somente na seleção 791. A presença em seleção não estabelece contrato com clube.
+O empréstimo continua indeterminado em todos os casos.
+
+### Próxima coleta
+
+Com o jogo pausado, usar `py -3 -m tools.hybrid_medical_probe`. A amostra
+padrão inclui os primeiros 200 jogadores comuns indexados, ou todos se houver
+menos, e os híbridos vinculados. Cada chave de pairs_20_32 representa os bytes
+brutos +20/+32 em decimal. A coleta exibe até dois exemplos por par e agrega
+falhas de controles à parte. Para comparar casos conhecidos, usar
+`py -3 -m tools.hybrid_medical_probe --ids 3301242 315542` com os IDs reais
+escolhidos. Registrar na mesma data a condição exibida pelo jogo para cada
+ID, distinguindo lesão, suspensão por competição, ambas e nenhuma. Repetir
+após mudança de estado. Os bytes podem ser contagens e a presença de uma
+entrada pode ter significado diferente da indisponibilidade na próxima partida.
+A coleta não percorre os elementos das listas nem altera PlayerStatus.

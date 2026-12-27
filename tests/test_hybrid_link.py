@@ -176,3 +176,23 @@ class HybridTests(NationFixture, TestCase):
         for key in ("injury_marker", "suspension_marker"):
             self.assertTrue(candidate[key]["native_matches"])
             self.assertFalse(candidate[key]["matches"])
+
+    def test_medical_controls(self):
+        from tools.hybrid_medical_probe import report
+        self.m.put(0x30004, 0x50000)
+        self.m.write(BASE+240, "5h", 6000, 5100, 3000, 99, 140)
+        self.m.put(BASE+48, 0x160000)
+        for addr, a, b in ((0x160000, 2, 0), (0xa0000, 0, 1)):
+            self.m.put(addr+12, 0x015e9848)
+            self.m.put(addr+24, 0x015e9884)
+            self.m.write(addr+20, "B", a)
+            self.m.write(addr+32, "B", b)
+        idx = self.capture()
+        before = self.m.data.copy()
+        data = report(self.m, idx, [11])
+        self.assertEqual(data["pairs_20_32"], {"0/1": 1}, data)
+        self.assertEqual(data["hybrids"][0]["raw_20"], 2)
+        self.assertEqual(self.m.data, before)
+        self.m.put(0x160018, 0)
+        self.assertEqual(report(self.m, idx)["hybrids"][0]["error"], "marcadores_divergentes")
+        self.assertRaises(LoadError, report, self.m, idx, [14])
