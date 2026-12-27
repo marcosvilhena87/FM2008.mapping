@@ -2,7 +2,7 @@
 
 Reconstrução modernizada do editor FMRTE 2008 para Football Manager 2008. O objetivo é preservar os comportamentos observáveis por versão e identificar separadamente cada extensão.
 
-**Fase 14.5 · [Coleta dinâmica de campos candidatos](docs/fase14-5.md)** — Registro pareado antes/depois somente leitura; controles e validação de evidências. Aguardando partidas reais.
+**Fase 14.5 · [Coleta dinâmica de campos candidatos](docs/fase14-5.md)** — Coletas em partida real na build 52395 confirmaram a leitura do ranking FIFA e das carreiras híbridas. Veja o [plano de trabalho](#plano-de-trabalho).
 
 **Fase 14.4 · [Campos sem endereçamento comprovado](docs/fase14-4.md)** — Inventário CIL de 320 símbolos, correção da consulta de bônus por gol e diagnósticos somente leitura. Nenhum novo campo gravável; confirmação em jogo real pendente.
 
@@ -67,13 +67,30 @@ Reconstrução modernizada do editor FMRTE 2008 para Football Manager 2008. O ob
 
 ## Plano de trabalho
 
-| Fase | Entrega | Critério de conclusão |
+**Fase atual · 14.5 em andamento no [PR #18](https://github.com/marcosvilhena87/FM2008.mapping/pull/18).** A próxima prioridade é concluir a auditoria dos jogadores híbridos na build 52395 e consolidar a recuperação de falhas de gravação em FM-016 antes de ampliar a edição.
+
+### Entregas e evidências
+
+| Fase | Entrega | Situação |
 | --- | --- | --- |
-| 00.2 | Inventário estático concluído | Conferir os índices e as divergências documentadas |
-| 01 | Carregamento | Reproduzir detecção e falhas por versão em modo de leitura |
-| 02 | Pesquisa | Comparar resultados por nome e ID para cada entidade |
-| 03 | Entidades | Conferir campos, relações e conversões por versão |
-| 04 | Edição | Validar alterações isoladas, releitura e recuperação em cópias |
-| 05 | Interface e homologação | Reexecutar cenários e listar diferenças residuais |
+| 00–02 | Inventário, carregamento e pesquisa | A [matriz](docs/matriz.csv) reúne 59 funcionalidades. A detecção e a pesquisa precisam de validação por versão. |
+| 03–07 | Jogadores, comissão, clubes, equipes, países e competições | Leitores e prévias implementados com cobertura variável por entidade. |
+| 08–13 | Auditoria, edição, sessão, lotes, idiomas, janela e bandeja | Componentes integrados à `main`. Permanecem pendentes a integração gráfica completa e os testes de persistência em partida. |
+| 14.1–14.4 | [Auditoria funcional](docs/auditoria-fase14-1.md), divergências, integridade de memória e campos candidatos | A auditoria registrou 15 consultas, 33 prévias e 11 itens parciais. A investigação de campos candidatos continua. |
+| 14.5 | [Ranking FIFA](docs/nation.md) na 52395 | Em 05/03/2007, posição e pontos coincidiram com o painel para 208 seleções. A variação e a última posição histórica coincidiram com a referência de 05/02 nos 208 casos. |
+| 14.5 | [Jogadores híbridos](docs/player-hybrid-52395.md) na 52395 | Nove identidades vinculadas a Staff. Após corrigir os deslocamentos da carreira técnica, as duas APIs coincidiram nos nove casos, sem erros de leitura. |
+
+### Próximas etapas e critérios de conclusão
+
+| Fase | Trabalho pendente | Como verificar |
+| --- | --- | --- |
+| 14.5 | Concluir a auditoria dos híbridos | Distinguir reputação local e atual em uma amostra com valores diferentes. Conferir lesões, suspensões, contratos, empréstimos e exclusões em lotes. |
+| 14.5 | Completar as [coletas dinâmicas](docs/fase14-5.md) | Verificar a primeira posição histórica e a volta do vetor FIFA após 24 registros. Registrar evidências pareadas dos demais campos candidatos e investigar os layouts das outras builds. |
+| 14.5 | Consolidar FM-016, sessão e operações coletivas | Revalidar origem e destinos, testar falhas parciais, conferir recibos e demonstrar recuperação em cópias. Revisar os 11 itens parciais da [matriz individual](docs/auditoria-fase14-1.csv). |
+| 14.6 | Integrar a interface gráfica | Testar o fluxo de carga, pesquisa, ficha, edição, prévia, confirmação e releitura, incluindo navegação por teclado, mensagens e idiomas. |
+| 14.7 | Homologar as builds 44497, 48774, 52395 e 52512 | Executar 59 cenários por build, totalizando 236 combinações, além dos testes de falha. Comparar o original e a reconstrução em cópias independentes e conferir a partida reaberta. |
+| 14.8 | Concluir a auditoria final | Vincular cada cenário às evidências por build e classificar as divergências, indicando correções, extensões e resultados inconclusivos. |
+
+As coletas da 52395 validam as leituras descritas nessa amostra. A gravação, a restauração e a persistência exigem evidências próprias em cada build.
 
 Execute `python3 tools/validar.py` na raiz para conferir a matriz.
