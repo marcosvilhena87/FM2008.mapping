@@ -661,3 +661,26 @@ proprietário do vetor; não confundir caminho candidato com raiz
 fixa. Próximo controle: comparar todos os slots com os 208 registros
 já capturados e buscar referências à base do vetor, com contexto
 limitado e validação. Não autorizar gravação.
+
+### Validação integral do vetor e descritor candidato — 08/01/2007
+
+Transcrição de fifa_raiz.json, build 52395. Os 208 slots de
+0x19e25ea0 foram validados em ordem de rank; identidade Nation,
+ponteiro, rank e pontos coincidem com a captura integral. Busca
+pelo ponteiro base retornou duas referências:
+
+| Referência | +0 | +4 | +8 | -4 |
+| --- | --- | --- | --- | --- |
+| 0x0e46f154 | 0x19e25ea0 | 0xd0 (208) | 0x190 (400) | 0x01557c70 |
+| 0x1a02aeb0 | 0x19e25ea0 | 0x043efed0 | 0 | 0x005bdab7 |
+
+Primeira ocorrência tem padrão consistente com descritor
+ponteiro/quantidade/capacidade; hipótese de capacidade 400 ainda
+não verificada contra alocação ou código. Segunda referência
+não tem o mesmo padrão e sua função não foi estabelecida.
+Não afirmar que -4 seja vtable ou que 0x0e46f150 seja início
+do proprietário. Próximo controle: buscar referências ao endereço
+do descritor e ao candidato de objeto imediatamente anterior,
+examinar contexto de memória e relações com index/competição.
+A localização dinâmica entre sessões e a raiz estável continuam
+pendentes; 208/208 leitura observada em 52395, sem permitir escrita.
