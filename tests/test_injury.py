@@ -255,3 +255,13 @@ class InjuryTests(TestCase):
             self.assertIsNone(_club_sides(case, extra)["opposite"])
             owners[52]["id"] = 316
             self.assertIsNone(_club_sides(case, extra))
+
+    def test_origin_paths_do_not_assert_fixture_or_fault(self):
+        for code, path in ((0, "inicializacao"), (1, "com_partida"),
+                           (2, "sem_contexto_de_partida"), (255, "desconhecido")):
+            self.m.write(I+21, "B", code)
+            item, = self.read().injuries
+            self.assertEqual(item.origin_path, path)
+            self.assertIsNone(item.match_context)
+            row = report(self.m, self.idx, [11])["players"][0]["injuries"][0]
+            self.assertEqual(row["origin_path"], path)

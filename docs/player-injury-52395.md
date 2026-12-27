@@ -341,3 +341,48 @@ exata, a busca complementar precisa estar sem erros e apontar para um
 escalação, lance ou responsabilidade. Repetir a consulta dos dois IDs
 acima para conferir os proprietários. Os outros cinco casos já tinham
 evidência no nível de equipe.
+
+## Reteste 53b088b e atribuição nativa de I+12 e I+21
+
+Em 05/03/2007, 5.193 equipes lidas e zero falhas. Os dois resultados
+current.opposite continuam nulos. Em current_club_sides, o lesionado
+corresponde a F+52 e a outra pessoa a F+56 nos dois episódios.
+
+| Episódio | Team da partida e tipo | Team da sessão e tipo | Proprietário confirmado |
+| --- | --- | --- | --- |
+| 8835192, relacionado 2110798 | 316 (0) | 1394631305 (1) | Botafogo 316 |
+| 19000626, lesionado 19000626 | 1394631315 (1) | 1394631316 (18) | Flamengo 322 |
+
+O seletor TeamChoice associa 18 à chave 8003 (Sub20) e usa a chave
+genérica 8007 para 1. A comparação de proprietários não demonstra
+transferência nem participação efetiva no dia da partida. Em conjunto,
+cinco casos têm correspondência direta de Team e dois complementares
+de Club. Nenhum dos sete identifica por si só o autor de uma falta.
+
+### Fluxo da imagem 52395
+
+A ferramenta injury_rtti confere as tabelas 0x15329A0 (INJURY_MANAGER,
+derivado de PROCESS) e 0x15328F4 (vetor de FINISHED_MATCH_INJURY*).
+0x7D5FBA instala o vetor no gestor +0x3C. 0x7D5E73 lê a contagem
+em +0x44 e 0x7D5E8B obtém cada elemento. No caminho que chega a
+0x7D5EC3, o gestor chama 0x7D4530. Com retorno e referência não nulos,
+0x7D5ECC lê o campo +12 do elemento da partida encerrada e 0x7D5ED3
+copia esse valor para PLAYER_INJURY+12. O papel do participante depende
+do código que alimentou o elemento anterior. A cópia não atribui culpa.
+
+Injury.origin_path e o JSON distinguem o ramo indicado por I+21 da
+corroboração independente em match_context.
+
+| Código | origin_path | Evidência na imagem e na amostra |
+| --- | --- | --- |
+| 0 | inicializacao | 0xC8998E grava zero no construtor 0xC897C0 chamado em 0x7D43EF. 19 episódios. Não data a criação do save. |
+| 1 | com_partida | 0x7D46D2 chama 0xD8EC60 para preencher F e 0x7D46E0 grava 1. 98 episódios corroborados. |
+| 2 | sem_contexto_de_partida | Na ausência de um dos argumentos, 0x7D4718 grava 0xFF em F+60 e 0x7D471C grava 2. 260 episódios, incluindo 27 doenças do modo 8. |
+| Outro | desconhecido | O código bruto permanece disponível. |
+
+0xD8ECC0 grava em F+52 a equipe passada à rotina. 0xD8ECD0 compara
+essa equipe com o primeiro lado da partida e seleciona o outro para
+F+56 em 0xD8ECD9 ou 0xD8ED19. A ordem é relativa à equipe passada,
+sem indicação automática de mando. O ramo de inicialização não é prova
+de lesão anterior ao início do save. O ramo 2 não identifica treino.
+A classificação foi reaplicada aos 377 códigos já exportados.

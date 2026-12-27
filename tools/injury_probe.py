@@ -42,7 +42,8 @@ def report(mem, index, ids=None, *, resolve_refs=False):
         if shot.injuries or ids:
             row = asdict(shot)
             for record, injury in zip(row["injuries"], shot.injuries):
-                record.update(origin_code=injury.origin_code, match_context=injury.match_context)
+                record.update(origin_code=injury.origin_code, origin_path=injury.origin_path,
+                              match_context=injury.match_context)
             rows.append(row)
         for item in shot.injuries:
             types.add(item.type_key)

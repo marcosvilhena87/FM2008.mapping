@@ -194,6 +194,12 @@ class Injury:
         return self.raw_20_24[1]
 
     @property
+    def origin_path(self):
+        """Ramo compatível com +21. Não informa causa clínica nem culpa."""
+        return {0: "inicializacao", 1: "com_partida",
+                2: "sem_contexto_de_partida"}.get(self.origin_code, "desconhecido")
+
+    @property
     def match_context(self):
         """Evidência conjunta da 52395. None indica consulta sem SHORT_FIXTURE."""
         f = self.fixture

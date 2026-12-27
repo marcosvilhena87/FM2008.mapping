@@ -21,7 +21,8 @@ def inspect_image(image):
 
     tables = {}
     for table in (0x129ACC4, 0x129ACB8, 0x1595AFC, 0x1595AE8, 0x1595AC0,
-                  0x1595AB4, 0x1595A8C, 0x129ACAC, 0x129ACA0, 0x154E4C0, 0x166A398):
+                  0x1595AB4, 0x1595A8C, 0x129ACAC, 0x129ACA0, 0x154E4C0, 0x166A398,
+                  0x15329A0, 0x15328F4):
         locator = u(table-4)
         hierarchy = u(locator+16)
         bases = u(hierarchy+12)
