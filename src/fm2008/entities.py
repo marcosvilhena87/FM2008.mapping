@@ -51,6 +51,8 @@ def build_index(mem, snapshot):
     # Importação local: player depende dos leitores de entidades.
     from .player import LAYOUTS
     player_type = LAYOUTS[snapshot.build.name].player_tag
+    from .hybrid import TAG, bind
+    pending = []
     unmapped_players = []
     rows = []
     issues = []
@@ -100,6 +102,9 @@ def build_index(mem, snapshot):
 
     def player(slot, ptr):
         tag = word(mem, ptr)
+        if snapshot.build.name == "v8_0_2v1" and tag == TAG:
+            pending.append(UnmappedPlayer(slot, ptr, tag))
+            return
         if tag != player_type:
             unmapped_players.append(UnmappedPlayer(slot, ptr, tag))
             raise LoadError(f"Tipo de jogador não mapeado: {tag:#010x} (esperado {player_type:#010x})")
@@ -187,7 +192,14 @@ def build_index(mem, snapshot):
     snapshot.validate(mem)
     if not rows and issues:
         raise LoadError("Nenhuma identidade legível: " + issues[0][2])
-    return Index(rows, issues, snapshot=snapshot, unmapped_players=unmapped_players)
+    index = Index(rows, issues, snapshot=snapshot, unmapped_players=unmapped_players)
+    if pending:
+        links, failures = bind(mem, index, pending)
+        index.hybrid_players = links
+        index.unmapped_players += tuple(entry for entry, _ in failures)
+        index.issues += tuple(("jogador", entry.slot, reason) for entry, reason in failures)
+        snapshot.validate(mem)
+    return index
 
 
 def read_staff_component(mem, index, entity, reader):

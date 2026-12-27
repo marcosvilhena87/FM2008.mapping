@@ -5,6 +5,7 @@ from struct import unpack
 
 from .club import Stadium, _fields, _name, _preview
 from .entities import PROFILES, read_staff_component
+from .hybrid import roster_identity
 from .loader import LoadError, exact, word
 from .player import LAYOUTS
 from .player_capture import CaptureReads
@@ -57,7 +58,10 @@ def _roster(mem, index, team):
         seen.add(ptr)
         hits = index.resolve(ptr, "jogador")
         if len(hits) != 1 or hits[0].ptr != ptr:
-            result.append(NationalSlot(ptr, None, "Sem jogador comum único no índice"))
+            hybrid = roster_identity(mem, index, ptr)
+            label = (f"{hybrid.id} | {hybrid.name} | jogador-técnico (somente leitura)"
+                     if hybrid else "Sem jogador comum único no índice")
+            result.append(NationalSlot(ptr, None, label))
             continue
         player = hits[0]
         # O país primário do convocado pode diferir da seleção.

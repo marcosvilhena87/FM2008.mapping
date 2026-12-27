@@ -584,6 +584,8 @@ def main(argv=None):
             if not searching:
                 return
             index = build_index(mem, result)
+            if index.hybrid_players:
+                print(f"Jogadores-técnicos vinculados a Staff: {len(index.hybrid_players)}")
             if index.unmapped_players:
                 print(f"Entradas de jogador com tipo não mapeado: {len(index.unmapped_players)} (sem interpretar layout)")
             if index.issues:

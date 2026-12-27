@@ -45,6 +45,7 @@ class Index:
         self.snapshot = snapshot
         self.entities = tuple(entities)
         self.issues = tuple(issues)
+        self.hybrid_players = {}  # base esportiva -> HybridLink, fora dos destinos comuns
         self.unmapped_players = tuple(unmapped_players)
         self._ptr = defaultdict(list)
         self._id = defaultdict(list)
