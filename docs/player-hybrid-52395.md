@@ -205,3 +205,27 @@ ID, distinguindo lesão, suspensão por competição, ambas e nenhuma. Repetir
 após mudança de estado. Os bytes podem ser contagens e a presença de uma
 entrada pode ter significado diferente da indisponibilidade na próxima partida.
 A coleta não percorre os elementos das listas nem altera PlayerStatus.
+
+## Contagens de lesões e suspensões na 52395
+
+Em 05/03/2007, a coleta 911b2fa passou pelos dois marcadores nativos
+nos nove híbridos (todos 0/0) e nos primeiros 200 controles, sem falhas.
+Foram 186 controles 0/0 e 14 com 1/0, entre eles 352 e 838.
+Como PlayerStatus.flag exige igualdade com o marcador legado, essa leitura
+retorna indeterminado para os controles observados.
+
+As duas vftables nativas contêm 0x71C900 em +4 e 0x1025730 em +24.
+A primeira rotina dimensiona o vetor para (contagem + 1) × 4 bytes.
+A segunda percorre o vetor em passos de quatro até atingir o byte em +8
+da lista, com comparação assinada. Assim, os bytes +20 e +32 do bloco
+são contagens das listas em +12 e +24. Uma contagem positiva não prova
+impedimento de jogar determinada partida. Zerar uma contagem isolada
+poderia ocultar elementos sem executar o gerenciamento nativo da lista.
+
+A coleta opcional `py -3 -m tools.hybrid_medical_probe --all` usa todos
+os jogadores comuns indexados e os híbridos vinculados. Confere cada
+elemento de listas não vazias contra as duas vftables RTTI candidatas de
+PLAYER_INJURY (0x129ACB8, 0x129ACC4) ou PLAYER_BAN (0x15CAEFC, 0x15CAF08).
+verified_lists indica o modo solicitado. Casos recusados ficam fora do
+histograma e aparecem em failures ou no próprio híbrido. A tabela de
+pares cobre somente controles comuns. Manter o jogo pausado.

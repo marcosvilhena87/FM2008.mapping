@@ -196,3 +196,20 @@ class HybridTests(NationFixture, TestCase):
         self.m.put(0x160018, 0)
         self.assertEqual(report(self.m, idx)["hybrids"][0]["error"], "marcadores_divergentes")
         self.assertRaises(LoadError, report, self.m, idx, [14])
+
+    def test_medical_elements(self):
+        from tools.hybrid_medical_probe import check_list
+        m = self.m
+        block = 0x160000
+        check_list(m, block, 20, 0)
+        self.assertRaises(LoadError, check_list, m, block, 20, 128)
+        for off, tag in ((20, 0x129acb8), (32, 0x15caefc)):
+            m.put(block+off-4, 0x170000)
+            m.put(0x170000, 0x180000, 0x190000)
+            m.put(0x180000, tag)
+            m.put(0x190000, tag+12)
+            check_list(m, block, off, 2)
+            m.put(0x190000, 0)
+            self.assertRaises(LoadError, check_list, m, block, off, 2)
+            m.put(0x170000, 0)
+            self.assertRaises(LoadError, check_list, m, block, off, 1)
