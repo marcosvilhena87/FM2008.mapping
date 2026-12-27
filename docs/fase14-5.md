@@ -972,3 +972,22 @@ após recarga. Próximo controle: identificar PID e StartTime,
 salvar em separado, confirmar encerramento, reiniciar e
 recarregar a mesma data sem ativar a tela, registrar identidade
 da nova instância e repetir as assinaturas exatas.
+
+### Controle relatado após reinicialização completa
+
+Operador informou reinício e recarga da mesma carreira sem
+ativar Rankings Mundiais. Busca das sete assinaturas exatas
+(ID/PTR, rank, pontos, variação), 52395, 05/02/2007:
+279347200 bytes examinados, zero candidatos. Em contraste,
+na sessão anterior foram 316362752 bytes e dez ocorrências
+PTR (sete países distintos). O resultado negativo reforça
+a hipótese de materialização ligada à interface/cópias
+residuais, porém não prova ausência de todos os dados FIFA
+nem exclui outra codificação, endereçamento ou memória fora
+dos blocos examinados. O operador relatou reinício; PID e
+StartTime não foram fornecidos. Não promover Grupo A a fonte
+persistente. Próximo controle na nova instância, mesma data:
+abrir Rankings Mundiais, executar CLI e repetir exatamente
+a busca das sete assinaturas. Se recuperadas, sair da tela
+e repetir para distinguir ciclo de vida das cópias e do
+descritor. Sem escrita e sem inferência às outras builds.
