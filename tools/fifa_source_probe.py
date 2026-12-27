@@ -1,0 +1,139 @@
+"""Fase 14.5, diagnóstico somente leitura da simulação FIFA (52395).
+VAs preferidas do fm.exe SHA-256
+157f484be2ead4ab27006d1002c2c666a7228197b88b14c8d026e76f31b1d62d.
+
+0xd9fe10 monta 0x35, chama 0x760630 e envia via 0xf66280.
+0x760630 enumera via 0xc21b70/0xc21810, exige DWORD +c8 e BYTE +f8
+não nulos, envia identidade via 0xc21480 e duas palavras via 0xf451b0.
++184 hex indica quantidade do histórico em +17c hex. Se houver entradas,
+a variação usa o último valor menos a posição atual, senão zero.
+Cliente 0x947240 -> 0x760730. Não confundir offsets de Nation e cliente.
+
+0xe3137d chama 0xe30ed0, 0xe3138a armazena resultado não negativo
+em +17a. Comparador 0xca6284 usa 16 bits com sinal. 0xe31432 chama
+0xca58f0 que pode arquivar posição anterior e grava +178. Leitura
+0xca90c3/0xca90d9 e saída 0xca9f74/0xca9f8d corroboram serialização
+pareada. Isso não localiza bytes em arquivo nem comprova persistência.
+
+Comparar --panel com execução sem opção após fechar o painel, depois
+reiniciar e carregar a mesma partida antes de abrir Rankings. Conferir
+data, total, exclusões, erros e SHA-256. Repetir após atualização.
+"""
+import argparse
+import hashlib
+import json
+from struct import pack, unpack
+
+
+def collect(read, nations):
+    rows, excluded, skipped = {}, 0, []
+    for slot, ptr in enumerate(nations):
+        if not ptr:
+            continue
+        if not 0x10000 <= ptr <= 2**32 - 380:
+            raise ValueError("Ponteiro inválido no slot %d" % slot)
+        if read(ptr + 200, 4) == bytes(4) or read(ptr + 248, 1) == bytes(1):
+            excluded += 1
+            continue
+        country, = unpack("<I", read(ptr + 20, 4))
+        rank, points = unpack("<HH", read(ptr + 376, 4))
+        if country in rows or not country:
+            raise ValueError("ID nulo ou duplicado no slot %d" % slot)
+        rows[country] = (rank, points)
+        if points > 32767:
+            skipped.append(country)
+    return rows, excluded, skipped
+
+
+def compare(rows, panel):
+    expected = {r["id"]: (r["rank"], r["points_u16"]) for r in panel}
+    if len(expected) != len(panel) or not expected:
+        raise ValueError("Painel vazio ou ID repetido")
+    diff = [dict(id=i, nation=rows.get(i), panel=expected.get(i))
+            for i in sorted(rows.keys() | expected.keys())
+            if rows.get(i) != expected.get(i)]
+    return dict(panel_count=len(panel), differences=len(diff), examples=diff[:10])
+
+
+def report(sample):
+    rows, excluded, suspect = sample
+    blob = b"".join(pack("<IHH", i, *rows[i]) for i in sorted(rows))
+    return dict(count=len(rows), excluded=excluded, high_bit_ids=suspect,
+                contiguous=bool(rows) and sorted(x[0] for x in rows.values())
+                == list(range(1, len(rows)+1)),
+                zero_points=sum(p == 0 for _, p in rows.values()),
+                sha256=hashlib.sha256(blob).hexdigest(), homologated=False)
+
+
+def self_test():
+    mem = {}
+    for i in range(4):
+        p = 65536 + i*512
+        mem[p+200] = pack("<I", i != 2)
+        mem[p+248] = bytes([i != 3])
+        mem[p+20] = pack("<I", i+1)
+        mem[p+376] = pack("<HH", i+1, 120 if not i else 0)
+    ptrs = [65536, 66048, 66560, 67072, 0]
+    read = lambda a, n: mem[a][:n]
+    sample = collect(read, ptrs)
+    if sample != ({1: (1, 120), 2: (2, 0)}, 2, []):
+        raise AssertionError(sample)
+    panel = [dict(id=1, rank=1, points_u16=120), dict(id=2, rank=2, points_u16=0)]
+    if compare(sample[0], panel)["differences"] or report(sample) != report(collect(read, reversed(ptrs))):
+        raise AssertionError("Ordem ou comparação")
+    panel[1]["points_u16"] = 1
+    if compare(sample[0], panel)["differences"] != 1:
+        raise AssertionError("Divergência")
+    print("OK: filtros, zero, ordem e divergência")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--panel", action="store_true")
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+    if args.self_test:
+        return self_test()
+    from src.fm2008.loader import load, exact, LoadError
+    from src.fm2008.player_info import read_game_date
+    from src.fm2008.windows import game
+    with game() as (mem, version, private):
+        snap = load(mem, version, private, include_nations=True)
+        build = snap.build.name
+        if build != "v8_0_2v1":
+            raise LoadError("Somente 52395")
+        date = read_game_date(mem, build)
+        read = lambda a, n: exact(mem, a, n)
+        def capture():
+            size = len(snap.nations)
+            if size < 2:
+                raise LoadError("Vetor Nation vazio")
+            current = unpack(f"<{size}I", read(snap.nations_vector, size * 4))
+            if current != snap.nations:
+                raise LoadError("Vetor Nation mudou")
+            # Mesmo limite de entities.build_index. Registrar a cauda para auditoria.
+            return collect(read, current[:-1])
+
+        first = capture()
+        result = report(first)
+        if args.panel:
+            from src.fm2008.entities import build_index
+            from src.fm2008.fifa import probe
+            panel = probe(mem, build_index(mem, snap))
+            if panel["header_candidates"] == 1 and len(panel["descriptors"]) == 1:
+                result.update(compare(first[0], panel["descriptors"][0]["rows"]))
+            else:
+                result.update(panel_unavailable=True, rejected=panel["rejected"],
+                              candidates=panel["header_candidates"])
+        if first != capture():
+            raise LoadError("Leituras divergentes")
+        snap.validate(mem)
+        if not date or date != read_game_date(mem, build):
+            raise LoadError("Data ausente ou instável")
+        result.update(build=build, date=date.isoformat(), slots=len(snap.nations),
+                      tail_nonzero=bool(snap.nations[-1]))
+        print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()
