@@ -83,12 +83,15 @@ def _current_sides(source, index, player, item):
     sides = (f["side_52"], f["side_56"])
     if any(s[0] != "indexado" for s in sides) or sides[0][1] == sides[1][1]:
         return {"state": "equipes_indeterminadas"}
-    rosters = {}
+    rosters, owners = {}, {}
     for offset, side in zip((52, 56), sides):
         hits = index.search(side[1], "equipe")
         if len(hits) != 1 or _team(mem, index, hits[0].ptr) != tuple(side):
             return {"state": "equipe_ambigua"}
-        ptr = hits[0].ptr
+        entry = hits[0]
+        ptr = entry.ptr
+        owners[offset] = dict(kind=entry.role, id=word(mem, entry.owner+20),
+                              team_type=exact(mem, ptr+60, 1)[0])
         count = exact(mem, ptr+184, 1)[0]
         rosters[offset] = _vector(mem, word(mem, ptr+180), count) if count else ()
 
@@ -113,7 +116,7 @@ def _current_sides(source, index, player, item):
     if injured and related and len(injured) == len(related) == 1:
         opposite = injured != related
     mem.verify()
-    return dict(state="consultado", injured=injured, related=related, opposite=opposite)
+    return dict(state="consultado", owners=owners, injured=injured, related=related, opposite=opposite)
 
 
 def other_memberships(source, index, keys):
@@ -150,6 +153,7 @@ def other_memberships(source, index, keys):
                         raise LoadError("Jogador mudou")
                 if found:
                     owner = word(mem, team.owner+20)
+                    team_type = exact(mem, p+60, 1)[0]
                 mem.verify()
             except (LoadError, OSError):
                 errors += 1
@@ -157,8 +161,36 @@ def other_memberships(source, index, keys):
             checked += 1
             for base in found:
                 rows[targets[base].id].append(dict(team_id=team.id, name=team.name,
-                                                   owner_kind=team.role, owner_id=owner))
+                                                   owner_kind=team.role, owner_id=owner, team_type=team_type))
     return dict(teams_checked=checked, team_errors=errors, memberships=rows)
+
+
+def _club_sides(case, extra):
+    """Só relaciona IDs de clubes distintos. Preserva os lados por equipe."""
+    current = case["current"]
+    owners = current.get("owners", {})
+    if len(owners) != 2 or any(v["kind"] != "clube" or not v["id"] for v in owners.values()):
+        return None
+    if owners[52]["id"] == owners[56]["id"]:
+        return None
+
+    def side(role, key):
+        direct = current[role]
+        if direct is None or len(direct) > 1:
+            return None
+        if direct:
+            return direct[0]
+        if extra["team_errors"]:
+            return None
+        clubs = {m["owner_id"] for m in extra["memberships"].get(key, ())
+                 if m["owner_kind"] == "clube"}
+        if len(clubs) == 1:
+            return next((n for n, owner in owners.items() if owner["id"] in clubs), None)
+        return None
+
+    a = side("injured", case["id"])
+    b = side("related", case["related_id"])
+    return dict(injured=a, related=b, opposite=a != b if a and b else None)
 
 
 def fixture_audit(source, index, data):
@@ -190,8 +222,11 @@ def fixture_audit(source, index, data):
                 if current.get("related") == [] and person and person["native_class"] == "ACTUAL_PLAYER":
                     missing.add(person["database_id"])
                 cases.append(dict(id=player["player_id"], date=fixture["fixture_date"],
+                                  related_id=person.get("database_id") if person else None,
                                   teams=[s[1] for s in sides], current=current))
     extra = other_memberships(source, index, missing)
+    for case in cases:
+        case["current_club_sides"] = _club_sides(case, extra)
     index.snapshot.validate(source)
     if read_game_date(source, BUILD) != data["summary"]["date"]:
         raise LoadError("Data mudou durante a conferência dos elencos")

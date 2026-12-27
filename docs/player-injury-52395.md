@@ -321,3 +321,23 @@ instituição não equivale à equipe histórica. Não há inferência de autori
 ```powershell
 py -3 -m tools.injury_probe --fixtures --ids 8835192 19000626
 ```
+
+## Reteste 4451ef3 — equipes distintas e proprietários
+
+Em 05/03/2007, 5.193 equipes foram verificadas sem falhas de leitura.
+O relacionado 2110798 do episódio 8835192 estava no Team 1394631305,
+Botafogo FR, proprietário clube 316. O lado F+56 do episódio é o Team
+316. No episódio 19000626, o próprio lesionado estava no Team 1394631316,
+CR Flamengo, proprietário clube 322. F+52 é o Team 1394631315.
+São vínculos compatíveis pelos nomes. Os IDs dos proprietários dos lados
+históricos não constavam do resumo anterior. Não igualar Team e Club
+por coincidência numérica nem deduzir mudança de categoria.
+
+A nova saída inclui owners por lado (tipo de proprietário, ID lido em
+[Team+56]+20 e código bruto Team+60), related_id e current_club_sides.
+O cálculo por clube exige dois clubes distintos. Na ausência de equipe
+exata, a busca complementar precisa estar sem erros e apontar para um
+único clube. O resultado não altera current.opposite e não determina
+escalação, lance ou responsabilidade. Repetir a consulta dos dois IDs
+acima para conferir os proprietários. Os outros cinco casos já tinham
+evidência no nível de equipe.

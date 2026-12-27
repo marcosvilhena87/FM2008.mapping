@@ -198,6 +198,8 @@ class InjuryTests(TestCase):
         item["ref_12"] = "outro"
         item["related_person"] = dict(native_class="VIRTUAL_PLAYER", virtual=dict(team_id=502))
         item["fixture"]["virtual_team_match"] = True
+        self.m.write(0x53000+60, "B", 0)
+        self.m.write(0x55000+60, "B", 1)
         self.m.write(0x53000+184, "B", 1)
         self.m.put(0x53000+180, 0x210000)
         self.m.put(0x210000, 0x50000)
@@ -224,6 +226,8 @@ class InjuryTests(TestCase):
 
     def test_other_teams(self):
         from tools.injury_probe import other_memberships
+        self.m.write(0x53000+60, "B", 0)
+        self.m.write(0x55000+60, "B", 1)
         self.m.write(0x53000+184, "B", 1)
         self.m.put(0x53000+180, 0x210000)
         self.m.put(0x210000, 0x50000)
@@ -233,3 +237,21 @@ class InjuryTests(TestCase):
         self.assertEqual(result["memberships"][11][0]["team_id"], 501)
         self.assertEqual(result["memberships"][11][0]["owner_id"], 77)
         self.assertEqual(result["team_errors"], 0)
+
+    def test_owner_evidence_is_separate(self):
+        from tools.injury_probe import _club_sides
+        for injured, related, missing, owner in (([52], [], 2, 316), ([], [56], 1, 323)):
+            owners = {52: dict(kind="clube", id=323), 56: dict(kind="clube", id=316)}
+            current = dict(injured=injured, related=related, opposite=None, owners=owners)
+            case = dict(id=1, related_id=2, current=current)
+            rows = [dict(owner_kind="clube", owner_id=owner)]
+            extra = dict(team_errors=0, memberships={missing: rows})
+            self.assertTrue(_club_sides(case, extra)["opposite"])
+            self.assertIsNone(current["opposite"])
+            extra["team_errors"] = 1
+            self.assertIsNone(_club_sides(case, extra)["opposite"])
+            extra["team_errors"] = 0
+            rows.append(dict(owner_kind="clube", owner_id=999))
+            self.assertIsNone(_club_sides(case, extra)["opposite"])
+            owners[52]["id"] = 316
+            self.assertIsNone(_club_sides(case, extra))
