@@ -26,10 +26,17 @@ class PlayerStatus:
     suspension: StatusFlag
 
     @classmethod
-    def read(cls, mem, player_ptr, hybrid, layout):
+    def read(cls, mem, player_ptr, hybrid, layout, *, name_pointers=()):
         block = None if hybrid else word(mem, player_ptr + 48)
         if block and block < 0x10000:
             raise LoadError("Bloco de estados inválido")
+
+        # O objeto de nome usa ao menos os bytes 0–39 (referência em +36).
+        # Um ponteiro médico contraditório não pode transformar um nome em
+        # estado médico apenas porque os marcadores coincidem.
+        if block and any(ptr and block < ptr + 40 and ptr < block + 33
+                         for ptr in name_pointers):
+            raise LoadError("Bloco de estados sobreposto a objeto de nome")
 
         def flag(offset, tag):
             marker = word(mem, block + offset - 8) if block else None

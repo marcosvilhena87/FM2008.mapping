@@ -2,6 +2,8 @@
 
 Reconstrução modernizada do editor FMRTE 2008 para Football Manager 2008. O objetivo é preservar os comportamentos observáveis por versão e identificar separadamente cada extensão.
 
+**Fase 14.2 · [Divergências estruturais e comportamentais](docs/fase14-2.md)** — Proteção adicional de nomes e carreiras em lotes, simulação controlada do RID 87 e limites de endereçamento. Homologação real pendente.
+
 **Fase 14.1 · [Auditoria pós-PR #12](docs/auditoria-fase14-1.md)** — Revisão dos 59 cenários, [matriz individual](docs/auditoria-fase14-1.csv), investigação do RID 87 e plano de consolidação. Testes simulados não equivalem à homologação em partidas reais.
 
 **Fase 13 · [Janela e bandeja](docs/janela.md)** — No Windows, instale `py -3 -m pip install pywin32` para a bandeja e execute `py -3 -m src.fm2008 janela`. Acrescente `--jogo` para conectar a sessão de leitura.

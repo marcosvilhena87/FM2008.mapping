@@ -142,7 +142,7 @@ class Player:
             return PlayerNames.checked(mem, person, entity).pointers
 
         pointers = validate()
-        status = PlayerStatus.read(mem, p, hybrid, layout)
+        status = PlayerStatus.read(mem, p, hybrid, layout, name_pointers=pointers)
         info = PlayerInfo.read(mem, p, hybrid)
         game_date = read_game_date(mem, build.name)
         nations = index.resolve(entity.nation, "nacao") if entity.nation else ()
