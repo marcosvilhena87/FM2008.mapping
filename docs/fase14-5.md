@@ -803,3 +803,31 @@ correção: 404 testes coletados, 401 aprovados, 3 ignorados Windows;
 10 testes específicos, matriz 59 itens válidos. Reteste real em
 05/02 e captura de tela para confrontar pontos/variação. Nenhuma
 escrita permitida, demais builds não homologadas.
+
+### Reteste real corrigido e consulta explícita
+
+fifa_fevereiro_corrigido.json, build 52395, 05/02/2007:
+314339328 bytes examinados, seis hits do marcador, um cabeçalho
+elegível, zero rejeições, 208 registros aceitos. Os 208 IDs e
+posições coincidem com o diagnóstico de fevereiro; 208 slots
+distintos e permutação das 208 posições anteriores. Descritor
+0x0e4bf4ac, vetor 0x1af96478, capacidade candidata 400.
+O resultado comprova leitura estrutural da tabela ativa nesta
+sessão, não demonstra proprietário persistente, escrita nem
+homologação universal. A comparação visual de fevereiro continua
+pendente; endereços absolutos de sessão não são constantes de código.
+CI 52139239982 aprovado para c8447b8.
+
+A API imutável FifaRankingSnapshot e a opção explícita
+`py -3 -m src.fm2008 --ranking-fifa` reutilizam a sonda estrita,
+sem escrita. abrir Campeonato do Mundo > Rankings Mundiais antes
+de consultar. Exige marcador conhecido, data válida/inalterada,
+um único cabeçalho elegível aceito, registros e identidades
+revalidados. Sem tela/descritor, recusa; descritores ambíguos
+também recusados. Não altera consultas Nation existentes,
+nem preenche campos FIFA automaticamente; a CLI reporta leitura
+experimental e condicionada à tela. Teste real desta CLI ainda
+pendente, demais três builds sem marcador comprovado. Os quatro
+novos testes sintéticos cobrem captura imutável, falta de descritor,
+data alterada, ambiguidade e integração CLI; a matriz conserva
+os 59 itens.

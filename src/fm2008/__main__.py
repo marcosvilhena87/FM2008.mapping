@@ -4,6 +4,7 @@ from .player import PlayerSnapshot
 from .staff import StaffSnapshot
 from .league import LeagueSnapshot, STATS
 from .nation import NationSnapshot, DEVELOPMENT, EU, IMPORTANCE
+from .fifa import FifaRankingSnapshot
 from .squad import SquadSnapshot, list_teams
 from .relations import LABELS
 from .preferred_moves import LABELS as MOVES, PRESETS, PreferredMoves
@@ -428,6 +429,7 @@ def main(argv=None):
     subject.add_argument("--liga-da-equipe", type=int, metavar="ID", help="Consultar a liga pelo ID da equipe")
     parser.add_argument("--previa-liga", nargs=3, action="append", metavar=("LINHA", "CAMPO", "VALOR"),
                         help="Simular alteração local em " + ", ".join(STATS))
+    subject.add_argument("--ranking-fifa", action="store_true", help="Consultar ranking FIFA experimental (abra Rankings Mundiais no jogo)")
     subject.add_argument("--nacao", type=int, metavar="ID", help="Consultar país pelo ID nacional")
     subject.add_argument("--selecao", type=int, metavar="ID", help="Abrir país pelo ID da seleção")
     subject.add_argument("--clube", type=int, metavar="ID", help="Consultar clube e equipes por ID do clube")
@@ -560,7 +562,7 @@ def main(argv=None):
         args.escala = args.escala or prefs.scale
         start = perf_counter()
         with game() as (mem, version, private):
-            searching = bool(league_query or args.buscar or args.atual or any(value is not None for value in (
+            searching = bool(args.ranking_fifa or league_query or args.buscar or args.atual or any(value is not None for value in (
                 args.nacao, args.selecao, args.clube, args.staff, args.elenco, args.player)))
             result = load(
                 mem,
@@ -599,6 +601,12 @@ def main(argv=None):
                     print("Prévia local sem gravação")
                 print(settings.label("0101"))
                 display_league(league)
+            if args.ranking_fifa:
+                ranking = FifaRankingSnapshot.read(mem, index)
+                print(f"Ranking FIFA | {ranking.build} | {ranking.game_date.isoformat()} | {len(ranking.rows)} países")
+                print("Leitura experimental, dependente da tela Rankings Mundiais; sem edição")
+                for row in ranking.rows:
+                    print(f"{row.rank:3} | {row.id:9} | {row.name} | {row.points} | {row.variation:+d}")
             if args.nacao is not None:
                 print(settings.label("0020"))
                 display_nation(NationSnapshot.from_id(mem, index, args.nacao))

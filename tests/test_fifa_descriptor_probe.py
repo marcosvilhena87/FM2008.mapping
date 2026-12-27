@@ -132,3 +132,62 @@ class DescriptorProbeTests(TestCase):
             mem = fixture()
             mem.put(0xa0000+offset, raw)
             self.assertFalse(probe(mem, mem.index)["descriptors"])
+
+
+class RankingSnapshotTests(TestCase):
+    def test_immutable_read_only_rows(self):
+        from datetime import date
+        from dataclasses import FrozenInstanceError
+        from src.fm2008.fifa import FifaRankingSnapshot
+        mem = fixture()
+        day = date(2007, 2, 5)
+        with patch("src.fm2008.fifa.read_game_date", return_value=day):
+            shot = FifaRankingSnapshot.read(mem, mem.index)
+        self.assertEqual(shot.game_date, day)
+        self.assertEqual(len(shot.rows), 10)
+        self.assertEqual((shot.rows[0].rank, shot.rows[0].points, shot.rows[0].variation),
+                         (1, 1500, 0))
+        with self.assertRaises(FrozenInstanceError):
+            shot.rows[0].points = 0
+
+    def test_missing_descriptor_and_changed_date(self):
+        from datetime import date
+        from src.fm2008.fifa import FifaRankingSnapshot
+        day = date(2007, 2, 5)
+        mem = RankingMemory(CASES[2])
+        with patch("src.fm2008.fifa.read_game_date", return_value=day):
+            with self.assertRaisesRegex(LoadError, "indisponível"):
+                FifaRankingSnapshot.read(mem, mem.index)
+        mem = fixture()
+        with patch("src.fm2008.fifa.read_game_date",
+                   side_effect=[day, date(2007, 2, 6)]):
+            with self.assertRaisesRegex(LoadError, "Data"):
+                FifaRankingSnapshot.read(mem, mem.index)
+
+    def test_ambiguous_descriptor_rejected(self):
+        from datetime import date
+        from src.fm2008.fifa import FifaRankingSnapshot
+        mem = fixture()
+        mem.put(0xb0000, mem.read(0x80000, 16))
+        mem.segments.append((0xb0000, 16))
+        with patch("src.fm2008.fifa.read_game_date", return_value=date(2007, 2, 5)):
+            with self.assertRaisesRegex(LoadError, "ambíguos"):
+                FifaRankingSnapshot.read(mem, mem.index)
+
+    def test_cli_explicit_query(self):
+        from contextlib import nullcontext, redirect_stdout
+        from datetime import date
+        from io import StringIO
+        from src.fm2008.__main__ import main
+        mem = fixture()
+        out = StringIO()
+        with patch("src.fm2008.__main__.game", return_value=nullcontext((mem, 802, 52395))), \
+             patch("src.fm2008.__main__.load", return_value=mem.index.snapshot) as load, \
+             patch("src.fm2008.__main__.build_index", return_value=mem.index), \
+             patch("src.fm2008.fifa.read_game_date", return_value=date(2007, 2, 5)), \
+             redirect_stdout(out):
+            main(["--ranking-fifa"])
+        self.assertTrue(load.call_args.kwargs["include_nations"])
+        self.assertIn("10 países", out.getvalue())
+        self.assertIn("Pais 0 | 1500 | +0", out.getvalue())
+        self.assertIn("sem edição", out.getvalue())
