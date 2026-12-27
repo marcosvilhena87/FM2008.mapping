@@ -567,3 +567,50 @@ A coleta antiga não tinha os pesos. A nova propriedade selection usa
 os mesmos 92 bytes de catálogo já lidos e revalidados. A auditoria
 conta categorias e faixas por tipo observado. Esses tipos são um
 subconjunto do catálogo e não permitem estimar as chances originais.
+
+## Coleta de seleção de 05/03/2007
+
+Mesmos 377 IDs e mesmos valores em todos os campos de lesão da primeira
+exportação. Os 65 tipos têm parâmetros estáveis. Os agrupamentos abaixo
+descrevem os textos observados, sem reivindicar nomes internos do jogo.
+
+| T+57 | Região ou grupo observado | Tipos | Episódios |
+| ---: | --- | ---: | ---: |
+| 0 | Doenças e intoxicação | 4 | 33 |
+| 1 | Pé, tornozelo e Aquiles | 11 | 110 |
+| 2 | Perna, canela e musculatura posterior | 5 | 36 |
+| 3 | Joelho | 6 | 40 |
+| 4 | Coxa, perna e musculatura | 7 | 42 |
+| 5 | Anca e virilha | 3 | 32 |
+| 6 | Tronco, costas e hérnias | 7 | 19 |
+| 7 | Mão e dedo | 2 | 4 |
+| 8 | Pulso, cotovelo e braço | 6 | 15 |
+| 9 | Ombro | 2 | 18 |
+| 10 | Pescoço e clavícula | 3 | 4 |
+| 11 | Cabeça e face | 9 | 24 |
+
+As categorias 2 e 4 compartilham textos. A chave continua indispensável.
+A categoria 0 contém 27 episódios de modo 8 e seis de modo 1.
+
+| T+69 | Inicialização | Com partida | Sem contexto | Mediana em dias sem inicialização | >=30 dias sem inicialização |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 1 | 0 | 0 | — | — |
+| 1 | 13 | 1 | 11 | 112,5 | 12/12 |
+| 2 | 2 | 6 | 28 | 62 | 33/34 |
+| 3 | 0 | 27 | 62 | 44 | 75/89 |
+| 4 | 2 | 46 | 85 | 20 | 26/131 |
+| 5 | 1 | 18 | 74 | 10 | 3/92 |
+
+A única faixa 0 é a hérnia de chave 84 com 341 dias, quatro pares
+zerados e peso 0. Os demais pesos variam de 0,02 a 3. A faixa 1 tem
+mediana de 240 dias incluindo a inicialização. A amostra transversal
+favorece episódios longos e não mede a incidência.
+
+T+64 zero ocorre em cinco tipos sem partidas. T+65=3 ocorre nas chaves
+41, 42, 45, 52 e 59, todas as 19 ocorrências com origem 2. Nenhuma
+das 98 ocorrências de origem 1 contradiz os filtros verificados pelo
+relatório. T+66=1 ocorre nas chaves 13, 14, 38 e 45. T+70 é definido
+em 11 tipos, inclui 100 nas chaves 49 e 50. T+71 é definido apenas em
+67 e 70, com valor 50. Os pesos não identificam os atributos por si só.
+O JSON anterior permanece aceito. Verificar observed.missing antes de
+interpretar o número de conflitos.

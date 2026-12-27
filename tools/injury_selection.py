@@ -6,6 +6,7 @@ import json
 from math import isfinite
 from pathlib import Path
 from struct import Struct
+from statistics import median
 
 from src.fm2008.injury import BUILD
 
@@ -93,6 +94,35 @@ def duration(base, extra, factor, mode, adjustment=0):
     return first + adjustment, days + adjustment
 
 
+def observed_fields(data):
+    """Separa tipos e episódios. Não estima chances a partir da prevalência."""
+    rows = [r for p in data["players"] for r in p["injuries"]]
+    observed = [r for r in rows if r.get("selection") is not None]
+    bands = {}
+    conflicts = []
+    for r in observed:
+        f = r["selection"]
+        band = f["band_69"]
+        origin = r["raw_20_24"][1]
+        group = bands.setdefault(band, dict(types=set(), origins=Counter(), days=[]))
+        group["types"].add(r["type_key"])
+        group["origins"][origin] += 1
+        if origin in (1, 2):
+            group["days"].append(r["duration_days"])
+        if origin == 1 and (f["flag_65"] == 3 or not f["base_60"]
+                            or f["category_57"] == 12 or not 1 <= band <= 5
+                            or 77 <= r["type_key"] <= 83):
+            conflicts.append(r["type_key"])
+    for g in bands.values():
+        days = g.pop("days")
+        g["types"] = sorted(g["types"])
+        g["median_days_origins_1_2"] = median(days) if days else None
+        g["long_origins_1_2"] = sum(d >= 30 for d in days)
+    return dict(missing=len(rows)-len(observed), by_band=bands,
+                category_records=Counter(r["selection"]["category_57"] for r in observed),
+                match_filter_conflicts=conflicts)
+
+
 def audit(data):
     summary = data["summary"]
     if summary["build"] != BUILD or data["errors"] or summary["errors"]:
@@ -131,6 +161,7 @@ def audit(data):
     if sum(g["records"] for g in groups.values()) != summary["records"]:
         raise ValueError("Contagem divergente")
     return dict(groups=groups, mismatches=mismatches, types_with_fields=len(catalog),
+                observed=observed_fields(data),
                 categories=Counter(f["category_57"] for f in catalog.values()),
                 bands=Counter(f["band_69"] for f in catalog.values()))
 

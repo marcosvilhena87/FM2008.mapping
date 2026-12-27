@@ -65,3 +65,20 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(audit(data)["groups"]["1/1"]["compatible"], 1)
         r["type_ranges"] = [[100, 10]]
         self.assertEqual(audit(data)["mismatches"], [1])
+
+    def test_observed_fields(self):
+        from tools.injury_selection import observed_fields
+        def row(origin, days, band):
+            return dict(type_key=84 if not band else 13, raw_20_24=[0, origin],
+                        duration_days=days, selection=dict(band_69=band, flag_65=1,
+                                                          category_57=1, base_60=band))
+        data = dict(players=[dict(injuries=[row(0, 341, 0), row(0, 313, 1),
+                                            row(1, 80, 1), row(2, 60, 1), {}])])
+        result = observed_fields(data)
+        self.assertEqual(result["missing"], 1)
+        self.assertEqual(result["match_filter_conflicts"], [])
+        self.assertEqual(result["by_band"][1]["median_days_origins_1_2"], 70)
+        self.assertEqual(result["by_band"][1]["types"], [13])
+        self.assertIsNone(result["by_band"][0]["median_days_origins_1_2"])
+        data["players"][0]["injuries"].append(row(1, 341, 0))
+        self.assertEqual(observed_fields(data)["match_filter_conflicts"], [84])
