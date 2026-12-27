@@ -1005,3 +1005,26 @@ no retorno relatado; ainda falta executar a mesma busca
 de sete assinaturas após ativação e obter relatório do
 descritor para distinguir cópias, comparar endereços e
 verificar seu ciclo de vida. Não prova fonte persistente.
+
+### Auditoria da captura do descritor na nova sessão
+
+fifa_descritor_nova_sessao.json, SHA-256
+66d9b393acbf00f628e7cee5eb325cfcdc4f0af84c5ea12c1e9636618325f09e.
+52395, 05/02/2007, 281686016 bytes, seis hits, um cabeçalho
+aceito, nenhuma rejeição, 208 registros/IDs/posições únicos.
+Descritor 0x0e5033d4, vetor 0x1a459ca0, capacidade candidata
+400 (antes 0x0e4bf4ac e 0x1af96478). Todos os 208 valores
+(id, nome, slot, rank, pontos, variação e posição anterior)
+coincidem com fifa_fevereiro_corrigido.json; zero endereços
+de registro coincidentes. Permutação das posições anteriores
+1..208 preservada. Novos endereços de registro no intervalo
+0x1abd60b8..0x1abd78a0, congruentes módulo 24: 256 posições
+potenciais (6144 bytes com o último registro), 208 ocupadas
+pelos registros confirmados e 48 não correspondentes. Ordem
+física não segue rank nem slot, 182 intervalos adjacentes
+de 24 bytes. Isto comprova redescoberta dinâmica do descritor
+com endereços relocados; não prova que todas as cópias
+sobrevivam à retirada da tela ou sejam autoritativas.
+Próximo controle na mesma sessão: busca das sete assinaturas
+antes e após sair da tela, comparar endereços ao descritor
+novo. Captura visual de fevereiro ainda pendente.
