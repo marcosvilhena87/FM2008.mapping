@@ -289,3 +289,35 @@ ausência nos dois elencos consultados. Nulo indica evidência insuficiente.
 opposite só é calculado se cada pessoa corresponder a um lado único.
 Erros de elenco aparecem por caso, separados das falhas da captura inicial.
 A comparação histórica exige o relatório da partida ou evento equivalente.
+
+## Comparação integral de 0b270f4 na 52395
+
+Resumo de console do operador em 05/03/2007. A varredura de 7.226 atletas
+encontrou 377 episódios, zero erros e concordância nos oito controles.
+
+| +21 | +12 | Episódios | Mesma data | Duas equipes distintas | Ambos |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 0 | nulo | 19 | 0 | 0 | 0 |
+| 1 | nulo | 91 | 91 | 91 | 91 |
+| 1 | outro | 7 | 7 | 7 | 7 |
+| 2 | nulo | 260 | 0 | 0 | 0 |
+
+Com resolve_refs=True, Injury.origin_code expõe +21 e Injury.match_context
+retorna partida_associada para código 1 com as duas confirmações. Retorna
+revisar se apenas um dos critérios (código 1 ou confirmação conjunta) está
+presente, indeterminado sem ambos e None sem consulta da partida. Os 279
+episódios dos códigos 0 e 2 não distinguem treino, doença ou outra origem.
+Não usar a presença de +12 como requisito de associação a uma partida.
+
+Os cinco pares localizados estavam em lados opostos na sessão, sempre com
+lesionado em F+52 e relacionado em F+56. O relacionado 2110798 não apareceu
+nos dois elencos do episódio 8835192. O lesionado 19000626 não apareceu nos
+dois elencos do próprio episódio. Os dois resultados continuam inconclusivos.
+A nova opção de diagnóstico complementar em --fixtures busca os ausentes
+nos demais elencos por endereço Player exato. other_current separa o ID da
+equipe do proprietário e informa falhas de leitura. Uma equipe da mesma
+instituição não equivale à equipe histórica. Não há inferência de autoria.
+
+```powershell
+py -3 -m tools.injury_probe --fixtures --ids 8835192 19000626
+```

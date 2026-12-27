@@ -189,6 +189,24 @@ class Injury:
     related_person: Optional[PersonReference] = None
     fixture: Optional[FixtureEvidence] = None
 
+    @property
+    def origin_code(self):
+        return self.raw_20_24[1]
+
+    @property
+    def match_context(self):
+        """Evidência conjunta da 52395. None indica consulta sem SHORT_FIXTURE."""
+        f = self.fixture
+        if f is None:
+            return None
+        complete = (f.same_day is True and f.side_52[0] == f.side_56[0] == "indexado"
+                    and f.side_52[1] != f.side_56[1])
+        if self.origin_code == 1 and complete:
+            return "partida_associada"
+        if complete or self.origin_code == 1:
+            return "revisar"
+        return "indeterminado"
+
 
 def _candidates(mem, index, ref):
     """Compara com o índice desta captura sem desreferenciar o valor de +12."""

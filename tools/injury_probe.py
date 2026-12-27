@@ -40,7 +40,10 @@ def report(mem, index, ids=None, *, resolve_refs=False):
         if key in controls:
             observed[key] = pair
         if shot.injuries or ids:
-            rows.append(asdict(shot))
+            row = asdict(shot)
+            for record, injury in zip(row["injuries"], shot.injuries):
+                record.update(origin_code=injury.origin_code, match_context=injury.match_context)
+            rows.append(row)
         for item in shot.injuries:
             types.add(item.type_key)
             long_cases += int(item.at_least_30_days)
@@ -113,12 +116,59 @@ def _current_sides(source, index, player, item):
     return dict(state="consultado", injured=injured, related=related, opposite=opposite)
 
 
+def other_memberships(source, index, keys):
+    """Vínculos atuais adicionais. Não altera o resultado histórico ou opposite."""
+    from src.fm2008.injury import _team
+    from src.fm2008.loader import exact, word
+    from src.fm2008.player_capture import CaptureReads
+    from src.fm2008.squad import _vector
+
+    targets, rows = {}, {}
+    for key in sorted(keys):
+        hits = index.search(key, "jogador")
+        if len(hits) != 1:
+            continue
+        targets[hits[0].ptr] = hits[0]
+        rows[key] = []
+    errors = checked = 0
+    if targets:
+        for team in index.entities:
+            if team.kind != "equipe":
+                continue
+            mem = CaptureReads(source)
+            try:
+                p = team.ptr
+                if _team(mem, index, p)[0] != "indexado":
+                    raise LoadError("Equipe ambígua")
+                n = exact(mem, p+184, 1)[0]
+                roster = _vector(mem, word(mem, p+180), n) if n else ()
+                found = set(roster).intersection(targets)
+                for base in found:
+                    e = targets[base]
+                    if (word(mem, index.snapshot.players_vector+4*e.slot) != base
+                            or word(mem, base+256) != e.id):
+                        raise LoadError("Jogador mudou")
+                if found:
+                    owner = word(mem, team.owner+20)
+                mem.verify()
+            except (LoadError, OSError):
+                errors += 1
+                continue
+            checked += 1
+            for base in found:
+                rows[targets[base].id].append(dict(team_id=team.id, name=team.name,
+                                                   owner_kind=team.role, owner_id=owner))
+    return dict(teams_checked=checked, team_errors=errors, memberships=rows)
+
+
 def fixture_audit(source, index, data):
     groups = {}
     cases = []
+    missing, contexts = set(), Counter()
     for player in data["players"]:
         for item in player["injuries"]:
             fixture = item["fixture"]
+            contexts[item["match_context"]] += 1
             code = item["raw_20_24"][1]
             group = f"+21={code}, +12={item['ref_12']}"
             totals = groups.setdefault(group, dict(records=0, same_day=0, two_teams=0, both=0))
@@ -134,12 +184,18 @@ def fixture_audit(source, index, data):
                     current = _current_sides(source, index, player, item)
                 except (LoadError, OSError) as exc:
                     current = dict(state="erro", error=str(exc))
+                if current.get("injured") == []:
+                    missing.add(player["player_id"])
+                person = item["related_person"]
+                if current.get("related") == [] and person and person["native_class"] == "ACTUAL_PLAYER":
+                    missing.add(person["database_id"])
                 cases.append(dict(id=player["player_id"], date=fixture["fixture_date"],
                                   teams=[s[1] for s in sides], current=current))
+    extra = other_memberships(source, index, missing)
     index.snapshot.validate(source)
     if read_game_date(source, BUILD) != data["summary"]["date"]:
         raise LoadError("Data mudou durante a conferência dos elencos")
-    return dict(groups=groups, cases=cases)
+    return dict(groups=groups, cases=cases, contexts=dict(contexts), other_current=extra)
 
 
 def main():

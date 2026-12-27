@@ -207,3 +207,29 @@ class InjuryTests(TestCase):
         self.assertTrue(current()["opposite"])
         self.m.write(0x53000+184, "B", 0)
         self.assertIsNone(current()["opposite"])
+
+    def test_context_corroboration(self):
+        def context():
+            return PlayerInjurySnapshot.from_id(self.m, self.idx, 11, resolve_refs=True).injuries[0].match_context
+        self.assertIsNone(self.read().injuries[0].match_context)
+        self.m.write(I+21, "B", 1)
+        self.assertEqual(context(), "revisar")
+        self.m.write(I+36, "Ihh", 0x154e4c0, 58, 2007)
+        self.m.write(I+80, "II", 0x53000, 0x55000)
+        self.assertEqual(context(), "partida_associada")
+        self.m.write(I+21, "B", 2)
+        self.assertEqual(context(), "revisar")
+        self.m.write(I+80, "II", 0, 0)
+        self.assertEqual(context(), "indeterminado")
+
+    def test_other_teams(self):
+        from tools.injury_probe import other_memberships
+        self.m.write(0x53000+184, "B", 1)
+        self.m.put(0x53000+180, 0x210000)
+        self.m.put(0x210000, 0x50000)
+        self.m.write(0x55000+184, "B", 0)
+        self.m.write(0x56000+184, "B", 0)
+        result = other_memberships(self.m, self.idx, {11})
+        self.assertEqual(result["memberships"][11][0]["team_id"], 501)
+        self.assertEqual(result["memberships"][11][0]["owner_id"], 77)
+        self.assertEqual(result["team_errors"], 0)
