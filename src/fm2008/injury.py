@@ -61,12 +61,8 @@ class VirtualLinks:
     cached_name: Optional[str]
 
 
-def _virtual_links(mem, index, ref, key):
-    base = _ptr(ref-44, 76)
-    if (word(mem, base), word(mem, base+4)) != (0x15B0E64, 0x15B10B0):
-        raise LoadError("Base VIRTUAL_PLAYER divergente")
+def _team(mem, index, team):
     snap = index.snapshot
-    team = word(mem, base+12)
     state = "fora_do_indice" if team else "nulo"
     team_id = label = None
     hits = index.resolve(team, "equipe") if team else ()
@@ -75,10 +71,45 @@ def _virtual_links(mem, index, ref, key):
         if (not snap.teams_vector or word(mem, snap.teams_vector+4*entry.slot) != team
                 or word(mem, team) not in PROFILES[BUILD][:2]
                 or word(mem, team+20) != entry.id or word(mem, team+56) != entry.owner):
-            raise LoadError("Equipe do jogador virtual mudou")
+            raise LoadError("Equipe relacionada mudou")
         state, team_id, label = "indexado", entry.id, entry.name
     elif hits:
         state = "ambiguo"
+
+    return state, team_id, label
+
+
+@dataclass(frozen=True)
+class FixtureEvidence:
+    date_state: str
+    fixture_date: Optional[date]
+    same_day: Optional[bool]
+    side_52: tuple[str, Optional[int], Optional[str]]
+    side_56: tuple[str, Optional[int], Optional[str]]
+    virtual_team_match: Optional[bool]
+
+
+def _fixture(mem, index, raw, start, related):
+    tag, ordinal, year = unpack_from("<IhH", raw, 36)
+    day = decode_date(year, ordinal) if tag == 0x154e4c0 else None
+    state = "valida" if day else "invalida"
+    if day == date(1900, 1, 1):
+        day, state = None, "padrao_1900"
+    left, right = unpack_from("<II", raw, 80)
+    sides = (_team(mem, index, left), _team(mem, index, right))
+    match = None
+    virtual = related.virtual if related else None
+    if (virtual and virtual.team_state == "indexado" and left != right
+            and all(side[0] == "indexado" for side in sides)):
+        match = word(mem, index.snapshot.persons[related.slot]-32) in (left, right)
+    return FixtureEvidence(state, day, day == start if day else None, *sides, match)
+
+
+def _virtual_links(mem, index, ref, key):
+    base = _ptr(ref-44, 76)
+    if (word(mem, base), word(mem, base+4)) != (0x15B0E64, 0x15B10B0):
+        raise LoadError("Base VIRTUAL_PLAYER divergente")
+    state, team_id, label = _team(mem, index, word(mem, base+12))
 
     def result(status, name=None):
         return VirtualLinks(state, team_id, label, status, name)
@@ -156,6 +187,7 @@ class Injury:
     view_offset: int
     ref_12_candidates: tuple[str, ...] = ()
     related_person: Optional[PersonReference] = None
+    fixture: Optional[FixtureEvidence] = None
 
 
 def _candidates(mem, index, ref):
@@ -199,13 +231,14 @@ def _read_one(mem, base, view, shot, day, index, resolve_refs):
     end = start + timedelta(days=duration)
     ref_kind = {0: "nulo", shot.identity.person: "Person",
                 shot.identity.sports: "Player"}.get(ref, "outro")
+    related = _person_reference(mem, index, ref) if resolve_refs and ref_kind == "outro" else None
     return Injury(key, idx, (_label(mem, catalog, 28), _label(mem, catalog, 44)),
                   start, first, duration, start+timedelta(days=first), end,
                   (end-day).days, duration >= 30, raw[23], tuple(raw[20:25]),
                   unpack_from("<b", catalog, 73)[0],
                   tuple(unpack_from("<hh", catalog, i) for i in range(76, 92, 4)),
                   ref_kind, view, _candidates(mem, index, ref) if ref_kind == "outro" else (),
-                  _person_reference(mem, index, ref) if resolve_refs and ref_kind == "outro" else None)
+                  related, _fixture(mem, index, raw, start, related) if resolve_refs else None)
 
 
 @dataclass(frozen=True)

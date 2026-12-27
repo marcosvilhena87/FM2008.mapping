@@ -86,7 +86,7 @@ def main():
     if args.refs:
         data["players"] = [dict(id=p["player_id"], type_key=i["type_key"],
                                 ref=i["ref_12"], candidates=i["ref_12_candidates"],
-                                person=i["related_person"])
+                                person=i["related_person"], start=i["start"], fixture=i["fixture"])
                            for p in data["players"] for i in p["injuries"]]
     elif args.all:
         data["errors"] = data["errors"][:5]

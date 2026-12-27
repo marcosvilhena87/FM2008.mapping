@@ -230,3 +230,28 @@ nem B+16. Reteste somente dos dois casos com a partida pausada:
 ```powershell
 py -3 -m tools.injury_probe --refs --ids 315548 2107887
 ```
+
+## Reteste de 208ccfa e hipótese sobre SHORT_FIXTURE
+
+Em 05/03/2007, os dois vínculos virtuais passaram pela verificação de ID
+do objeto em cache e pela validação da equipe da sessão, sem erros.
+
+| ID lesionado | ID virtual | Nome no cache | Equipe atual | ID Team |
+| ---: | ---: | --- | --- | ---: |
+| 315548 | 1394642502 | Manoel Ferreira | América FC (RJ) | 900996 |
+| 2107887 | 2000000228 | Jayme Rodrigues do Nascimento | Americano FC (RJ) | 104887 |
+
+A ausência de indexed_name é esperada para os dois virtuais. As sete
+pessoas da coleta já têm classe, ID e nome observados. Não atribuir
+autoria do incidente, posição em campo ou vínculo histórico a partir disso.
+
+A partir da base F = I+28, 0xCFF150 lê a data em F+8. Em 0xCFF1F0,
+F+52 e F+56 passam por 0xC1CF70. A rotina de saída em 0xCFECA0 usa
+0xC38680 para ambos. O diagnóstico --refs testa os dois valores contra
+o índice de equipes sem seguir endereços desconhecidos e compara a data
+com o início da lesão. side_52 e side_56 contêm estado, ID e nome do índice.
+A ordem mandante/visitante permanece desconhecida. virtual_team_match só
+compara os endereços de equipe quando ambos os lados são distintos e
+validados e existe equipe virtual indexada. Nulo indica falta de evidência.
+A equipe atual pode ter mudado. Para os sete IDs, repetir o comando --refs
+acima e conferir a partida correspondente na interface, se disponível.

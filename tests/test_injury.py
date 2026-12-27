@@ -136,6 +136,9 @@ class InjuryTests(TestCase):
         self.assertEqual((person.slot, person.native_class, person.database_id), (1, "VIRTUAL_PLAYER", 987))
         self.assertIsNone(person.indexed_name)
         self.assertEqual((person.virtual.team_id, person.virtual.cache_state), (501, "nulo"))
+        self.m.write(I+80, "II", 0x53000, 0x55000)
+        shot = PlayerInjurySnapshot.from_id(self.m, idx, 11, resolve_refs=True)
+        self.assertTrue(shot.injuries[0].fixture.virtual_team_match)
         cache = 0x1b0000
         self.m.put(ref-28, cache)
         self.m.put(cache, 0x15ab414)
@@ -164,3 +167,20 @@ class InjuryTests(TestCase):
         self.m.put(ref+20, 999)
         with self.assertRaises(LoadError):
             PlayerInjurySnapshot.from_id(self.m, idx, 11, resolve_refs=True)
+
+    def test_short_fixture(self):
+        def fixture():
+            return PlayerInjurySnapshot.from_id(self.m, self.idx, 11, resolve_refs=True).injuries[0].fixture
+        self.assertIsNone(self.read().injuries[0].fixture)
+        self.m.write(I+36, "Ihh", 0x154e4c0, 58, 2007)
+        self.m.write(I+80, "II", 0x53000, 0x55000)
+        data = fixture()
+        self.assertTrue(data.same_day)
+        self.assertEqual((data.side_52[1], data.side_56[1]), (501, 502))
+        self.assertIsNone(data.virtual_team_match)
+        self.m.write(I+36, "Ihh", 0x154e4c0, 0, 1900)
+        self.m.write(I+84, "I", 0xdead0000)
+        self.assertIsNone(fixture().same_day)
+        self.assertEqual(fixture().side_56[0], "fora_do_indice")
+        self.m.put(0x31000, 0)
+        self.assertRaises(LoadError, fixture)
