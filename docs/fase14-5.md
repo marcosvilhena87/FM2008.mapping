@@ -570,3 +570,29 @@ leitura limitada ao intervalo revalidado da sessão, resolução
 explícita dos ponteiros e manutenção das rejeições; não implica
 fonte autoritativa. CI 52134753446 concluído com sucesso.
 A busca ID automática combinada ainda não foi retestada em Windows.
+
+### Leitura limitada das lacunas PTR — 08/01/2007
+
+Relatório integral fifa_lacunas.json da build 52395: intervalo
+0x19e410c0..0x19e42a28, 272 posições de 24 bytes. Revalidação
+dos 162 registros aceitos anteriormente por ID, rank, pontos e
+endereço, 162/162 coincidentes. A leitura limitada encontra 202
+registros válidos, 202 IDs distintos e 202 ranks positivos
+únicos entre 1 e 208 (97,12%). Faltam exatamente ranks 24, 105,
+130, 174, 200, 208; tela já identifica Egito (24/840), Djibuti
+(200/0) e Timor Leste (208/0). 10 registros com zero pontos são
+válidos. Nas telas de 28 posições iniciais/finais estão presentes
+27 e 26, respectivamente. Os 70 rejeitados incluem 13 com os
+primeiros 16 bytes totalmente nulos, 52 com rank bruto >230,
+54 com pontos brutos >65535 (classes sobrepostas). Em todos os
+70 rejeitados, LE16 em +21 corresponde exatamente a 456 mais o
+índice físico no intervalo; de 456 a 727 nas bordas. Os bytes
+iniciais variam e contêm padrões semelhantes a ponteiros.
+Evidência de células de 24 bytes com metadados comuns, hipótese
+de região de alocação com formatos misturados, não prova de um
+vetor FIFA contíguo. A captura não armazenou os bytes +10..23
+dos 202 aceitos, portanto não generalizar o padrão de +21 a eles.
+Próximo passo: localizar as seis posições por ponteiro Nation
+de países ausentes no catálogo observado, confirmar identidade
+e valores e identificar a origem das referências. Nenhuma
+promoção de escrita ou fonte autoritativa.
