@@ -184,3 +184,26 @@ class InjuryTests(TestCase):
         self.assertEqual(fixture().side_56[0], "fora_do_indice")
         self.m.put(0x31000, 0)
         self.assertRaises(LoadError, fixture)
+
+    def test_fixture_groups(self):
+        from tools.injury_probe import fixture_audit
+        self.m.write(I+12, "I", 0)
+        self.m.write(I+36, "Ihh", 0x154e4c0, 58, 2007)
+        self.m.write(I+80, "II", 0x53000, 0x55000)
+        data = report(self.m, self.idx, [11], resolve_refs=True)
+        item = data["players"][0]["injuries"][0]
+        result = fixture_audit(self.m, self.idx, data)
+        self.assertEqual(result["groups"]["+21=0, +12=nulo"]["both"], 1)
+        self.assertFalse(result["cases"])
+        item["ref_12"] = "outro"
+        item["related_person"] = dict(native_class="VIRTUAL_PLAYER", virtual=dict(team_id=502))
+        item["fixture"]["virtual_team_match"] = True
+        self.m.write(0x53000+184, "B", 1)
+        self.m.put(0x53000+180, 0x210000)
+        self.m.put(0x210000, 0x50000)
+        self.m.write(0x55000+184, "B", 0)
+        def current():
+            return fixture_audit(self.m, self.idx, data)["cases"][0]["current"]
+        self.assertTrue(current()["opposite"])
+        self.m.write(0x53000+184, "B", 0)
+        self.assertIsNone(current()["opposite"])

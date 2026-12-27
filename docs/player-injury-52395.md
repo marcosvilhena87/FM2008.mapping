@@ -255,3 +255,37 @@ compara os endereços de equipe quando ambos os lados são distintos e
 validados e existe equipe virtual indexada. Nulo indica falta de evidência.
 A equipe atual pode ter mudado. Para os sete IDs, repetir o comando --refs
 acima e conferir a partida correspondente na interface, se disponível.
+
+## Reteste febd8de — SHORT_FIXTURE em 05/03/2007
+
+Sete datas iguais ao início do episódio, 14 referências indexadas e
+seis combinações distintas de data e par ordenado de IDs Team.
+
+| ID lesionado | Data de 2007 | F+52 | F+56 |
+| ---: | --- | --- | --- |
+| 302464 e 8835192 | 10/02 | 323 Fluminense | 316 Botafogo |
+| 315333 | 24/01 | 316 Botafogo | 339 Vasco |
+| 315548 | 04/03 | 301247 Cabofriense | 900996 América RJ |
+| 2107887 | 04/02 | 323 Fluminense | 104887 Americano RJ |
+| 19000626 | 17/02 | 1394631315 Flamengo | 1394631329 Palmeiras |
+| 19016051 | 28/02 | 1394631316 Flamengo | 1394631318 Fluminense |
+
+Nos dois casos de VIRTUAL_PLAYER, a equipe da sessão corresponde a F+56.
+Não inferir mando, autoria, escalação ou categoria pelo nome do clube.
+O JSON anterior mostra +21 igual a 1 em 98 episódios. Sete têm referência
+a outra pessoa e 91 não têm. Os outros 279 episódios têm referência nula.
+
+Para comparar os quatro grupos na mesma partida pausada:
+
+```powershell
+py -3 -m tools.injury_probe --all --fixtures --save partidas_2007-03-05.json
+```
+
+O console mostra grupos e casos, e o arquivo preserva as fichas positivas.
+both conta datas coincidentes com duas equipes distintas indexadas.
+current compara os elencos atuais por base Player e, para virtuais, o Team
+associado. 52 e 56 identificam offsets em SHORT_FIXTURE. Lista vazia indica
+ausência nos dois elencos consultados. Nulo indica evidência insuficiente.
+opposite só é calculado se cada pessoa corresponder a um lado único.
+Erros de elenco aparecem por caso, separados das falhas da captura inicial.
+A comparação histórica exige o relatório da partida ou evento equivalente.
