@@ -618,7 +618,12 @@ def main(argv=None):
                         if args.nacao is not None else
                         NationSnapshot.from_team_id(source, index, args.selecao))
                 if args.historico_fifa:
-                    fifa = NationFifaSnapshot.from_id(source, index, shot.nation.id, full_history=True)
+                    if args.selecao is None:
+                        fifa = NationFifaSnapshot.from_id(source, index, shot.nation.id, full_history=True)
+                    else:
+                        fifa = NationFifaSnapshot.from_team_id(source, index, args.selecao, full_history=True)
+                        if fifa is not None and fifa.nation_id != shot.nation.id:
+                            raise LoadError("País da seleção divergente na consulta FIFA")
                     source.verify()
                 print(settings.label("0020"))
                 display_nation(shot)
