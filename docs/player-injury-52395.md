@@ -857,3 +857,23 @@ club_cross compara dois cenários atuais, sem inferir o responsável
 histórico. secondary_signature testa coerência numérica das cinco palavras.
 outside_style aponta desvios de 50 fora dos treze campos. Os cenários
 usam o Physio global observado, sem executar métodos do jogo.
+
+### Contexto em memória
+
+Em 05/03 o perfil 20/20, reputações 20/20/20 e todos os 13 campos
+alterados coincidem com o padrão secundário. Nenhum outro byte dos
+40 atributos divergiu de 50. Dos 138 episódios, 59 aceitam somente o
+global observado, 14 somente o modelo do clube, 14 ambos e 51 nenhum.
+
+Com o ajuste em Person-4 igual a zero, os adaptadores 0xCBAA40,
+0xCBAD60 e 0xCBAD80 somam 0x10C. Os destinos 0xC81590, 0xC81190
+e 0xC81150 usam -0xBC, -0xAC e -0x9C, respectivamente. Assim a
+rotina escreve Nation em Person+80 e pode atualizar +96 (seleção)
+ou +112 (clube). Um vínculo residual não determina o último chamador.
+
+    py -3 -m tools.medical_context
+
+A comparação limita os bytes assinados da nação a 1..100. A busca
+por perfil exclui o último slot nacional experimental. Conferir identidade,
+primeira equipe, nação e cinco palavras de carreira em conjunto. Mesmo
+uma coincidência completa descreve apenas o momento consultado.

@@ -61,3 +61,10 @@ class GlobalTests(unittest.TestCase):
         rows = [dict(best=None, club=1, factors=f) for f in ([1, 2], [2, 3], [3])]
         self.assertEqual(conflicts(rows[:2], "club"), [])
         self.assertEqual(conflicts(rows, "club"), [1])
+
+    def test_context(self):
+        from tools.medical_context import style, matches
+        self.assertEqual(style(bytes([0, 255, 101, 7]+[50]*9)), (1, 1, 100, 7)+(50,)*9)
+        g = dict(ca=20, pa=20, raw=50, reputations=[20]*3)
+        self.assertTrue(matches(g, 1049))
+        self.assertFalse(matches(g, 1050))
