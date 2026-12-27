@@ -386,3 +386,83 @@ F+56 em 0xD8ECD9 ou 0xD8ED19. A ordem é relativa à equipe passada,
 sem indicação automática de mando. O ramo de inicialização não é prova
 de lesão anterior ao início do save. O ramo 2 não identifica treino.
 A classificação foi reaplicada aos 377 códigos já exportados.
+
+## FINISHED_MATCH_INJURY na imagem 52395
+
+Execute `py -3 -m tools.finished_match_injury "caminho\fm.exe"` na raiz.
+A auditoria offline verifica o SHA-256, RTTI do vetor, 35 destinos de
+chamadas diretas e quatro métodos virtuais. O fluxo de dados abaixo
+resulta da leitura das instruções. Os testes sintéticos não reproduzem
+o motor completo. Não extrapolar endereços para os outros perfis.
+
+### Participantes e evento do motor
+
+Dos cinco CALL diretos identificados para 0xB46AE0, quatro passam zero
+no segundo argumento (0x6D6CA3, 0xBAF248, 0xBB4B72 e 0xBB4C20).
+Em 0xBAD75D, EDI vem de [[ESI+0x7C]+índice*4+0x5E8]. ESI chama
+0xB28810 com EDI e, se o resultado for não nulo, 0xBAD7A0 chama
+0xB46AE0 com ECX=EDI e argumento 2=ESI. Assim, EDI é o alvo da
+rotina de lesão e ESI é o participante que executa a ação nesse ramo.
+Não há comprovação de infração, intenção ou culpa disciplinar.
+
+Os nove locais de chamada de 0xB322E0 em 0xB46AE0 encaminham esse
+participante como argumento 3. A rotina marca alvo+0xBB7, exige
+[alvo+0x93C] e usa 0x6D7820 sobre a subestrutura +0x938 para obter
+[[participante+0x93C]+0x18]. Na ausência do participante ou da referência
+interna passa -1. Em 0xB32348 chama 0xAD6760 no motor [alvo+0x74].
+
+Contador em motor+0x5F468. Inicialização de 100 posições em 0xADC211.
+Evento em motor+0x5F46C+20*i. O limite de 100 no leitor é defensivo.
+O escritor observado incrementa a contagem sem checagem local visível.
+
+| Offset decimal | Evento de 20 bytes | Entrada transitória de 16 bytes |
+| --- | --- | --- |
+| +0 | Não interpretado | Player do lesionado, virtual +0x2A4 de Person |
+| +4 | Não interpretado | Índice retornado por 0x7C9B00 |
+| +8 | Índice Person do alvo | Ponteiro Team |
+| +12 | Índice Person relacionado ou -1 | Ponteiro Person relacionado ou zero |
+| +16 | Código usado na seleção do tipo | Fora da entrada |
+| +17 | Valor de comparação assinado | Fora da entrada |
+
+0x7CD170 percorre os lados e atletas. O trecho 0x7CD434–0x7CD4F8
+verifica o modo, a marca +0xBB7 e o índice do alvo. Retém a última
+ocorrência no empate pelo maior +17 e exige valor acima de 10.
+Ainda existem filtros para código 7, limiares 35 e 70 e sorteios.
+select_event recebe apenas os eventos ocupados e termina antes desses
+filtros. Não equiparar +17 à duração em dias ou ao diagnóstico final.
+
+### Construção e consumo
+
+O nome vem do RTTI do contêiner, sem vtable própria identificada no
+elemento. Há duas inicializações em linha com alocação de 0x10 bytes.
+
+* 0x7CD5F3–0x7CD64D usa 0xC21650 em 0x7CD5EA para resolver um índice
+  não negativo, grava os quatro campos e insere no vetor do gestor +0x3C.
+* 0xAB0D72 chama 0x7CA2E0. Em 0x7CA348–0x7CA398 a equipe vem da
+  virtual +0x18C e o quarto campo recebe zero diretamente.
+
+Ressalva de proveniência. Em 0x7CD1AF o zero em [ESP+0x2C] corresponde
+a [ESP+0x38] após três PUSH. A gravação de 0x7CD21C ocorre com um PUSH
+adicional e corresponde a +0x34. Em 0x7CD5E2 um índice negativo salta
+a resolução e a gravação de 0x7CD5EF. 0x7CD61B volta a ler +0x38.
+Os retornos do laço em 0x7CD665 e na passagem de lado não mostram
+reinicialização por atleta. Há risco de reutilização da última referência
+resolvida na mesma chamada. Para comprovar, comparar dois eventos aceitos
+na ordem de processamento, primeiro com índice válido e depois com -1,
+com as duas entradas da fila antes do consumo. Nenhuma ocorrência desse
+efeito foi demonstrada nos sete registros persistentes.
+
+Em 0x8A6C12/0x8A6C26 e 0x8A713D/0x8A7151 a coleta precede o consumo.
+0x7D5E20 percorre a fila em ordem inversa, confere Player e equipe e,
+com [partida+8] válido, chama 0x7D4530. Este caminho usa o construtor
+vazio 0x5297C0 (zera +12 em 0x52981A), instala o tipo em +8,
+preenche o contexto em +28 via 0xD8EC60 e retorna a instância em
+0x7D51D6 no caminho de sucesso. 0x7D5ED3 copia a referência quando
+ambos são não nulos. O caminho de remoção 0x7D5ED6 também pode ser
+alcançado sem criação. A virtual +0x0C do vetor chama 0xC26D80,
+que delega a +0x34 (0x4C93D0) a liberação e limpeza do ponteiro.
+Não conservar endereços da fila após consumo.
+
+Os sete casos associados a clubes adversários são compatíveis com esse
+fluxo. A API mantém a descrição neutra de pessoa relacionada. Os dados
+de 05/03/2007 não incluem a fila transitória nem o evento original.
