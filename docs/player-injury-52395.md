@@ -877,3 +877,60 @@ A comparação limita os bytes assinados da nação a 1..100. A busca
 por perfil exclui o último slot nacional experimental. Conferir identidade,
 primeira equipe, nação e cinco palavras de carreira em conjunto. Mesmo
 uma coincidência completa descreve apenas o momento consultado.
+
+### Ciclo de vida, despacho e amostragem (52395)
+
+A entrada virtual +0x74 tem quatro ocorrências identificadas por RTTI.
+
+| Classe | Tabela | Destino |
+| --- | --- | --- |
+| TEAM_CONTAINER | 0x159A804 | 0xC6FCA0 |
+| CLUB | 0x15996C4 | 0xC62410 |
+| LEAGUE_BODY_CLUB | 0x15EB544 | 0xC62410 |
+| NATION | 0x15AA73C | 0xCA7F10 |
+
+Há dois CALL diretos ao método base. A entrada virtual da classe base
+também aponta para ele. Uma chamada indireta +0x74 exige confirmar
+o tipo do receptor. A ordem dentro de cada chamada é a seguinte.
+
+* Clube. Se o argumento baixo está ativo, tenta 0xC9DE00(1) na primeira
+  equipe. Depois percorre as equipes na ordem do vetor +100. Em cada
+  uma tenta 0xC9DFA0. Se falhar, escolhe o maior AX assinado de virtual
+  +0x10 na lista +192 da primeira equipe com entradas válidas. Empate
+  mantém o primeiro. Esgotadas as equipes, usa +256 se presente.
+  Só então ocorre 0xC6252D.
+* Nação. Obtém a primeira equipe, tenta opcionalmente 0xC9DE00(1)
+  e depois 0xC9DFA0. Ausência de equipe ou resultado nulo leva a
+  0xCA7F50. O auxiliar 0xC9DFA0 pode alcançar equipes seguintes por
+  0xC9DD70. Examina +192 e filtra o retorno de Person virtual +0x114
+  ou +0x100 com (AL & 0x7E) == 0x14. O filtro 0xC8C000 usado pelo
+  outro auxiliar testa o bit alto.
+* A lista +192 é distinta da lista médica +164. O seletor médico
+  0xC62DE0 pode consumir o objeto já preparado sem recalculá-lo.
+  A ordem dessas buscas não determina a ordem global da simulação.
+
+O setter de clube 0xC81150 escreve +112 sem limpar +96. No caminho
+nacional 0xC81190 escreve +96 para Team+64 igual a 1 ou limpa esse
+campo se o argumento for nulo. A coexistência Brasil, Vasco EC e
+Samoa Ocidental é compatível com vínculo residual, sem provar sequência.
+
+### Controle temporal e limites
+
+    py -3 -m tools.medical_timeline --exe "caminho\fm.exe"
+    py -3 -m tools.medical_timeline --context contexto_2007-03-05.json
+    py -3 -m tools.medical_timeline --seconds 90 --ms 100 --save ciclo_01.jsonl
+
+Nos 51 casos, ao menos um outro clube dos 138 episódios oferece alguma
+compatibilidade quando a data é livre. Exigindo outro clube e o mesmo
+início, 17 casos coincidem. Permutar as datas entre as 138 linhas com
+semente 52395 preserva multiplicidades, mas não dependências por clube
+ou partida. Em 5000 permutações, média 22,2268, intervalo central
+empírico 16..29, 4799 com pelo menos 17. Controle exploratório apenas.
+Com Physio 10, 304130 admite 55, 8832967 e 19010255 exigem menos de 55.
+
+Iniciar pausado e manter o mesmo save. A primeira linha é a referência.
+As demais registram alterações observadas e lacunas, com tempo monotônico
+relativo em milissegundos. O índice inicial não acompanha novas entidades.
+A verificação de leitura não torna a captura atômica. Eventos menores
+que o intervalo podem passar despercebidos. O monitor não intercepta
+chamadas nem identifica qual fator foi consumido no instante da lesão.
