@@ -191,3 +191,42 @@ os dois slots. Se a assinatura completa for desconhecida, a saída preserva
 o slot com classe e ID nulos. O nome só é apresentado após conferir um
 jogador comum já indexado, seu slot, ID e referências de nome. A classe
 não implica responsabilidade pela lesão. Nenhum endereço é exportado.
+
+## Resultado de 925e5bd em 05/03/2007
+
+A consulta de sete episódios retornou sete IDs, sem erros. Os slots 7613,
+4562, 3942, 5632 e 6972 confirmaram ACTUAL_PLAYER com os IDs da tabela.
+Os demais são VIRTUAL_PLAYER.
+
+| Jogador lesionado | Slot Person | ID virtual |
+| ---: | ---: | ---: |
+| 315548 | 16205 | 1394642502 |
+| 2107887 | 16663 | 2000000228 |
+
+O valor histórico outro em ref_12 significa endereço distinto do próprio
+Player e Person. A classificação da outra pessoa está em related_person.
+A amostra confirma outro jogador nos sete casos. Não permite atribuir a
+causa da lesão, uma falta ou uma sanção ao jogador referenciado.
+
+### VIRTUAL_PLAYER na 52395
+
+0xC3B58F solicita 0x4C bytes. O construtor 0xCE8390 chama 0xC8FCD0 para
+PERSON em B+44, instala a vftable 0x15B0E64 e a vbtable 0x15B10B0 em B+4
+com valores −4 e 40. O ID fica em B+64. P+44 já fica fora da alocação.
+Não usar os campos de nome de ACTUAL_PLAYER na própria vista virtual.
+
+0xCE7C1E e 0xCE8330 consultam B+12. O diagnóstico compara esse campo ao
+índice de equipes e revalida slot, tipo, ID e proprietário. Trata-se de
+um vínculo candidato da sessão, sem prova de equipe na data da lesão.
+0xCE7BD0 e 0x90E320 testam o ID do objeto em B+16. Em 0x90E393 há alocação
+de 500 bytes seguida de 0xCB9FF0. O índice circular volta a zero ao atingir
+200 em 0x90E3E4. O leitor não chama essas rotinas. Somente aceita o nome
+de uma cópia já existente com assinatura ACTUAL_PLAYER e ID coincidente.
+indexed_name continua reservado ao índice. cached_name é evidência separada.
+Nulo ou ID divergente não invalida a identidade virtual e não autoriza
+atribuir o nome presente no buffer. A coleta inicial não verificou B+12
+nem B+16. Reteste somente dos dois casos com a partida pausada:
+
+```powershell
+py -3 -m tools.injury_probe --refs --ids 315548 2107887
+```

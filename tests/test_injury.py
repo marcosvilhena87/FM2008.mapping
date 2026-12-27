@@ -127,6 +127,7 @@ class InjuryTests(TestCase):
         ref = 0x40000
         self.m.put(0x33014, 0)
         self.m.write(I+12, "I", ref)
+        self.m.put(ref-44, 0x15b0e64, 0x15b10b0, 0, 0x53000, 0)
         self.m.put(ref, 0x15b0b7c, 0x15b0b6c, 0x15b0b44, 0x15b0b38, 0x15b0b10, 987)
         idx = build_index(self.m, self.m.snapshot())
         def related():
@@ -134,6 +135,19 @@ class InjuryTests(TestCase):
         person = related()
         self.assertEqual((person.slot, person.native_class, person.database_id), (1, "VIRTUAL_PLAYER", 987))
         self.assertIsNone(person.indexed_name)
+        self.assertEqual((person.virtual.team_id, person.virtual.cache_state), (501, "nulo"))
+        cache = 0x1b0000
+        self.m.put(ref-28, cache)
+        self.m.put(cache, 0x15ab414)
+        self.m.put(cache+236, 0x15ab12c, 0x15ab11c, 0x15ab0f4, 0x15ab0e8, 0x15ab0c0, 988)
+        self.assertEqual(related().virtual.cache_state, "id_divergente")
+        self.assertIsNone(related().virtual.cached_name)
+        self.m.put(cache+256, 987)
+        self.m.put(cache+280, self.m.name("Exemplo"), 0, 0)
+        self.assertEqual(related().virtual.cached_name, "Exemplo")
+        self.m.put(ref-44, 0)
+        self.assertRaises(LoadError, related)
+        self.m.put(ref-44, 0x15b0e64)
         self.m.put(ref+16, 0)
         self.assertIsNone(related().database_id)
         self.m.put(0x33004, 0)

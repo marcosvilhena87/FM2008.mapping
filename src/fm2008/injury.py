@@ -4,7 +4,7 @@ from datetime import date, timedelta
 from struct import unpack_from
 from typing import Optional
 
-from .entities import read_text
+from .entities import PROFILES, read_text
 from .loader import exact, LoadError, word
 from .medical import read_counts
 from .player import Player, PlayerSnapshot
@@ -53,11 +53,61 @@ PERSON_TABLES = {
 
 
 @dataclass(frozen=True)
+class VirtualLinks:
+    team_state: str
+    team_id: Optional[int]
+    team_label: Optional[str]
+    cache_state: str
+    cached_name: Optional[str]
+
+
+def _virtual_links(mem, index, ref, key):
+    base = _ptr(ref-44, 76)
+    if (word(mem, base), word(mem, base+4)) != (0x15B0E64, 0x15B10B0):
+        raise LoadError("Base VIRTUAL_PLAYER divergente")
+    snap = index.snapshot
+    team = word(mem, base+12)
+    state = "fora_do_indice" if team else "nulo"
+    team_id = label = None
+    hits = index.resolve(team, "equipe") if team else ()
+    if len(hits) == 1:
+        entry = hits[0]
+        if (not snap.teams_vector or word(mem, snap.teams_vector+4*entry.slot) != team
+                or word(mem, team) not in PROFILES[BUILD][:2]
+                or word(mem, team+20) != entry.id or word(mem, team+56) != entry.owner):
+            raise LoadError("Equipe do jogador virtual mudou")
+        state, team_id, label = "indexado", entry.id, entry.name
+    elif hits:
+        state = "ambiguo"
+
+    def result(status, name=None):
+        return VirtualLinks(state, team_id, label, status, name)
+
+    # 0x90E320 reutiliza até 200 objetos. Não provocar materialização.
+    cache = word(mem, base+16)
+    if not cache:
+        return result("nulo")
+    if cache % 4 or not 65536 <= cache <= 2**32-500:
+        return result("invalido")
+    if word(mem, cache) != 0x15AB414:
+        return result("tipo_divergente")
+    person = cache+236
+    tables = tuple(word(mem, person+off) for off in range(0, 20, 4))
+    if PERSON_TABLES.get(tables) != "ACTUAL_PLAYER":
+        return result("tipo_divergente")
+    if key in (0, 0xffffffff) or word(mem, person+20) != key:
+        return result("id_divergente")
+    names = PlayerNames.reload(mem, *(word(mem, person+off) for off in (44, 48, 52)))
+    return result("id_confirmado", names.full_name or None)
+
+
+@dataclass(frozen=True)
 class PersonReference:
     slot: int
     native_class: Optional[str]
     database_id: Optional[int]
     indexed_name: Optional[str]
+    virtual: Optional[VirtualLinks] = None
 
 
 def _person_reference(mem, index, ref):
@@ -82,7 +132,8 @@ def _person_reference(mem, index, ref):
                     word(mem, snap.players_vector+4*target.slot) != target.ptr):
                 raise LoadError("Player relacionado divergente")
             name = PlayerNames.checked(mem, ref, target).full_name
-    return PersonReference(slot, native, key, name)
+    virtual = _virtual_links(mem, index, ref, key) if native == "VIRTUAL_PLAYER" else None
+    return PersonReference(slot, native, key, name, virtual)
 
 
 @dataclass(frozen=True)
