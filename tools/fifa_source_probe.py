@@ -23,6 +23,14 @@ Ambas: 12 zeros, 21 excluídos, 230 slots, último não nulo fora da amostra.
 A sonda não observa a tela ativa. Reinício e atualização ainda pendentes.
 --tail examina separadamente o último slot sem alterar o cálculo do hash.
 
+Coleta --tail de 963dab0 na mesma data e build, mesmo hash. Slot 229:
+ID lido 62003815, ponteiro distinto, primeira palavra igual à de 229
+outros ponteiros, ausente do ranking, +200 e +248 nulos. A entrada
+não satisfaz os filtros. Contabilidade desta amostra: 208 classificados,
+21 excluídos na consulta principal e 1 excluído no teste separado.
+Não inferir nome, sentinela ou regra geral para o último slot.
+Não alterar o limite global de indexação a partir desta observação.
+
 Comparar --panel com execução sem opção após fechar o painel, depois
 reiniciar e carregar a mesma partida antes de abrir Rankings. Conferir
 data, total, exclusões, erros e SHA-256. Repetir após atualização.
