@@ -5,7 +5,9 @@ import json
 from struct import pack
 from typing import Optional
 
+from .coach import CAREER_LAYOUT
 from .editing import _patched, _unique_object
+from .entities import read_text
 from .loader import CONTRACT, CONTRACT_LINK, LoadError, exact, word
 from .panels import ATTRIBUTES_RAW, POSITIONS_RAW
 from .player import LAYOUTS, PlayerSnapshot
@@ -201,19 +203,44 @@ def _owners(mem, snapshot, patches, shots):
             if owner is not None:
                 check(word(mem, link+4), 60, None, "loan")
 
+    def names(person):
+        for off in (44, 48, 52):
+            ptr = word(mem, person + off)
+            if ptr:
+                check(ptr, 40, None, "nome")
+                ref = word(mem, ptr+36)
+                check(ref, 12, None, "referência de nome")
+                if ref:
+                    addr = word(mem, ref+8)
+                    # Só ler texto se algum byte de escrita puder interceptá-lo.
+                    # 1024 é o limite do leitor, não o tamanho do objeto.
+                    i = bisect_left(addresses, addr)
+                    if addr and i < len(addresses) and addresses[i] < addr+1024:
+                        size = len(read_text(mem, addr).encode("utf-16-le")) + 2
+                        check(addr, size, None, "texto de nome")
+
     for p in snapshot.players[:-1]:
         if p:
             check(p, 448, p, "")
+            names(p+236)
             check(word(mem, p+layout.skills), 108, p, "skills")
             check(word(mem, p+440), 36, p, "personality")
             check(word(mem, p+48), 33, p, "status")
             contracts(word(mem, p+CONTRACT_LINK), p)
     for i in snapshot.staff_indices:
         p = snapshot.persons[i]
-        check(p, 212, None, "staff")
+        roles = ("tecnico", "jogador-tecnico", "treinador-humano")
+        tag = word(mem, p)
+        if tag not in snapshot.build.staff_types:
+            raise LoadError("Tipo de comissão mudou")
+        role = roles[snapshot.build.staff_types.index(tag)]
+        _, link, lower = CAREER_LAYOUT[role]
+        check(p+lower, 212-lower, None, "staff")
+        names(p)
+        check(word(mem, p+link), 68, None, "atributos técnicos")
         contracts(word(mem, p+160), None)
         check(word(mem, p+204), 36, None, "personality")
-        if word(mem, p) == snapshot.build.staff_types[1]:
+        if role == "jogador-tecnico":
             check(word(mem, p+layout.hybrid_skills), 108, None, "skills")
 
 
