@@ -10,6 +10,7 @@ from test_club import T
 from test_nation import CASES
 from src.fm2008 import EditorSession, windows
 from src.fm2008.loader import LoadError
+from src.fm2008.player import LAYOUTS
 
 
 class SessionTests(TestCase):
@@ -27,6 +28,11 @@ class SessionTests(TestCase):
                 if 0x50000+offset in m.records:
                     m.records[0x51000+offset] = m.records[0x50000+offset]
             m.put(0x51000+396, 0)
+            # O teste de edição pressupõe que ambos os homônimos têm
+            # um bloco próprio, não um alias de habilidades.
+            layout = LAYOUTS[f.index.snapshot.build.name]
+            m.put(0x51000+layout.skills, 0xC4000)
+            m.write(0xC4000+28, "80B", *range(28, 108))
             m.write(T+184, "B", 4)
             m.put(0xD1000, 0x50000, 0, 0x50000, 0x51000)
             yield EditorSession(m, f.index, m.version, m.private, writer=self.write)

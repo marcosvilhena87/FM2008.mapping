@@ -1,16 +1,14 @@
 """Planos coletivos para jogadores comuns. Endereços ficam privados no editor."""
-from bisect import bisect_left
 from dataclasses import asdict, dataclass, replace
 import json
 from struct import pack
 from typing import Optional
 
-from .coach import CAREER_LAYOUT
 from .editing import _patched, _unique_object
-from .entities import read_text
-from .loader import CONTRACT, CONTRACT_LINK, LoadError, exact, word
+from .loader import CONTRACT, LoadError, exact
+from .memory_integrity import WriteSpan, audit_ownership, verify_write
 from .panels import ATTRIBUTES_RAW, POSITIONS_RAW
-from .player import LAYOUTS, PlayerSnapshot
+from .player import PlayerSnapshot
 from .player_capture import CaptureReads
 from .squad import SquadSnapshot
 
@@ -168,80 +166,9 @@ def _operation(shot, preview, action):
 
 
 def _owners(mem, snapshot, patches, shots):
-    """Confere os intervalos escritos contra os blocos conhecidos da partida."""
-    if not patches:
-        return
-    for vector, entries in ((snapshot.players_vector, snapshot.players),
-                            (snapshot.persons_vector, snapshot.persons)):
-        if not vector or exact(mem, vector, 4*len(entries)) != pack(f"<{len(entries)}I", *entries):
-            raise LoadError("Vetor de jogadores ou pessoas mudou")
-
-    # Um endereço inicial diferente também pode atingir os mesmos bytes.
-    writes = {}
-    for patch in patches:
-        shot = shots[patch.change.player]
-        owner = shot.identity.sports
-        for addr in range(patch.address, patch.address+len(patch.new)):
-            writes[addr] = (owner, patch.block)
-    addresses = sorted(writes)
-
-    def check(ptr, size, owner, kind):
-        if not ptr:
-            return
-        start = bisect_left(addresses, ptr)
-        end = bisect_left(addresses, ptr+size)
-        for i in range(start, end):
-            if writes[addresses[i]] != (owner, kind):
-                raise LoadError(f"Bloco compartilhado ou sobreposto: {kind or 'jogador'}")
-
-    layout = LAYOUTS[snapshot.build.name]
-
-    def contracts(link, owner):
-        if link:
-            check(link, 8, None, "link")
-            check(word(mem, link), 84, owner, "contract")
-            if owner is not None:
-                check(word(mem, link+4), 60, None, "loan")
-
-    def names(person):
-        for off in (44, 48, 52):
-            ptr = word(mem, person + off)
-            if ptr:
-                check(ptr, 40, None, "nome")
-                ref = word(mem, ptr+36)
-                check(ref, 12, None, "referência de nome")
-                if ref:
-                    addr = word(mem, ref+8)
-                    # Só ler texto se algum byte de escrita puder interceptá-lo.
-                    # 1024 é o limite do leitor, não o tamanho do objeto.
-                    i = bisect_left(addresses, addr)
-                    if addr and i < len(addresses) and addresses[i] < addr+1024:
-                        size = len(read_text(mem, addr).encode("utf-16-le")) + 2
-                        check(addr, size, None, "texto de nome")
-
-    for p in snapshot.players[:-1]:
-        if p:
-            check(p, 448, p, "")
-            names(p+236)
-            check(word(mem, p+layout.skills), 108, p, "skills")
-            check(word(mem, p+440), 36, p, "personality")
-            check(word(mem, p+48), 33, p, "status")
-            contracts(word(mem, p+CONTRACT_LINK), p)
-    for i in snapshot.staff_indices:
-        p = snapshot.persons[i]
-        roles = ("tecnico", "jogador-tecnico", "treinador-humano")
-        tag = word(mem, p)
-        if tag not in snapshot.build.staff_types:
-            raise LoadError("Tipo de comissão mudou")
-        role = roles[snapshot.build.staff_types.index(tag)]
-        _, link, lower = CAREER_LAYOUT[role]
-        check(p+lower, 212-lower, None, "staff")
-        names(p)
-        check(word(mem, p+link), 68, None, "atributos técnicos")
-        contracts(word(mem, p+160), None)
-        check(word(mem, p+204), 36, None, "personality")
-        if role == "jogador-tecnico":
-            check(word(mem, p+layout.hybrid_skills), 108, None, "skills")
+    audit_ownership(mem, snapshot, tuple(
+        WriteSpan(p.address, len(p.new), shots[p.change.player].identity.sports, p.block)
+        for p in patches))
 
 
 def compile_batch(editor, action, *, source=None, targets=(), excluded=(), extra=False,
@@ -329,18 +256,13 @@ def apply_batch(editor, plan):
     attempted = error = None
     try:
         _check(editor, blocks, patches, shots)
-        previous = None
-        for patch in patches:
-            boundary = patch.change.player, patch.block
-            if previous is not None and boundary != previous:
+        for i, patch in enumerate(patches):
+            if i:
                 _owners(editor._source, editor._snapshot, patches, shots)
-            previous = boundary
             _verify(editor._source, blocks)
             attempted = patch.change
             editor._undo = None
-            count = editor._writer(patch.address, patch.new)
-            if type(count) is not int or count != len(patch.new):
-                raise LoadError("Contagem de gravação incorreta")
+            verify_write(editor._source, editor._writer, patch.address, patch.old, patch.new)
             updated = _patched(blocks, patch.address, patch.new)
             _verify(editor._source, updated)
             blocks = updated

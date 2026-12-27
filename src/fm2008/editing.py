@@ -8,6 +8,7 @@ from typing import Optional
 
 from .loader import LoadError, exact, identify
 from .panels import resolve
+from .memory_integrity import WriteSpan, audit_ownership, verify_write
 from .player_capture import CaptureReads
 
 
@@ -99,6 +100,12 @@ class EditSession:
         reads.verify()
         return view, reads.blocks
 
+    def _owners(self, view, changes):
+        audit_ownership(self._source, self._snapshot, tuple(
+            WriteSpan(view.base + view.layout[c.name][0],
+                      len(pack("<" + view.layout[c.name][1], c.after)),
+                      view.owner, view.block) for c in changes))
+
     def prepare(self, panel, key, *, slot=None, **values):
         with self._lock:
             if self._pending:
@@ -118,6 +125,7 @@ class EditSession:
                     changes.append(Change(name, before, value))
             if not changes:
                 raise ValueError("Nenhuma mudança efetiva")
+            self._owners(view, changes)
             plan = EditPlan(self._snapshot.build.name, panel, key, slot, view.identity, tuple(changes))
             self._pending = plan, view.base, blocks
             return plan
@@ -141,6 +149,7 @@ class EditSession:
         view, blocks = self._capture(plan.panel, plan.key, plan.slot)
         if view.base != base or view.identity != plan.identity or blocks != expected:
             raise LoadError("A identidade ou os dados da captura mudaram")
+        self._owners(view, plan.changes)
         return view
 
     def save(self, plan):
@@ -164,11 +173,8 @@ class EditSession:
                         raise LoadError("Valor anterior mudou")
                     attempted = change.name
                     self._undo = None  # Somente uma tentativa de escrita invalida o histórico.
-                    count = self._writer(address, data)
-                    if type(count) is not int or count != len(data):
-                        raise LoadError("Contagem de gravação incorreta")
-                    if exact(self._source, address, len(data)) != data:
-                        raise LoadError("Releitura divergente")
+                    verify_write(self._source, self._writer, address,
+                                 pack("<" + fmt, change.before), data)
                     next_blocks = _patched(expected, address, data)
                     current = self._check(plan, base, next_blocks)
                     if current.get(change.name) != change.after:
