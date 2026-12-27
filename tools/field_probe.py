@@ -78,9 +78,9 @@ def _hybrid_probe(mem, shot, snapshot):
                                  ("suspension_marker", 24, layout.suspension_tag)):
         marker = _optional(lambda: word(mem, addr+off))
         report[name] = {"raw": marker, "matches": None if marker is None else marker == expected}
-        if snapshot.build.name == "v8_0_2v1":
+        if marker is not None and snapshot.build.name == "v8_0_2v1":
             native = {12: 0x015E9848, 24: 0x015E9884}[off]
-            report[name]["native_matches"] = None if marker is None else marker == native
+            report[name]["native_matches"] = marker == native
     # Não interpretar os bytes +20/+32 como estados, nem fornecer plano.
     return report
 
