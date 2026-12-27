@@ -15,6 +15,14 @@ em +17a. Comparador 0xca6284 usa 16 bits com sinal. 0xe31432 chama
 0xca90c3/0xca90d9 e saída 0xca9f74/0xca9f8d corroboram serialização
 pareada. Isso não localiza bytes em arquivo nem comprova persistência.
 
+Coleta Windows reportada em 4df7972, 52395, data do jogo 05/02/2007.
+Com --panel: 208/208, zero divergências. Sem --panel após sair da tela:
+mesmo SHA-256 de ID, posição e pontos ordenados por ID nas duas leituras:
+5bb7f952eddf69ede294162ed97c916a9833c79be3548c9b3778393cacf8fbe6.
+Ambas: 12 zeros, 21 excluídos, 230 slots, último não nulo fora da amostra.
+A sonda não observa a tela ativa. Reinício e atualização ainda pendentes.
+--tail examina separadamente o último slot sem alterar o cálculo do hash.
+
 Comparar --panel com execução sem opção após fechar o painel, depois
 reiniciar e carregar a mesma partida antes de abrir Rankings. Conferir
 data, total, exclusões, erros e SHA-256. Repetir após atualização.
@@ -65,6 +73,28 @@ def report(sample):
                 sha256=hashlib.sha256(blob).hexdigest(), homologated=False)
 
 
+def tail_probe(read, slots, rows):
+    ptr = slots[-1]
+    if not ptr:
+        return {"state": "null"}
+    if ptr in slots[:-1]:
+        return {"state": "duplicate_pointer", "slot": slots.index(ptr)}
+    if ptr < 65536 or ptr + 380 > 2**32 or ptr % 4:
+        return {"state": "invalid_pointer"}
+    tag = read(ptr, 4)
+    peers = {p for p in slots[:-1] if p and read(p, 4) == tag}
+    if len(peers) < 2:
+        return {"state": "unconfirmed_type", "peers": len(peers)}
+    country, = unpack("<I", read(ptr+20, 4))
+    result = dict(state="candidate", id=country, peers=len(peers),
+                  id_in_ranking=country in rows,
+                  filter_200=read(ptr+200, 4) != bytes(4),
+                  filter_248=read(ptr+248, 1) != bytes(1))
+    if result["filter_200"] and result["filter_248"]:
+        result["rank"], result["points"] = unpack("<HH", read(ptr+376, 4))
+    return result
+
+
 def self_test():
     mem = {}
     for i in range(4):
@@ -84,13 +114,24 @@ def self_test():
     panel[1]["points_u16"] = 1
     if compare(sample[0], panel)["differences"] != 1:
         raise AssertionError("Divergência")
-    print("OK: filtros, zero, ordem e divergência")
+    for p in ptrs[:-1]:
+        mem[p] = pack("<I", 42)
+    if tail_probe(read, ptrs, {})["state"] != "null":
+        raise AssertionError("Nulo")
+    if tail_probe(read, ptrs[:-1], {})["filter_248"]:
+        raise AssertionError("Filtro final")
+    if tail_probe(read, ptrs+[65536], {})["slot"] != 0:
+        raise AssertionError("Duplicação")
+    if tail_probe(read, ptrs[1:4]+[65536], sample[0])["points"] != 120:
+        raise AssertionError("Elegível")
+    print("OK: filtros, zero, ordem, divergência e último slot")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--panel", action="store_true")
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--tail", action="store_true")
     args = parser.parse_args()
     if args.self_test:
         return self_test()
@@ -116,6 +157,14 @@ def main():
 
         first = capture()
         result = report(first)
+        def audit_tail():
+            try:
+                return tail_probe(read, snap.nations, first[0])
+            except (LoadError, OSError):
+                return {"state": "unreadable"}
+
+        if args.tail:
+            result["tail"] = audit_tail()
         if args.panel:
             from src.fm2008.entities import build_index
             from src.fm2008.fifa import probe
@@ -127,6 +176,8 @@ def main():
                               candidates=panel["header_candidates"])
         if first != capture():
             raise LoadError("Leituras divergentes")
+        if args.tail and result["tail"] != audit_tail():
+            result["tail"] = {"state": "unstable"}
         snap.validate(mem)
         if not date or date != read_game_date(mem, build):
             raise LoadError("Data ausente ou instável")
