@@ -110,10 +110,34 @@ entre o limite e a capacidade atual. A partir de +18 há campos de byte.
 
 A base técnica T é B+232, ou P−60. Assim, as três reputações usam
 P−52, P−50, P−48 e CA/PA usam P−46, P−44. O 140 da amostra ocupa
-a posição de PA. CA e reputações precisam de nova coleta. A leitura
+a posição de PA. A coleta abaixo registra a CA e as reputações após a correção. A leitura
 corrigida requer vínculo híbrido validado na 52395. Foram preservados
 os demais perfis, o ponteiro de atributos e as restrições de gravação.
 
 Execute py -3 -m tools.hybrid_career_probe para confrontar as duas APIs.
 O indicador review é uma triagem de faixa. A concordância das APIs não
 substitui uma referência externa. A sonda não modifica a partida.
+
+## Reteste das carreiras em 05/03/2007
+
+Transcrição do operador no Windows, build 52395, revisão 9a7f9aa.
+Os pares são CA/PA. As reputações técnicas seguem a ordem local, atual e mundial.
+
+| ID | Jogador | Técnico | Reputações |
+| ---: | ---: | ---: | ---: |
+| 2882 | 117/122 | 125/140 | 6000/6000/3000 |
+| 106015 | 89/129 | 98/140 | 5500/5500/3500 |
+| 107009 | 111/135 | 102/102 | 4600/4600/2300 |
+| 200564 | 97/153 | 100/130 | 5000/5000/2500 |
+| 304138 | 80/102 | 18/43 | 900/900/270 |
+| 2000124 | 134/170 | 98/98 | 4280/4280/2140 |
+| 2003431 | 27/111 | 25/61 | 1080/1080/540 |
+| 2014799 | 104/160 | 109/109 | 4560/4560/2280 |
+| 3300188 | 87/171 | 105/150 | 6600/6600/3300 |
+
+Nove vínculos, zero entradas não mapeadas e zero erros. Todos tinham bloco
+técnico e passaram na triagem de faixa. PlayerSnapshot.coach coincidiu com
+StaffSnapshot.career. Personalidade, contrato e relações coincidiram por
+identidade entre as APIs. As reputações local e atual são iguais nos nove
+casos, portanto esta amostra não distingue a ordem desses dois campos.
+Os resultados cobrem leitura de híbridos vinculados nesta partida.
