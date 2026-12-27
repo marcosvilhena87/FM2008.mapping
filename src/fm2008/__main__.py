@@ -3,7 +3,7 @@ import sys
 from .player import PlayerSnapshot
 from .staff import StaffSnapshot
 from .league import LeagueSnapshot, STATS
-from .nation import NationSnapshot, DEVELOPMENT, EU, IMPORTANCE
+from .nation import NationFifaSnapshot, NationSnapshot, DEVELOPMENT, EU, IMPORTANCE
 from .fifa import FifaRankingSnapshot
 from .squad import SquadSnapshot, list_teams
 from .relations import LABELS
@@ -506,7 +506,11 @@ def main(argv=None):
     parser.add_argument("--operacao", choices=ACTIONS, help="Simular ação coletiva sem gravação")
     parser.add_argument("--config-dir", default=".", help="Pasta do config.xml e de Languages")
     parser.epilog = "Use python -m src.fm2008 janela para abrir a interface ou python -m src.fm2008 opcoes --help para alterar preferências."
+    parser.add_argument("--historico-fifa", action="store_true",
+                        help="Inclui histórico FIFA com --nacao ou --selecao (52395)")
     args = parser.parse_args(argv)
+    if args.historico_fifa and args.nacao is None and args.selecao is None:
+        parser.error("--historico-fifa exige --nacao ou --selecao")
     league_query = args.liga is not None or args.liga_da_equipe is not None
     if args.previa_liga and not league_query:
         parser.error("--previa-liga exige --liga ou --liga-da-equipe")
@@ -607,12 +611,25 @@ def main(argv=None):
                 print("Leitura experimental, dependente da tela Rankings Mundiais; sem edição")
                 for row in ranking.rows:
                     print(f"{row.rank:3} | {row.id:9} | {row.name} | {row.points} | {row.variation:+d}")
-            if args.nacao is not None:
+            if args.nacao is not None or args.selecao is not None:
+                from .player_capture import CaptureReads
+                source = CaptureReads(mem) if args.historico_fifa else mem
+                shot = (NationSnapshot.from_id(source, index, args.nacao)
+                        if args.nacao is not None else
+                        NationSnapshot.from_team_id(source, index, args.selecao))
+                if args.historico_fifa:
+                    fifa = NationFifaSnapshot.from_id(source, index, shot.nation.id, full_history=True)
+                    source.verify()
                 print(settings.label("0020"))
-                display_nation(NationSnapshot.from_id(mem, index, args.nacao))
-            if args.selecao is not None:
-                print(settings.label("0020"))
-                display_nation(NationSnapshot.from_team_id(mem, index, args.selecao))
+                display_nation(shot)
+                if args.historico_fifa:
+                    if fifa is None:
+                        print("País fora do ranking FIFA")
+                    else:
+                        change = "indisponível" if fifa.variation is None else f"{fifa.variation:+d}"
+                        print(f"FIFA | posição {fifa.rank} | pontos {fifa.points} | variação {change}")
+                        print("Histórico FIFA (antigo para o recente) | " +
+                              (", ".join(map(str, fifa.history)) or "sem registros"))
             if args.clube is not None:
                 club = ClubSnapshot.from_id(mem, index, args.clube)
                 try:
