@@ -100,3 +100,37 @@ por exigirem Windows, zero falhas. Nenhum cenário real foi homologado.
 A documentação e o teste histórico da Fase 14.1 não são reescritos.
 A Fase 14.2 continua com pendências de evidência dinâmica; o PR consolida
 a parte estática/simulada sem promover os 59 estados de cobertura.
+
+## Consolidação do PR #15 — revisão cruzada e sobreposições residuais
+
+A revisão confirmou a separação das bases Player/Staff, inclusive a região
+negativa do jogador-técnico, os blocos de atributos técnicos e os objetos
+de nome. Encontrou ainda uma lacuna: o endereço apontado por +8 da
+referência de nome não era incluído na proteção. Um byte médico podia
+coincidir com o conteúdo UTF-16 de um sobrenome da comissão.
+
+A captura individual agora recusa coincidências do bloco médico do jogador
+com seu próprio cabeçalho de referência ou texto; a análise coletiva
+protege o texto de nomes dos jogadores e da comissão. O intervalo é
+medido em bytes UTF-16LE, incluindo o terminador, não em caracteres
+Python. A janela de 1024 bytes serve apenas para identificar candidatos
+ao teste de interseção; não é inferida como tamanho de alocação. Texto
+inacessível ou inválido quando necessário à verificação impede a operação.
+Buffers terminados antes da escrita não são rejeitados por proximidade.
+
+Três regressões adicionais nas quatro builds: colisão com texto externo
+de Staff (e controle negativo sem interseção), alteração da referência
+externa entre preparação e gravação e colisão com texto próprio de Player.
+Resultado local com o EXE: 356 casos coletados, 353 aprovados, 3 ignorados
+por exigirem Windows. Inventário: 59 funcionalidades, 316 RIDs mapeados,
+1375 corpos CIL, 199 candidatos, 262 chamadas de escrita; distribuição de
+cobertura inalterada (15 consulta, 33 prévia, 11 parcial).
+
+Limites: a proteção coletiva verifica os blocos conhecidos antes da
+primeira gravação, nas transições de jogador/bloco e ao fim; alterações
+concorrentes entre escritas do mesmo bloco ainda não têm garantia atômica.
+Não há prova de propriedade de toda a memória (por exemplo, estruturas
+indiretas de relações e outros objetos ainda não mapeados). Não ampliar
+gravações com base apenas em plausibilidade. O RID 87 continua validado
+por execução CIL controlada, não por execução nativa do editor, e nenhuma
+das 236 combinações de funcionalidade/build foi homologada em jogo real.

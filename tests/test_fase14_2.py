@@ -6,6 +6,7 @@ import test_batch
 import test_player_status
 from test_player import CASES
 from src.fm2008.loader import LoadError, word
+from src.fm2008.entities import build_index
 from src.fm2008.player import LAYOUTS
 from tools.rid87 import trace
 
@@ -73,6 +74,61 @@ class StructuralEvidence(TestCase):
             result = s.save(plan)
             self.assertFalse(result.ok)
             self.assertFalse(f.calls)
+
+    def test_external_staff_name_text_overlap(self):
+        f = test_batch.BatchTests()
+        for s in f.builds():
+            f.squad(s)
+            mem = f.m
+            block = test_player_status.BLOCK
+            ptr = word(mem, 0x42000+48)
+            ref = word(mem, ptr+36)
+            layout = LAYOUTS[s._snapshot.build.name]
+            mem.put(ref+8, block+20)
+            mem.write(block+20, "32s", b"A\0\0\0")
+            mem.write(block+24, "I", layout.suspension_tag)
+            before = mem.data.copy()
+            with self.subTest(build=s._snapshot.build.name):
+                with self.assertRaisesRegex(LoadError, "texto de nome"):
+                    s.prepare_squad("heal")
+                self.assertEqual(mem.data, before)
+                self.assertFalse(f.calls)
+                # Um buffer terminado antes da escrita não é sobreposição.
+                mem.put(ref+8, block-64)
+                mem.write(block-64, "32s", b"A\0\0\0")
+                self.assertTrue(s.prepare_squad("heal").changes)
+
+    def test_late_staff_text_overlap(self):
+        f = test_batch.BatchTests()
+        for s in f.builds():
+            f.squad(s)
+            mem = f.m
+            block = test_player_status.BLOCK
+            ref = word(mem, word(mem, 0x42000+48)+36)
+            layout = LAYOUTS[s._snapshot.build.name]
+            mem.write(block+20, "32s", b"A\0\0\0")
+            mem.write(block+24, "I", layout.suspension_tag)
+            plan = s.prepare_squad("heal")
+            # Alterar somente a referência externa após a preparação.
+            mem.put(ref+8, block+20)
+            result = s.save(plan)
+            self.assertFalse(result.ok)
+            self.assertIn("texto de nome", result.error)
+            self.assertFalse(f.calls)
+
+    def test_own_name_text_overlap(self):
+        for case in CASES:
+            f = test_player_status.StatusTests()
+            f.prepare(case)
+            mem = f.mem
+            block = test_player_status.BLOCK
+            ptr = word(mem, 0x50000+284)
+            ref = word(mem, ptr+36)
+            mem.put(ref+8, block+20)
+            mem.write(block+20, "32s", b"A\0\0\0")
+            f.idx = build_index(mem, mem.snapshot())
+            with self.subTest(build=case[1]), self.assertRaisesRegex(LoadError, "texto de nome"):
+                f.shot()
 
     @skipUnless(os.getenv("FMRTE_EXE"), "Defina FMRTE_EXE")
     def test_trace_rid87(self):
