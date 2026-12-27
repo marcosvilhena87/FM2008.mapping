@@ -749,3 +749,25 @@ pós-ativação; depois capturar atualização real do ranking com
 mudança observada de posição/pontos, mantendo a mesma carreira.
 Apenas leitura diagnóstica; proprietário persistente e escrita
 seguem não comprovados; demais builds sem marcador homologado.
+
+### Controles fora da tela pós-ativação e avanço temporal
+
+fifa_descritor_fora_da_tela.json, 52395, 08/01/2007: 293617664
+bytes, cinco hits, nenhum cabeçalho elegível. A retirada da tela
+correlacionou-se com perda do descritor detectável nessa sessão;
+reforça dependência da interface, não exclui outra cópia persistente.
+fifa_ranking_atualizado.json, 05/02/2007: 313720832 bytes, seis
+hits, um cabeçalho plausível, rejeitado por identidade, posição
+ou pontos divergentes. Nenhum descritor aceito, portanto não
+há comparação longitudinal válida de pontuação/posição.
+A causa não pode ser deduzida do motivo composto original.
+O modo experimental --diagnose na sonda realiza captura separada
+dos cabeçalhos rejeitados, reporta rank esperado/observado,
+identidade Nation e duplicidades, palavras LE16 em +6,+8,+10,+12,+14,
+LE32 em +6 e os primeiros 16 bytes, com limites de leitura e
+revalidação dos dados lidos. Não relaxa a validação estrita, nem
+promove resultado para descriptors. --full mantém todas as linhas.
+Testes locais: 402 coletados, 399 aprovados, 3 ignorados (Windows);
+8 testes específicos, 59 itens de matriz válidos. Reteste real
+com a tela de ranking em 05/02/2007 e screenshot da UI necessários
+para interpretar as divergências. Sem autorização de gravação.

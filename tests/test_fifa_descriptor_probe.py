@@ -73,3 +73,36 @@ class DescriptorProbeTests(TestCase):
         with patch.object(mem, "read", side_effect=read):
             with self.assertRaises(LoadError):
                 probe(mem, mem.index)
+
+    def test_diagnostic_reports_order_without_promoting(self):
+        mem = fixture(bad_rank=True)
+        result = probe(mem, mem.index, diagnose=True)
+        self.assertFalse(result["descriptors"])
+        self.assertFalse(result["homologated"])
+        diagnostic, = result["candidate_diagnostics"]
+        self.assertTrue(diagnostic["stable_diagnostic"])
+        self.assertEqual(diagnostic["issue_counts"], {"ordem_divergente": 1})
+        self.assertEqual(len(diagnostic["rows"]), 10)
+        self.assertEqual(diagnostic["rows"][4]["expected_rank"], 5)
+        self.assertEqual(diagnostic["rows"][4]["actual_rank"], 1)
+
+    def test_diagnostic_reports_overlapping_point_words(self):
+        mem = fixture()
+        mem.put(0xa0000+8, pack("<H", 1))
+        result = probe(mem, mem.index, diagnose=True)
+        self.assertFalse(result["descriptors"])
+        diagnostic, = result["candidate_diagnostics"]
+        row = diagnostic["rows"][0]
+        self.assertEqual(row["word_6_u16"], 1500)
+        self.assertEqual(row["word_8_u16"], 1)
+        self.assertEqual(row["points_raw_u32"], 67036)
+        self.assertEqual(row["issues"], ["pontos_raw_u32_fora_da_faixa"])
+
+    def test_diagnostic_detects_duplicate_records_and_ids(self):
+        mem = fixture(duplicate=True)
+        result = probe(mem, mem.index, diagnose=True)
+        self.assertFalse(result["descriptors"])
+        diagnostic, = result["candidate_diagnostics"]
+        self.assertEqual(diagnostic["issue_counts"],
+                         {"registro_desalinhado_ou_repetido": 1,
+                          "id_repetido": 1, "ordem_divergente": 1})

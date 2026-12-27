@@ -58,7 +58,7 @@ def _scan(source, marker, max_count):
     return headers, intervals, scanned, hits
 
 
-def probe(source, index):
+def probe(source, index, *, diagnose=False):
     snap = index.snapshot
     marker = MARKERS.get(snap.build.name) if snap else None
     if marker is None:
@@ -68,12 +68,77 @@ def probe(source, index):
     snap.validate(source)
     headers, intervals, scanned, hits = _scan(source, marker, len(snap.nations))
     rejected, results, accepted_captures = Counter(), [], []
+    diagnostics = []
 
     def bounded(capture, addr, size):
         if not (0x10000 <= addr <= 2**32-size
                 and any(a <= addr and addr+size <= b for a,b in intervals)):
             raise LoadError("Intervalo fora dos blocos lidos")
         return exact(capture, addr, size)
+
+    def inspect_rejected(address, header, strict_reason):
+        # Captura separada, explicitamente diagnóstica; nunca promove o candidato.
+        capture = CaptureReads(source)
+        _, vector, count, capacity = unpack("<4I", header)
+        report = {"descriptor_address": hex(address+4), "vector": hex(vector),
+                  "count": count, "capacity_candidate": capacity,
+                  "strict_rejection": strict_reason, "rows": []}
+        seen_ids, seen_records, reasons = set(), set(), Counter()
+        try:
+            if bounded(capture, address, HEADER_SIZE) != header:
+                raise LoadError("Descritor alterado desde a busca")
+            pointers = unpack(f"<{count}I", bounded(capture, vector, count*4))
+        except (OSError, LoadError) as exc:
+            if capture.changed:
+                raise
+            report["diagnostic_error"] = str(exc) if isinstance(exc, LoadError) else "Leitura inacessível"
+            return report
+        for rank, ptr in enumerate(pointers, 1):
+            item = {"expected_rank": rank, "address": hex(ptr)}
+            issues = []
+            if ptr % 4 or ptr in seen_records:
+                issues.append("registro_desalinhado_ou_repetido")
+            if ptr % 4 == 0:
+                try:
+                    raw = bounded(capture, ptr, 16)
+                    nation, actual_rank, points = unpack("<IHI", raw[:10])
+                    item.update(nation_ptr=hex(nation), actual_rank=actual_rank,
+                                points_raw_u32=points,
+                                word_6_u16=int.from_bytes(raw[6:8], "little"),
+                                word_8_u16=int.from_bytes(raw[8:10], "little"),
+                                word_10_u16=int.from_bytes(raw[10:12], "little"),
+                                word_12_u16=int.from_bytes(raw[12:14], "little"),
+                                word_14_u16=int.from_bytes(raw[14:16], "little"),
+                                raw_hex=raw.hex(" "))
+                    e = by_ptr.get(nation)
+                    if e is None:
+                        issues.append("nation_nao_resolvida")
+                    else:
+                        item.update(id=e.id, name=e.name, slot=e.slot)
+                        if e.id in seen_ids:
+                            issues.append("id_repetido")
+                        seen_ids.add(e.id)
+                        if (word(capture, snap.nations_vector+4*e.slot) != nation
+                                or word(capture, nation+20) != e.id):
+                            issues.append("identidade_nation_alterada")
+                    if rank != actual_rank:
+                        issues.append("ordem_divergente")
+                    if points > 0xffff:
+                        issues.append("pontos_raw_u32_fora_da_faixa")
+                except (OSError, LoadError):
+                    if capture.changed:
+                        raise
+                    issues.append("leitura_ilegivel_ou_fora_dos_blocos")
+            seen_records.add(ptr)
+            item["issues"] = issues
+            reasons.update(issues)
+            report["rows"].append(item)
+        snap.validate(capture)
+        capture.verify()
+        accepted_captures.append(capture)
+        report["issue_counts"] = dict(reasons)
+        report["stable_diagnostic"] = True
+        return report
 
     for address, header in sorted(headers.items()):
         capture = CaptureReads(source)
@@ -102,7 +167,10 @@ def probe(source, index):
         except (OSError, LoadError) as exc:
             if capture.changed:
                 raise
-            rejected[str(exc) if isinstance(exc, LoadError) else "Leitura inacessível"] += 1
+            reason = str(exc) if isinstance(exc, LoadError) else "Leitura inacessível"
+            rejected[reason] += 1
+            if diagnose:
+                diagnostics.append(inspect_rejected(address, header, reason))
             continue
         # Uma captura alterada nunca é publicada como válida.
         snap.validate(capture)
@@ -119,11 +187,13 @@ def probe(source, index):
             "marker_observed": hex(marker), "bytes_scanned": scanned,
             "marker_hits": hits, "header_candidates": len(headers),
             "rejected": dict(rejected), "descriptors": results,
+            "candidate_diagnostics": diagnostics,
             "authoritative_table": None, "homologated": False}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--diagnose", action="store_true", help="Detalhar candidatos rejeitados sem aprová-los")
     parser.add_argument("--full", action="store_true", help="Mostrar todos os registros")
     args = parser.parse_args()
     from src.fm2008.windows import game
@@ -131,13 +201,15 @@ def main():
         snap = load(mem, version, private, include_nations=True)
         index = build_index(mem, snap)
         date = read_game_date(mem, snap.build.name)
-        result = probe(mem, index)
+        result = probe(mem, index, diagnose=args.diagnose)
         if read_game_date(mem, snap.build.name) != date:
             raise LoadError("Data da partida mudou")
         result.update(private=private, game_date=date.isoformat() if date else None)
         if not args.full:
             for descriptor in result["descriptors"]:
                 descriptor["rows"] = descriptor["rows"][:15]
+            for diagnostic in result["candidate_diagnostics"]:
+                diagnostic["rows"] = [r for r in diagnostic["rows"] if r["issues"]][:15]
         print(json.dumps(result, ensure_ascii=True, indent=2))
 
 
