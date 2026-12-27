@@ -43,8 +43,11 @@ Reteste 0cb9fe7: 6 marcadores em 318459904 bytes, nenhum cabeçalho.
 Diagnóstico na mesma passagem, sem seguir referências rejeitadas.
 Na coleta e9e6f0f apenas o quinto marcador apresentou 208/400 em 16 bits.
 A inserção nativa 0x10db3d0 confirma WORD em +8/+12. Valores de 32 bits
-são mantidos apenas para diagnóstico. A comparação de março ainda depende
-da validação integral das linhas.
+são mantidos apenas para diagnóstico. Reteste 6aae6f7 em 05/03/2007: painel e Nation
+208/208 sem divergências de posição ou pontos. Variação contra fevereiro
+208 conferidas, zero ausentes ou divergentes. Histórico ainda não lido.
+0xcad183 instala LOOP_ARRAY em Nation+380. 0x760c00 aloca 48 bytes,
+0x760d40 lê palavras com índice circular módulo 24.
 Usar --against com a classificação imediatamente anterior para testar
 a variação. O programa não verifica continuidade da carreira ou do mês.
 
@@ -58,7 +61,34 @@ import json
 from struct import pack, unpack
 
 
-def collect(read, nations):
+def last_position(read, ptr):
+    raw = read(ptr+380, 13)
+    tag, data, count, start = unpack("<IIB3xB", raw)
+    if tag != 0x152488c or count > 24 or start >= 24:
+        raise ValueError("Descritor histórico incompatível")
+    if not count:
+        return count, start, data, None
+    if data < 65536 or data % 2 or data + 48 > 2**32:
+        raise ValueError("Vetor histórico inválido")
+    slot = (start + count - 1) % 24
+    return count, start, data, unpack("<H", read(data + 2*slot, 2))[0]
+
+
+def history_report(history, previous):
+    from collections import Counter
+    diff, checked = [], 0
+    for country, (_, _, _, rank) in history.items():
+        old = previous["rows"].get(str(country))
+        if rank is None or old is None:
+            continue
+        checked += 1
+        if rank != old[0]:
+            diff.append(dict(id=country, expected=old[0], actual=rank))
+    return dict(checked=checked, missing=len(history)-checked, differences=len(diff),
+                examples=diff[:5], lengths=dict(Counter(v[0] for v in history.values())))
+
+
+def collect(read, nations, history=None):
     rows, excluded, skipped = {}, 0, []
     for slot, ptr in enumerate(nations):
         if not ptr:
@@ -72,6 +102,8 @@ def collect(read, nations):
         rank, points = unpack("<HH", read(ptr + 376, 4))
         if country in rows or not country:
             raise ValueError("ID nulo ou duplicado no slot %d" % slot)
+        if history is not None:
+            history[country] = last_position(read, ptr)
         rows[country] = (rank, points)
         if points > 32767:
             skipped.append(country)
@@ -234,6 +266,15 @@ def test_headers():
 
 def self_test():
     test_headers()
+    for n in range(25):
+        for start in range(24):
+            data = pack("<IIB3xB", 0x152488c, 65536, n, start)
+            values = list(range(1, 25))
+            expected = (values[start:]+values[:start])[n-1] if n else None
+            def reader(address, size):
+                return data if size == 13 else pack("<H", values[(address-65536)//2])
+            if last_position(reader, 0x20000)[3] != expected:
+                raise AssertionError("Histórico circular")
     mem = {}
     for i in range(4):
         p = 65536 + i*512
@@ -273,7 +314,7 @@ def self_test():
     test_rows[0]["variation_i16"] = 0
     if variation_check(old, test_rows)["differences"] != 1:
         raise AssertionError("Variação")
-    print("OK: cabeçalhos, filtros, zero, ordem, divergência e último slot")
+    print("OK: histórico circular, cabeçalhos, filtros, zero, ordem, divergência e último slot")
 
 
 def main():
@@ -283,7 +324,10 @@ def main():
     parser.add_argument("--tail", action="store_true")
     parser.add_argument("--save", metavar="JSON")
     parser.add_argument("--against", metavar="JSON")
+    parser.add_argument("--history", action="store_true")
     args = parser.parse_args()
+    if args.history and not args.against:
+        parser.error("--history requer --against")
     if args.self_test:
         return self_test()
     from src.fm2008.loader import load, exact, LoadError
@@ -304,9 +348,10 @@ def main():
             if current != snap.nations:
                 raise LoadError("Vetor Nation mudou")
             # Mesmo limite de entities.build_index. Registrar a cauda para auditoria.
-            return collect(read, current[:-1])
+            hist = {} if args.history else None
+            return collect(read, current[:-1], hist), hist
 
-        first = capture()
+        first, history = capture()
         result = report(first)
         def audit_tail():
             try:
@@ -330,7 +375,7 @@ def main():
                 result.update(panel_unavailable=True, headers=audit.details, marker_hits=panel["marker_hits"],
                               bytes_scanned=panel["bytes_scanned"], rejected=panel["rejected"],
                               candidates=panel["header_candidates"])
-        if first != capture():
+        if (first, history) != capture():
             raise LoadError("Leituras divergentes")
         if args.tail and result["tail"] != audit_tail():
             result["tail"] = {"state": "unstable"}
@@ -345,6 +390,8 @@ def main():
             with open(args.against, encoding="utf-8") as stream:
                 previous = json.load(stream)
             result["delta"] = delta(previous, current)
+            if args.history:
+                result["history"] = history_report(history, previous)
             if panel_rows is not None and result["differences"] == 0:
                 result["variation"] = variation_check(previous, panel_rows)
         if args.save:
