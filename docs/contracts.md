@@ -53,7 +53,6 @@ Deslocamentos decimais a partir do contrato individual. Os 14 pares de acessores
 | C06 | 357 e 364 descartam os resultados das gravações, conforme A10 da auditoria geral. | A API de contratos trabalha com cópias imutáveis, sem escrita no processo. |
 | C07 | 39 das 64 entradas têm texto idêntico nos XML inglês e português. Há também traduções parciais. | Preservar ambos no índice. A CLI identifica os motivos pelas chaves originais. |
 | C08 | A reconstrução anterior exibia somente presença dos contratos. | Ficha detalhada apresenta valores, vigência, clube, estados e motivos. A API compartilha somente os campos comuns, evitando aplicar bônus do principal ao empréstimo. |
-
 | C09 | Fase 14.4: OffsetGoalBonus é inicializado em 365, mas nenhum método consome seu token. 350/351 manipulam apenas o campo gerenciado. | Manter a leitura candidata opcional e prévia local; CLI sinaliza endereço não confirmado; não liberar gravação. Ver [evidência e diagnóstico](fase14-4.md). |
 
 ## Uso e validação

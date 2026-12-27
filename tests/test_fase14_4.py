@@ -9,7 +9,7 @@ import test_editing
 from test_nation import CASES
 from test_club import C
 from src.fm2008.contracts import Contract
-from src.fm2008.loader import word
+from src.fm2008.loader import LoadError, word
 from src.fm2008.player import LAYOUTS, PlayerSnapshot
 from tools.field_evidence import inspect
 from tools.field_probe import probe
@@ -27,6 +27,13 @@ class FieldEvidenceTests(TestCase):
         self.assertEqual(findings["Contracts.OffsetGoalBonus"],
                          [{"rid": 365, "il": 101, "op": "stsfld", "constant": 76}])
         self.assertEqual(findings["Players.OffsetPlayerNationPtr"], [])
+        self.assertEqual(report["goal_bonus_field_references"],
+                         [{"rid": 350, "il": 1, "op": "ldfld"},
+                          {"rid": 351, "il": 2, "op": "stfld"}])
+        calls = report["goal_bonus_accessor_calls"]
+        self.assertEqual([(r["rid"], r["method"]) for r in calls],
+                         [(279, "get_GoalBonus")]*3 + [(281, "set_GoalBonus")]*3)
+        self.assertEqual(sum(bool(r) for r in findings.values()), 15)
         self.assertEqual(report["fifa_label_fields"], [])
         self.assertEqual(report["fifa_literal_references"], [])
         self.assertEqual({r["rid"] for r in report["medical_pointer_references"]
@@ -99,4 +106,75 @@ class FieldEvidenceTests(TestCase):
                                            ("atributos", 11, {"-": 1})):
                     with self.assertRaises(ValueError):
                         f.session.prepare(panel, key, **values)
+                self.assertFalse(f.calls)
+
+
+    def test_hybrid_overlap_and_bounds_four_builds(self):
+        f = test_editing.EditingTests()
+        for case in CASES:
+            f.prepare(case)
+            m, index = f.mem, f.index
+            p = 0x42000
+            snapshot = index.snapshot
+            for candidate, expected in (
+                (0, "nulo"), (0xffff, "invalido"), (2**32-32, "invalido"),
+                (p-292, "sobreposicao_conhecida"),
+                (word(m, p+160)-20, "sobreposicao_conhecida"),
+                (word(m, p+208), "sobreposicao_conhecida"),
+                (snapshot.persons_vector, "sobreposicao_conhecida"),
+                (snapshot.headers[0][0], "sobreposicao_conhecida"),
+            ):
+                with self.subTest(build=case[1], candidate=candidate):
+                    m.put(p-244, candidate)
+                    before = m.data.copy()
+                    result = probe(m, index, "player", 14)["hybrid_medical"]
+                    self.assertEqual(result["pointer_state"], expected)
+                    self.assertIsNone(result["injury_marker"])
+                    self.assertIsNone(result["suspension_marker"])
+                    self.assertEqual(m.data, before)
+            m.put(p-244, 0xFA000)
+            result = probe(m, index, "player", 14)["hybrid_medical"]
+            self.assertEqual(result["pointer_state"], "candidato_nao_comprovado")
+            self.assertEqual(result["injury_marker"], {"raw": None, "matches": None})
+            self.assertEqual(result["suspension_marker"], {"raw": None, "matches": None})
+            self.assertFalse(f.calls)
+
+    def test_probe_rejects_changed_candidate_four_builds(self):
+        f = test_editing.EditingTests()
+        for case in CASES:
+            with self.subTest(build=case[1]):
+                f.prepare(case)
+                m, index = f.mem, f.index
+                p, candidate = 0x42000, 0xFA000
+                m.put(p-244, candidate)
+                layout = LAYOUTS[index.snapshot.build.name]
+                m.put(candidate+12, layout.injury_tag)
+                m.put(candidate+24, layout.suspension_tag)
+                original_read = m.read
+
+                def read(addr, size):
+                    data = original_read(addr, size)
+                    if addr == candidate+12:
+                        m.put(addr, 0)
+                    return data
+
+                with patch.object(m, "read", side_effect=read), self.assertRaises(LoadError):
+                    probe(m, index, "player", 14)
+                self.assertFalse(f.calls)
+
+    def test_contract_required_read_still_fails_four_builds(self):
+        f = test_editing.EditingTests()
+        for case in CASES:
+            with self.subTest(build=case[1]):
+                f.prepare(case)
+                m = f.mem
+                original_read = m.read
+
+                def read(addr, size):
+                    if addr == 0xB5000+80:
+                        return b""
+                    return original_read(addr, size)
+
+                with patch.object(m, "read", side_effect=read), self.assertRaises(LoadError):
+                    Contract.read(m, 0xB5000)
                 self.assertFalse(f.calls)

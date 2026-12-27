@@ -3,12 +3,12 @@ import argparse
 import json
 
 from src.fm2008.club import ClubSnapshot
-from src.fm2008.entities import build_index
+from src.fm2008.entities import PROFILES, build_index
 from src.fm2008.loader import LoadError, exact, load, word
 from src.fm2008.nation import NationSnapshot
 from src.fm2008.player import LAYOUTS, PlayerSnapshot
 from src.fm2008.player_capture import CaptureReads
-from src.fm2008.player_info import read_game_date
+from src.fm2008.player_info import GAME_DATES, read_game_date
 
 
 def _optional(fn):
@@ -18,7 +18,7 @@ def _optional(fn):
         return None
 
 
-def _hybrid_probe(mem, shot):
+def _hybrid_probe(mem, shot, snapshot):
     """P-244 é apenas a hipótese por translação de P-292+48."""
     p = shot.identity.person
     addr = _optional(lambda: word(mem, p-244))
@@ -34,7 +34,22 @@ def _hybrid_probe(mem, shot):
         return report
 
     # Não seguir ponteiros que atingem estruturas próprias identificadas.
-    known = [(p-292, 504)]
+    known = [(p-292, 504),
+             (GAME_DATES[snapshot.build.name], 4),
+             (PROFILES[snapshot.build.name][2], 4)]
+    # Inclui descritores e vetores globais já carregados, sem varredura
+    # de regiões arbitrárias nem alegação de propriedade global.
+    for header, vector, count in snapshot.headers:
+        known.append((header, 8))
+        if header != snapshot.build.players:
+            known.append((header-4, 4))
+        known.append((vector, 4*count))
+    for offset, size in ((160, 8), (208, 12)):
+        descriptor = word(mem, p+offset)
+        if descriptor:
+            known.append((descriptor, size))
+    for nation in shot.identity.nations:
+        known.append((nation.ptr, 270))
     for name in shot.names.pointers:
         if name:
             known.append((name, 40))
@@ -86,7 +101,7 @@ def probe(source, index, kind, key):
         contract = shot.player.contract
         out["goal_bonus_offset_76"] = contract.goal_bonus if contract else None
         if shot.identity.entity.role == "jogador-tecnico":
-            out["hybrid_medical"] = _hybrid_probe(mem, shot)
+            out["hybrid_medical"] = _hybrid_probe(mem, shot, snapshot)
         else:
             out["medical_control"] = {
                 "injury": shot.status.injury.raw, "suspension": shot.status.suspension.raw}

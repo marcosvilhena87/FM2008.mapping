@@ -371,6 +371,56 @@
       "constant": 48
     }
   ],
+  "goal_bonus_field_references": [
+    {
+      "rid": 350,
+      "il": 1,
+      "op": "ldfld"
+    },
+    {
+      "rid": 351,
+      "il": 2,
+      "op": "stfld"
+    }
+  ],
+  "goal_bonus_accessor_calls": [
+    {
+      "rid": 279,
+      "il": 350,
+      "op": "callvirt",
+      "method": "get_GoalBonus"
+    },
+    {
+      "rid": 279,
+      "il": 479,
+      "op": "callvirt",
+      "method": "get_GoalBonus"
+    },
+    {
+      "rid": 279,
+      "il": 582,
+      "op": "callvirt",
+      "method": "get_GoalBonus"
+    },
+    {
+      "rid": 281,
+      "il": 117,
+      "op": "callvirt",
+      "method": "set_GoalBonus"
+    },
+    {
+      "rid": 281,
+      "il": 266,
+      "op": "callvirt",
+      "method": "set_GoalBonus"
+    },
+    {
+      "rid": 281,
+      "il": 381,
+      "op": "callvirt",
+      "method": "set_GoalBonus"
+    }
+  ],
   "nation_data_fields": [
     "pointer",
     "nationID",

@@ -40,6 +40,7 @@ def inspect(path):
     body_count = 0
     fifa_literals = []
     medical = []
+    goal_field, goal_accessors = [], []
     for m in t.rows("MethodDef"):
         body = r.method(m.rid)
         if body is None:
@@ -53,6 +54,13 @@ def inspect(path):
                 references[ins.token].append(row)
                 if symbols[ins.token] == "Players.OffsetPlayerBanInjuryPtr":
                     medical.append(row)
+            operand = str(ins.operand)
+            if operand.endswith("Contract::goalBonus"):
+                goal_field.append({"rid": m.rid, "il": ins.offset, "op": ins.opcode})
+            if ins.opcode in ("call", "callvirt") and operand.endswith(
+                    ("Contract::get_GoalBonus", "Contract::set_GoalBonus")):
+                goal_accessors.append({"rid": m.rid, "il": ins.offset, "op": ins.opcode,
+                                       "method": operand.split("::")[-1]})
             if ins.opcode == "ldstr":
                 literal = str(ins.operand).strip("'")
                 if literal in ("l302", "l303") or "fifa" in literal.lower():
@@ -76,6 +84,8 @@ def inspect(path):
         "sha256": digest, "method_bodies": body_count,
         "offset_symbols": len(symbols), "without_read_or_other_use": unconsumed,
         "medical_pointer_references": medical,
+        "goal_bonus_field_references": goal_field,
+        "goal_bonus_accessor_calls": goal_accessors,
         "nation_data_fields": definitions["NationInformation"],
         "nation_offset_fields": definitions["Nations"],
         "nation_ui_fields": definitions["nationsInformation"],

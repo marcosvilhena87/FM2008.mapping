@@ -53,7 +53,9 @@ e releitura existentes. Não possui escritor ou mecanismo de aplicação.
 O candidato médico nunca origina status ou plano; valida limites do
 ponteiro e exclui sobreposições com estruturas próprias conhecidas antes
 de observar exclusivamente as duas palavras de marcador +12/+24.
-Esta exclusão não constitui uma auditoria global da propriedade nem
+Na auditoria do PR #17 foram incluídos também os descritores de contrato
+e relações, cabeçalhos e vetores globais, data, entidade atual e nação
+resolvida do jogador. Esta exclusão não constitui uma auditoria global da propriedade nem
 prova o tipo ou o tamanho da alocação.
 
 Em Windows com a partida aberta em uma cópia descartável:
@@ -107,3 +109,29 @@ Resultado local: 372 testes coletados, 369 aprovados e 3 ignorados
 válidos; auditoria original: 1.375 métodos com corpo, 199 candidatos a
 eventos e 262 chamadas de escrita. Nenhuma regressão observada nos testes
 executados. GitHub Actions e homologação em jogo são verificações distintas.
+
+
+## 5. Consolidação do PR #17
+
+Auditoria da revisão inicial `9cca19c6ecff9c8f94f4a00bb16799927bec6454`:
+os dois workflows (push e pull_request, runs 52032427230 e 52032431257)
+foram aprovados em Windows e Ubuntu. O PR está alinhado com a base pós-#16.
+
+A revisão confirmou os 16 símbolos individualmente. O índice passou a
+registrar os dois acessos ao campo gerenciado goalBonus (350/351) e as
+seis chamadas aos acessores (279/281), separando estas chamadas do token
+OffsetGoalBonus. Os rótulos l302 e l303 foram conferidos nos dois XML.
+Não são prova de endereço FIFA.
+
+Correções da auditoria: ampliar exclusão conservadora de sobreposição
+na sondagem híbrida para estruturas já conhecidas; registrar evidência
+dos acessores; restaurar a continuidade da tabela C01–C09 em contracts.md.
+Testes adicionais cobrem nulo, limite de endereço, descritores, vetores
+globais, marcadores ilegíveis, mudança durante captura e falha em campo
+contratual obrigatório, em cada build. A sondagem continua somente leitura;
+não se garante propriedade de todos os objetos existentes na memória.
+A API de escrita e a lista branca permanecem inalteradas.
+
+Validação da revisão: 375 testes coletados, 372 aprovados, 3 ignorados
+por requisitos de Windows; nenhuma falha. Validador e auditoria global
+originais mantêm os mesmos números. Homologação real continua 0/236.
