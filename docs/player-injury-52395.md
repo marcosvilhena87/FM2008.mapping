@@ -466,3 +466,104 @@ Não conservar endereços da fila após consumo.
 Os sete casos associados a clubes adversários são compatíveis com esse
 fluxo. A API mantém a descrição neutra de pessoa relacionada. Os dados
 de 05/03/2007 não incluem a fila transitória nem o evento original.
+
+## Seleção em 0x7C9B00 e recálculo de prazos
+
+Escopo 52395. Os offsets abaixo estão em decimal. E é o evento de
+20 bytes, T é INJURY e I é PLAYER_INJURY. E+16 e E+17 são bytes.
+I+16 e I+18 são contagens distintas em dias, cada uma com dois bytes.
+
+### Da intensidade à faixa elegível
+
+0x7CD4A0 escolhe o último máximo de E+17 para o alvo e exige >10.
+E+16 segue como categoria. Para 7, 0x408820 exige virtual +0x168 >=15.
+0x7CD528–0x7CD5D1 calcula a faixa inclusiva de T+69. R(n) indica o
+resultado de 0xF56800 com limite n. Probabilidades nominais pressupõem
+sorteio uniforme, condicionadas à chegada ao ramo.
+
+| E+17 | R(5) zero, cerca de 20% | Demais, cerca de 80% |
+| --- | --- | --- |
+| 11–34 | 4 a 5 sem R(5) | 4 a 5 sem R(5) |
+| 35–69 | 3 | 4 a 5 |
+| 70–127 | 1 a 2 | 3 |
+
+Em 11–34, se os bytes +37 e +47 da linha de participante forem
+respectivamente não zero e zero, só R(4)=0 prossegue. Para +47
+assinado <=0 ambos os limites são elevados a pelo menos 4.
+A escala sugere faixas menores para impactos maiores. Não determina
+o número de dias. O evento original não consta da coleta persistente.
+
+### Seleção ponderada
+
+Chamadas diretas em 0x7CA33D, 0x7CD5D1 e 0x7D4593. Argumentos são
+categoria, mínimo, máximo, Player e sinalizador de contexto. O caminho
+de partida usa 1 e a alternativa genérica em 0x7D4593 usa 0.
+-2 encerra com -1 e -1 aceita qualquer categoria elegível.
+0xC21B40 e 0xC21710 percorrem o catálogo. São excluídos nulos,
+T+57 igual a 12, chaves 77 a 83 (inclui 0xD155A0), T+65 igual a 3
+com sinalizador ativo, categoria incompatível e peso T+60 zero.
+O retorno de sucesso é T+24, índice, distinto da chave T+20.
+
+0xD157D0 usa peso base float32 T+60. Na faixa de parâmetros usuais:
+
+1. A fração residual é 100 menos as partes não negativas de T+70
+   e T+71. Virtual +0x168 >=15 seleciona T+70 se não negativo.
+   Virtual +0x19C >=15 seleciona T+71 se não negativo e tem precedência.
+   Na tabela Player e na híbrida, 0xCBA2A0 e 0xCBA370 consultam índices
+   0 e 13 via +0x18. Não atribuir nomes pelos índices isoladamente.
+2. Multiplicar a base pela fração percentual. Se T+66=1, multiplicar
+   por 2 quando o byte da virtual +0x88 excede 28 ou por 0,3 nos demais casos.
+3. Usar T+64 por cento com sinalizador ativo ou seu complemento sem ele.
+   Se 0xCAED60 e 0xCAED90 identificaram a mesma entrada e categoria,
+   0x7C9C46 soma 1 absoluto ao peso.
+4. Filtrar a faixa T+69. Acumular em float32 na ordem do catálogo.
+   Sortear R(trunc(total × 100000)) × 0,00001. Vence o primeiro acumulado
+   estritamente maior. Sem vencedor retorna -1. O modelo recebe sorteios
+   externos e aproxima a aritmética x87. Não reproduz o estado do jogo.
+
+### Duração e atendimento
+
+0x7D4AE2 grava a duração inicial. 0x7D4AE6–0x7D4B32 aplica T+73 e
+limita a diferença pelo fator 2/9 no ramo observado. Pode haver nova
+gravação após a decisão de atendimento. Na via de recálculo, 0xD07510
+usa os retornos A e B das virtuais +4 e +0x6C do objeto obtido por
++0x2B0. Para A de 0 a 200 e B de 0 a 20:
+
+    fator = 100 - limitar(((A // 2) * 5 * B) // 100, 1, 99)
+    D = base + (acréscimo * fator) // 100
+
+| Modo I+23 | Gravação | Base e acréscimo | Primeiro marco antes de ajuste |
+| --- | --- | --- | --- |
+| 1 | 0x7D1765 | 76 e 78 | piso de 85% de D |
+| 2 | 0x7CEE1D | 80 e 82 | piso de 85% de D |
+| 4 | 0x7D31D9 | 84 e 86 | piso de 85% de D |
+| 8 | 0x7D165D | 88 e 90 | D |
+
+Modos 1, 2 e 8 podem preservar prazos por argumento de controle ou
+adicionar aos dois marcos uma parcela de 0x7CAA60 quando I+24 é
+não zero. O modo 4 incrementa I+24. A fórmula inteira é um modelo para
+valores positivos usuais. Nomes das opções, liberação para treino e
+retorno efetivo dependem de confirmação independente na interface.
+
+### Auditoria reproduzível
+
+    py -3 -m tools.injury_selection lesoes_2007-03-05.json
+
+O arquivo de 05/03/2007 reproduziu as datas dos 377 registros. Todos
+tinham I+24 zero. Em origem 0, 19/19 satisfazem o cálculo de inicialização
+com limite de 30 dias. Nas outras origens, a busca dos fatores inteiros
+1 a 99 reproduziu simultaneamente ambos os prazos em 358/358 casos.
+
+| Origem | Modo 1 | Modo 2 | Modo 4 | Modo 8 |
+| --- | ---: | ---: | ---: | ---: |
+| 0 | 4 | 15 | 0 | 0 |
+| 1 | 86 | 12 | 0 | 0 |
+| 2 | 170 | 63 | 0 | 27 |
+
+Os 331 casos recalculáveis dos modos 1 e 2 seguem a regra de 85%.
+Os 27 do modo 8 têm marcos iguais. Nenhum dos 358 identifica fator
+único. A compatibilidade aritmética não prova qual ramo foi executado.
+A coleta antiga não tinha os pesos. A nova propriedade selection usa
+os mesmos 92 bytes de catálogo já lidos e revalidados. A auditoria
+conta categorias e faixas por tipo observado. Esses tipos são um
+subconjunto do catálogo e não permitem estimar as chances originais.

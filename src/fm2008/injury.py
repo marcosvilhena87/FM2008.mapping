@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from datetime import date, timedelta
 from struct import unpack_from
+from math import isfinite
 from typing import Optional
 
 from .entities import PROFILES, read_text
@@ -168,6 +169,25 @@ def _person_reference(mem, index, ref):
 
 
 @dataclass(frozen=True)
+class SelectionFields:
+    category_57: int
+    base_60: float
+    split_64: int
+    flag_65: int
+    flag_66: int
+    band_69: int
+    share_70: int
+    share_71: int
+
+    @classmethod
+    def from_catalog(cls, block):
+        value = cls(*unpack_from("<b2xfbbb2xbbb", block, 57))
+        if not isfinite(value.base_60):
+            raise LoadError("Peso de lesão não finito")
+        return value
+
+
+@dataclass(frozen=True)
 class Injury:
     type_key: int
     catalog_index: int
@@ -188,6 +208,7 @@ class Injury:
     ref_12_candidates: tuple[str, ...] = ()
     related_person: Optional[PersonReference] = None
     fixture: Optional[FixtureEvidence] = None
+    selection: Optional[SelectionFields] = None
 
     @property
     def origin_code(self):
@@ -262,7 +283,8 @@ def _read_one(mem, base, view, shot, day, index, resolve_refs):
                   unpack_from("<b", catalog, 73)[0],
                   tuple(unpack_from("<hh", catalog, i) for i in range(76, 92, 4)),
                   ref_kind, view, _candidates(mem, index, ref) if ref_kind == "outro" else (),
-                  related, _fixture(mem, index, raw, start, related) if resolve_refs else None)
+                  related, _fixture(mem, index, raw, start, related) if resolve_refs else None,
+                  SelectionFields.from_catalog(catalog))
 
 
 @dataclass(frozen=True)
