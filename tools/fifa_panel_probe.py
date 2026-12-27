@@ -7,8 +7,7 @@ RTTI MSVC via vftable[-1], CompleteObjectLocator +12 e TypeDescriptor +8.
 Única ocorrência literal em arquivo +0x546fc3, instrução VA 0x946fc1.
 FIFA_RANKINGS_PANEL (0x9470e0) instala quatro tabelas virtuais e chama
 0x946f90 em 0x94713f com this+0x90. Destruição correspondente em 0x947068.
-O laço 0x947f52..0x947f92 compara 16 bits em painel+0x98. Conservamos
-o filtro de 32 bits de fifa.probe. Sem suporte a relocação. Evidência da execução Windows de ead418e,
+O laço 0x947f52..0x947f92 compara 16 bits em painel+0x98. Quantidade e capacidade são palavras de 16 bits. Sem suporte a relocação. Evidência da execução Windows de ead418e,
 05/02/2007 no jogo: 284319744 bytes, 6 marcadores, 1 cabeçalho, 1 painel
 compatível (208 linhas), sem rejeições. A primeira falha segue sem causa
 determinada. Endereços de sessão não são usados para resolução.
@@ -68,7 +67,10 @@ def diagnose(result, read, errors):
         pointers = b"".join(pack("<I", int(r["address"], 16)) for r in d["rows"])
         item = dict(panel=hex(base), count=d["count"], compatible=False)
         try:
-            check(read, base, header, vector, pointers)
+            raw = read(base + 144, 16)
+            if len(raw) != 16 or raw[:10] != header[:10] or raw[12:14] != header[12:14]:
+                raise ValueError("Cabeçalho divergente")
+            check(read, base, raw, vector, pointers)
             item["compatible"] = True
         except errors as exc:
             item["reason"] = str(exc)
@@ -86,7 +88,7 @@ def diagnose(result, read, errors):
 def self_test():
     base = 0x10000
     data = {base+k: pack("<I", v) for k, v in TABLES.items()}
-    data[base+144] = pack("<4I", 0x1557c70, 0x20000, 1, 50)
+    data[base+144] = pack("<4I", 0x1557c70, 0x20000, 0x20650001, 0x61200032)
     data[0x20000] = pack("<I", 0x30000)
     args = base, data[base+144], 0x20000, data[0x20000]
     check(lambda a, n: data[a], *args)
