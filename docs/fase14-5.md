@@ -1095,3 +1095,17 @@ com FMRTE.exe (.NET) nem tratar marcador absoluto como
 RVA comprovada. Não incluir executável proprietário no
 repositório, não realizar escrita/process patch.
 Depende de disponibilização do binário local pelo operador.
+
+### Identidade do executável nativo informada pelo operador
+
+Processo fm PID 3012, StartTime local 27/12/2026 14:17:51;
+arquivo fm.exe em instalação local. SHA-256 reportado pelo
+Get-FileHash:
+157f484be2ead4ab27006d1002c2c666a7228197b88b14c8d026e76f31b1d62d.
+A build 52395 foi obtida nos testes em execução; o hash
+identifica o arquivo local informado, mas o binário ainda
+não foi disponibilizado para verificação independente de
+hash, PE, versão, arquitetura, seções ou referências nativas.
+Não armazenar o binário no GitHub. O PID/StartTime descreve
+esta sessão, não comprova retrospectivamente o PID da sessão
+anterior.
