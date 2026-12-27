@@ -29,6 +29,46 @@ def check(read, base, header, vector, pointers):
                 raise ValueError("Painel divergente ou instável em " + hex(address))
 
 
+def classify(hits, headers, accepted, matches):
+    if not hits:
+        return "marcador_nao_observado"
+    if not headers:
+        return "sem_cabecalho_valido"
+    if not accepted:
+        return "descritores_rejeitados"
+    if not matches:
+        return "nenhum_painel_confirmado"
+    if matches > 1:
+        return "multiplos_paineis"
+    if headers != 1 or accepted != 1:
+        return "painel_compativel_com_outros_candidatos"
+    return "painel_cliente_compativel"
+
+
+def diagnose(result, read, errors):
+    panels = []
+    for d in result["descriptors"]:
+        base = int(d["marker_address"], 16) - 0x90
+        vector = int(d["vector"], 16)
+        header = pack("<4I", 0x1557c70, vector, d["count"], d["capacity_candidate"])
+        pointers = b"".join(pack("<I", int(r["address"], 16)) for r in d["rows"])
+        item = dict(panel=hex(base), count=d["count"], compatible=False)
+        try:
+            check(read, base, header, vector, pointers)
+            item["compatible"] = True
+        except errors as exc:
+            item["reason"] = str(exc)
+        panels.append(item)
+    report = {k: result[k] for k in ("marker_hits", "header_candidates",
+                                      "bytes_scanned", "rejected")}
+    matches = sum(p["compatible"] for p in panels)
+    status = classify(result["marker_hits"], result["header_candidates"],
+                      len(panels), matches)
+    report.update(status=status, accepted=len(panels), matches=matches,
+                  panels=panels, persistent_source=None, homologated=False)
+    return report
+
+
 def self_test():
     base = 0x10000
     data = {base+k: pack("<I", v) for k, v in TABLES.items()}
@@ -50,7 +90,18 @@ def self_test():
         except ValueError:
             continue
         raise AssertionError(hex(target))
-    print("OK: painel sintético e seis mudanças detectadas")
+    d = dict(marker_address="0x10090", vector="0x20000", count=1,
+             capacity_candidate=50, rows=[dict(address="0x30000")])
+    result = dict(marker_hits=2, header_candidates=2, bytes_scanned=4096,
+                  rejected={"teste": 1}, descriptors=[d])
+    read = lambda a, n: data[a]
+    report = diagnose(result, read, (ValueError,))
+    if report["matches"] != 1 or report["status"] != "painel_compativel_com_outros_candidatos":
+        raise AssertionError(report)
+    data[base] = bytes(4)
+    if diagnose(result, read, (ValueError,))["matches"]:
+        raise AssertionError("Tabela divergente aceita")
+    print("OK: painel, seis mudanças, candidatos concorrentes e divergência")
 
 
 def main():
@@ -70,20 +121,13 @@ def main():
             raise LoadError("Somente build 52395")
         date = read_game_date(mem, build)
         result = probe(mem, build_index(mem, snap))
-        if result["header_candidates"] != 1 or len(result["descriptors"]) != 1:
-            raise LoadError("Painel ausente ou ambíguo. Confira Rankings Mundiais.")
-        d = result["descriptors"][0]
-        base = int(d["marker_address"], 16) - 0x90
-        vector = int(d["vector"], 16)
-        header = pack("<4I", 0x1557c70, vector, d["count"], d["capacity_candidate"])
-        pointers = b"".join(pack("<I", int(r["address"], 16)) for r in d["rows"])
-        check(lambda a, n: exact(mem, a, n), base, header, vector, pointers)
+        report = diagnose(result, lambda a, n: exact(mem, a, n),
+                          (ValueError, LoadError, OSError))
         snap.validate(mem)
         if not date or date != read_game_date(mem, build):
             raise LoadError("Data indisponível ou alterada")
-        print(json.dumps(dict(panel=hex(base), build=build, date=date.isoformat(),
-                              count=d["count"], evidence="painel_cliente_compativel",
-                              persistent_source=None), indent=2))
+        report.update(build=build, date=date.isoformat())
+        print(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":
