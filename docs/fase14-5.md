@@ -426,3 +426,34 @@ Validação local: 392 testes coletados, 389 aprovados, 3 ignorados
 por exigência de Windows; 7 testes específicos, incluindo cópias
 ID/PTR em ordem distinta nas quatro builds e motivos de rejeição.
 Matriz 59 itens válidos. Nenhuma escrita autorizada.
+
+### Reteste real da extensão ID/PTR (44bec5a)
+
+Em 08/01/2007, build 52395, com as nove âncoras 1651, 776,
+1649, 769, 771, 131012, 919586, 62002127 e 5626837, o operador
+forneceu relatório de 292192256 bytes examinados e 29 sementes
+(20 ID, 9 PTR). Foram aceitos dois segmentos:
+
+| Tipo | Passo | Primeiro registro | Último registro | Registros |
+| --- | ---: | --- | --- | ---: |
+| ID | 12 | 0x0e42a6a8 | 0x0e42ac24 | 118 |
+| PTR | 24 | 0x1bcb2958 | 0x1bcb2f70 | 66 |
+
+A união contém 150 países e 150 posições positivas distintas;
+34 países estão nas duas estruturas, sem conflitos reportados.
+Cobertura observacional em relação às 208 posições exibidas na UI:
+72,12%, faltando 58 posições. Não equivale a homologação integral.
+O segmento ID repete o resultado anterior. O limite superior agora
+explicita País de Gales (ID 801, slot 175, rank 56) em 0x0e42ac30,
+com pontos_raw_u32=1022062529 (0x3ceb6fc1); rejeição por faixa.
+Não reduzir a largura ou ignorar a divergência para aprovar a linha.
+O PTR tem ponteiros não resolvidos em ambos os limites.
+Sementes ID: 2 já cobertas, 1 aceita, 3 fora da faixa de pontos,
+14 curtas/sem variação. PTR: 4 cobertas, 1 aceita, 4 curtas/sem
+variação (2 linhas cada). Não se demonstrou o proprietário da
+estrutura ou a natureza das sementes rejeitadas. Próximo controle:
+repetir com a tela FIFA fechada, mesma data e --full, depois após
+recarga e atualização real do ranking; comparar por ID e não por
+endereço absoluto. Manter authoritative_table=null, homologated=false
+e campos FIFA indisponíveis para gravação. CI do 44bec5a:
+52129458835, concluído com sucesso; não substitui teste real.
