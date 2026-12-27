@@ -10,7 +10,7 @@ from src.fm2008.loader import load, LoadError
 from src.fm2008.player_info import read_game_date
 
 
-def report(mem, index, ids=None):
+def report(mem, index, ids=None, *, resolve_refs=False):
     snap = index.snapshot
     if not snap or snap.build.name != BUILD:
         raise LoadError("Somente build 52395")
@@ -29,7 +29,7 @@ def report(mem, index, ids=None):
     long_cases = 0
     for key in keys:
         try:
-            shot = PlayerInjurySnapshot.from_id(mem, index, key)
+            shot = PlayerInjurySnapshot.from_id(mem, index, key, resolve_refs=resolve_refs)
         except (LoadError, OSError, UnicodeError) as exc:
             errors.append(dict(id=key, error=str(exc)))
             continue
@@ -79,13 +79,14 @@ def main():
     args = parser.parse_args()
     with game() as (source, version, private):
         snap = load(source, version, private, include_nations=True)
-        data = report(source, build_index(source, snap), args.ids)
+        data = report(source, build_index(source, snap), args.ids, resolve_refs=args.refs)
     if args.save:
         with args.save.open("x", encoding="utf-8") as stream:
             json.dump(data, stream, indent=2, ensure_ascii=False, default=str)
     if args.refs:
         data["players"] = [dict(id=p["player_id"], type_key=i["type_key"],
-                                ref=i["ref_12"], candidates=i["ref_12_candidates"])
+                                ref=i["ref_12"], candidates=i["ref_12_candidates"],
+                                person=i["related_person"])
                            for p in data["players"] for i in p["injuries"]]
     elif args.all:
         data["errors"] = data["errors"][:5]

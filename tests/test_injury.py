@@ -122,3 +122,31 @@ class InjuryTests(TestCase):
         item, = self.read().injuries
         self.assertEqual((item.type_key, item.catalog_index), (84, 77))
         self.assertEqual((item.projected_end-item.first_date).days, 36)
+
+    def test_reference_without_player(self):
+        ref = 0x40000
+        self.m.put(0x33014, 0)
+        self.m.write(I+12, "I", ref)
+        self.m.put(ref, 0x15b0b7c, 0x15b0b6c, 0x15b0b44, 0x15b0b38, 0x15b0b10, 987)
+        idx = build_index(self.m, self.m.snapshot())
+        def related():
+            return PlayerInjurySnapshot.from_id(self.m, idx, 11, resolve_refs=True).injuries[0].related_person
+        person = related()
+        self.assertEqual((person.slot, person.native_class, person.database_id), (1, "VIRTUAL_PLAYER", 987))
+        self.assertIsNone(person.indexed_name)
+        self.m.put(ref+16, 0)
+        self.assertIsNone(related().database_id)
+        self.m.put(0x33004, 0)
+        self.assertRaises(LoadError, related)
+
+    def test_indexed_reference(self):
+        ref = 0x51000+236
+        self.m.write(I+12, "I", ref)
+        self.m.put(0x33004, ref)
+        self.m.put(ref, 0x15ab12c, 0x15ab11c, 0x15ab0f4, 0x15ab0e8, 0x15ab0c0)
+        idx = build_index(self.m, self.m.snapshot())
+        person = PlayerInjurySnapshot.from_id(self.m, idx, 11, resolve_refs=True).injuries[0].related_person
+        self.assertEqual((person.database_id, person.indexed_name), (12, "João da Silva"))
+        self.m.put(ref+20, 999)
+        with self.assertRaises(LoadError):
+            PlayerInjurySnapshot.from_id(self.m, idx, 11, resolve_refs=True)

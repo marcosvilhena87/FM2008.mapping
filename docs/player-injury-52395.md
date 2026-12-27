@@ -160,3 +160,34 @@ py -3 -m tools.injury_probe --refs --ids 302464 315333 315548 2107887 8835192 19
 
 Somente o resumo agregado foi incorporado à documentação. O JSON de origem
 permanece fora do repositório.
+
+## Referência I+12 — coleta 18fe1d2 de 05/03/2007
+
+As sete referências não nulas coincidiram com slots distintos do vetor
+Person. Em cinco, o mesmo endereço também é a vista Person de um jogador
+comum indexado. Cada par de candidatos descreve uma única referência.
+
+| Jogador lesionado | Tipo | Slot Person | ID de jogador associado no índice |
+| ---: | ---: | ---: | ---: |
+| 302464 | 44 | 7613 | 19025016 |
+| 315333 | 32 | 4562 | 3300637 |
+| 315548 | 18 | 16205 | — |
+| 2107887 | 32 | 16663 | — |
+| 8835192 | 7 | 3942 | 2110798 |
+| 19000626 | 6 | 5632 | 6900073 |
+| 19016051 | 23 | 6972 | 19010155 |
+
+A rotina 0xC89629 encaminha I+12 para 0xC21110, que resolve a referência
+via catálogo em +0x38. O cruzamento sustenta Person como destino nesta
+amostra. A função da pessoa no episódio permanece desconhecida.
+
+Repetir o comando --refs acima para ativar resolve_refs=True. A leitura
+opcional exige slot Person único, fora da cauda, e revalida o vetor.
+PERSON_TABLES reúne as cinco vftables consecutivas de P até P+16, obtidas
+pelos Complete Object Locators da imagem 52395. Exemplo de ACTUAL_PLAYER
+em 0xCBA0BC, com P=B+236. Para VIRTUAL_PLAYER, 0xCE842A instala a tabela
+em P=B+44. Esses são exemplos de assinaturas, sem classificar previamente
+os dois slots. Se a assinatura completa for desconhecida, a saída preserva
+o slot com classe e ID nulos. O nome só é apresentado após conferir um
+jogador comum já indexado, seu slot, ID e referências de nome. A classe
+não implica responsabilidade pela lesão. Nenhum endereço é exportado.

@@ -10,6 +10,7 @@ from .medical import read_counts
 from .player import Player, PlayerSnapshot
 from .player_capture import CaptureReads
 from .player_info import decode_date
+from .player_names import PlayerNames
 
 BUILD = "v8_0_2v1"
 TYPE_TABLES = (0x1595AFC, 0x1595AE8, 0x1595AC0, 0x1595AB4, 0x1595A8C)
@@ -34,6 +35,56 @@ def _label(mem, raw, off):
         return None
 
 
+# Vista PERSON na imagem 52395. Cinco vftables consecutivas, por classe.
+PERSON_TABLES = {
+    (0x121b124, 0x121b110, 0x121b0e8, 0x121b0dc, 0x121b0b4): "PERSON",
+    (0x1592d64, 0x1592d54, 0x1592d2c, 0x1592d20, 0x1592cf8): "RETIRED_PERSON",
+    (0x159cd64, 0x159cd54, 0x159cd2c, 0x159cd20, 0x159ccf8): "ACTUAL_PERSON",
+    (0x15aa85c, 0x15aa848, 0x15aa820, 0x15aa814, 0x15aa7ec): "PLAYER",
+    (0x15ab12c, 0x15ab11c, 0x15ab0f4, 0x15ab0e8, 0x15ab0c0): "ACTUAL_PLAYER",
+    (0x15ae024, 0x15ae014, 0x15adfec, 0x15adfe0, 0x15adfb8): "HUMAN_NON_PLAYER",
+    (0x15b010c, 0x15b00fc, 0x15b00d4, 0x15b00c8, 0x15b00a0): "NON_PLAYER",
+    (0x15b06e4, 0x15b06d4, 0x15b06ac, 0x15b06a0, 0x15b0678): "ACTUAL_NON_PLAYER",
+    (0x15b0b7c, 0x15b0b6c, 0x15b0b44, 0x15b0b38, 0x15b0b10): "VIRTUAL_PLAYER",
+    (0x15cb4f4, 0x15cb4e0, 0x15cb4b8, 0x15cb4ac, 0x15cb484): "OFFICIAL",
+    (0x15e9cdc, 0x15e9ccc, 0x15e9ca4, 0x15e9c98, 0x15e9c70): "ACTUAL_PLAYER_AND_NON_PLAYER",
+    (0x15eb67c, 0x15eb66c, 0x15eb644, 0x15eb638, 0x15eb610): "CLIENT_PERSON",
+}
+
+
+@dataclass(frozen=True)
+class PersonReference:
+    slot: int
+    native_class: Optional[str]
+    database_id: Optional[int]
+    indexed_name: Optional[str]
+
+
+def _person_reference(mem, index, ref):
+    snap = index.snapshot
+    if not snap.persons_vector or snap.persons.count(ref) != 1 or ref not in snap.persons[:-1]:
+        return None
+    slot = snap.persons.index(ref)
+    if word(mem, snap.persons_vector+4*slot) != ref:
+        raise LoadError("Slot Person da lesão mudou")
+    _ptr(ref, 24)
+    tables = tuple(word(mem, ref+off) for off in range(0, 20, 4))
+    native = PERSON_TABLES.get(tables)
+    if native is None:
+        return PersonReference(slot, None, None, None)
+    key = word(mem, ref+20)
+    name = None
+    hits = index.resolve(ref)
+    if len(hits) == 1:
+        target = hits[0]
+        if target.kind == "jogador" and target.ptr+236 == ref:
+            if (native != "ACTUAL_PLAYER" or target.id != key or
+                    word(mem, snap.players_vector+4*target.slot) != target.ptr):
+                raise LoadError("Player relacionado divergente")
+            name = PlayerNames.checked(mem, ref, target).full_name
+    return PersonReference(slot, native, key, name)
+
+
 @dataclass(frozen=True)
 class Injury:
     type_key: int
@@ -53,6 +104,7 @@ class Injury:
     ref_12: str
     view_offset: int
     ref_12_candidates: tuple[str, ...] = ()
+    related_person: Optional[PersonReference] = None
 
 
 def _candidates(mem, index, ref):
@@ -75,7 +127,7 @@ def _candidates(mem, index, ref):
     return tuple(candidates)
 
 
-def _read_one(mem, base, view, shot, day, index):
+def _read_one(mem, base, view, shot, day, index, resolve_refs):
     raw = exact(mem, _ptr(base, 104), 104)
     if unpack_from("<II", raw) != (0x129ACC4, 0x129ACB8):
         raise LoadError("Assinatura PLAYER_INJURY divergente")
@@ -101,7 +153,8 @@ def _read_one(mem, base, view, shot, day, index):
                   (end-day).days, duration >= 30, raw[23], tuple(raw[20:25]),
                   unpack_from("<b", catalog, 73)[0],
                   tuple(unpack_from("<hh", catalog, i) for i in range(76, 92, 4)),
-                  ref_kind, view, _candidates(mem, index, ref) if ref_kind == "outro" else ())
+                  ref_kind, view, _candidates(mem, index, ref) if ref_kind == "outro" else (),
+                  _person_reference(mem, index, ref) if resolve_refs and ref_kind == "outro" else None)
 
 
 @dataclass(frozen=True)
@@ -114,7 +167,7 @@ class PlayerInjurySnapshot:
     ban_count: int
 
     @classmethod
-    def from_id(cls, source, index, player_id):
+    def from_id(cls, source, index, player_id, *, resolve_refs=False):
         if not index.snapshot or index.snapshot.build.name != BUILD:
             raise LoadError("PLAYER_INJURY requer a build 52395")
         entity = Player._identify(index, player_id)
@@ -139,6 +192,6 @@ class PlayerInjurySnapshot:
                 if any(base < p+n and p < base+104 for p, n in regions):
                     raise LoadError("Sobreposição na lista de lesões")
                 regions.append((base, 104))
-                rows.append(_read_one(mem, base, view, shot, day, index))
+                rows.append(_read_one(mem, base, view, shot, day, index, resolve_refs))
         mem.verify()
         return cls(entity.id, entity.name, entity.role, day, tuple(rows), bans)
