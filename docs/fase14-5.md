@@ -873,3 +873,25 @@ em janeiro merece investigação separada, com âncoras exatas de
 fevereiro, fora e dentro da tela. A autoridade dos dados e a
 escrita continuam não comprovadas; confronto visual ainda pendente.
 CI 52140403071 aprovado para 9bee0d3.
+
+### Assinaturas de fevereiro fora da tela
+
+Busca real de seis âncoras (Brasil, Nigéria, EUA, Guiné, Congo,
+Níger), 52395, 05/02/2007, 316362752 bytes examinados. Nove
+ocorrências PTR, zero ID para as assinaturas escolhidas; todas
+com posição, pontos e variação iguais à referência de fevereiro.
+Confronto com fifa_fevereiro_corrigido.json: três endereços
+(0x1d701578, 0x1d701590, 0x1d7017d0) iguais aos registros
+referenciados pelo descritor anterior. Seis outros endereços
+(0x1af91b80, 0x1af92390, 0x1af92d20, 0x1af92e58, 0x1af92ea0,
+0x1af93050), ausentes dos 208 endereços anteriores, estão na
+mesma congruência módulo 24, intervalo abrangendo 223 posições
+potenciais. Hipótese: segunda representação de registros PTR
+com stride 24, disponível mesmo sem descritor ativo. Não prova
+alocação viva, completude, proprietário nem fonte autoritativa;
+as cópias anteriores também podem ser resíduos de alocação.
+Próximo teste: expansão limitada a partir de uma âncora validada
+de cada grupo, cruzamento de cada identidade, rank, pontos e
+variação com os 208 registros de fevereiro, revalidação de leitura
+e data. Não promover campos Nation ou habilitar gravação.
+CI 52140696182 aprovado para ce7df05.
