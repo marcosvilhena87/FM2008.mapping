@@ -105,3 +105,20 @@ class InjuryTests(TestCase):
     def test_rtti_rejects_wrong_image(self):
         from tools.injury_rtti import inspect_image
         self.assertRaises(ValueError, inspect_image, b"MZ")
+
+    def test_other_reference_candidates(self):
+        for ptr, expected in ((0x61000, ("clube#77",)), (0xdead0000, ()),
+                              (0x40000, ("comissao#13", "Person[1]"))):
+            self.m.write(I+12, "I", ptr)
+            item, = self.read().injuries
+            self.assertEqual(item.ref_12, "outro")
+            self.assertEqual(item.ref_12_candidates, expected)
+        self.m.put(0x33004, 0)
+        self.assertRaises(LoadError, self.read)
+
+    def test_observed_exceptions(self):
+        self.m.write(T+20, "ii", 84, 77)
+        self.m.write(I+16, "hh", 204, 240)
+        item, = self.read().injuries
+        self.assertEqual((item.type_key, item.catalog_index), (84, 77))
+        self.assertEqual((item.projected_end-item.first_date).days, 36)

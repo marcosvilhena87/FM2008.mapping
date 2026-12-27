@@ -110,4 +110,53 @@ A referência inclui 7.226 jogadores, 6.796 pares 0/0 incluindo híbridos,
 374 pares 1/0, 53 pares 0/1 e três pares 1/1. baseline_totals_match compara
 totais e integridade. example_mismatches compara os oito exemplos disponíveis.
 Nenhum dos testes comprova equivalência individual dos 377 episódios.
-Faltam os dados detalhados da execução no Windows e os controles visuais.
+A coleta detalhada está analisada abaixo. Faltam os controles visuais.
+
+## Auditoria da coleta 518d96b — 05/03/2007
+
+O JSON do operador contém 377 fichas positivas de jogadores comuns, com
+377 IDs distintos e uma lesão por ficha. O resumo registra 7.226 tentativas,
+zero erros, a distribuição esperada e concordância nos oito exemplos.
+As fichas negativas não foram exportadas. Todos os registros detalhados
+usaram a vista primária e os dois textos estavam preenchidos.
+
+Para cada registro, o recálculo de início + prazo inicial, início + duração,
+fim projetado − data da partida e duração >= 30 reproduziu os quatro campos
+da API. Isso verifica a aritmética, ainda sem referência independente da
+interface. Duração de 3 a 570 dias, mediana 25. Restavam de 0 a 417 dias,
+mediana 11. Havia 168 durações de 30 dias ou mais e 22 registros com fim
+projetado no próprio dia. Nenhum primeiro marco ultrapassou o fim.
+
+| Código +23 | Registros | Duração mediana em dias | Pelo menos 30 dias |
+| ---: | ---: | ---: | ---: |
+| 1 | 260 | 21 | 87 |
+| 2 | 90 | 68,5 | 81 |
+| 8 | 27 | 11 | 0 |
+
+O modo 8 coincidiu exatamente com virose (11), constipação (9) e síndrome
+gripal (7), e com os 27 prazos iguais. Não houve modo 4. Não se pode
+inferir a eficácia de um tratamento comparando grupos de lesões diferentes.
+Os bytes +20 e +24 ficaram zerados. +21 igual a 0, +22 igual a 1 e intervalo
+exato de 30 dias coincidiram nos mesmos 19 casos, todos com início em 2006.
+O intervalo de 36 dias do jogador 1394640715 (204 e 240) impede generalizar
+o limite observado no construtor a todos os episódios.
+
+As 65 chaves produziram 65 combinações estáveis de índice, textos, percentual
+e faixas. Há 62 primeiros textos distintos. Entorse na tibiotársica abrange
+as chaves 6 e 7 (37 e 25 casos), perna com hematomas 20 e 34, perna partida
+22 e 35. A chave 84, hérnia, tem índice 77. Preservar a chave e o índice
+separadamente. Não derivar a chave do nome ou da posição no catálogo.
+
+A referência +12 foi nula 370 vezes. As sete restantes tinham +21 igual a
+1 e não correspondiam à própria base Player ou Person. A revisão seguinte
+compara o valor com o índice local e revalida os slots Player e Person
+encontrados. A saída contém candidatos do índice, sem inferir autoria da
+lesão ou seguir ponteiros desconhecidos. Um mesmo endereço pode aparecer
+como slot e como entidade. A lista vazia indica ausência de correspondência.
+
+```powershell
+py -3 -m tools.injury_probe --refs --ids 302464 315333 315548 2107887 8835192 19000626 19016051
+```
+
+Somente o resumo agregado foi incorporado à documentação. O JSON de origem
+permanece fora do repositório.

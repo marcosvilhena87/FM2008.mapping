@@ -75,6 +75,7 @@ def main():
     group.add_argument("--all", action="store_true")
     group.add_argument("--ids", nargs="+", type=int)
     parser.add_argument("--save", type=Path)
+    parser.add_argument("--refs", action="store_true", help="Resumo de referências +12 no console")
     args = parser.parse_args()
     with game() as (source, version, private):
         snap = load(source, version, private, include_nations=True)
@@ -82,7 +83,11 @@ def main():
     if args.save:
         with args.save.open("x", encoding="utf-8") as stream:
             json.dump(data, stream, indent=2, ensure_ascii=False, default=str)
-    if args.all:
+    if args.refs:
+        data["players"] = [dict(id=p["player_id"], type_key=i["type_key"],
+                                ref=i["ref_12"], candidates=i["ref_12_candidates"])
+                           for p in data["players"] for i in p["injuries"]]
+    elif args.all:
         data["errors"] = data["errors"][:5]
         data["players"] = [p for p in data["players"] if p["player_id"] in (352, 120517)]
     print(json.dumps(data, ensure_ascii=False, indent=2, default=str))

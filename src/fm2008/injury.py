@@ -52,9 +52,30 @@ class Injury:
     type_ranges: tuple[tuple[int, int], ...]
     ref_12: str
     view_offset: int
+    ref_12_candidates: tuple[str, ...] = ()
 
 
-def _read_one(mem, base, view, shot, day):
+def _candidates(mem, index, ref):
+    """Compara com o índice desta captura sem desreferenciar o valor de +12."""
+    candidates = []
+    for entity in index.resolve(ref):
+        kind = entity.kind
+        if kind == "jogador":
+            kind = "Player" if entity.ptr == ref else "Person.jogador"
+        candidates.append(f"{kind}#{entity.id}")
+    snap = index.snapshot
+    for label, values, vector in (("Person", snap.persons, snap.persons_vector),
+                                  ("Player", snap.players, snap.players_vector)):
+        if vector and ref in values[:-1]:
+            for slot, ptr in enumerate(values[:-1]):
+                if ptr == ref:
+                    if word(mem, vector+4*slot) != ptr:
+                        raise LoadError("Slot de referência da lesão mudou")
+                    candidates.append(f"{label}[{slot}]")
+    return tuple(candidates)
+
+
+def _read_one(mem, base, view, shot, day, index):
     raw = exact(mem, _ptr(base, 104), 104)
     if unpack_from("<II", raw) != (0x129ACC4, 0x129ACB8):
         raise LoadError("Assinatura PLAYER_INJURY divergente")
@@ -80,7 +101,7 @@ def _read_one(mem, base, view, shot, day):
                   (end-day).days, duration >= 30, raw[23], tuple(raw[20:25]),
                   unpack_from("<b", catalog, 73)[0],
                   tuple(unpack_from("<hh", catalog, i) for i in range(76, 92, 4)),
-                  ref_kind, view)
+                  ref_kind, view, _candidates(mem, index, ref) if ref_kind == "outro" else ())
 
 
 @dataclass(frozen=True)
@@ -118,6 +139,6 @@ class PlayerInjurySnapshot:
                 if any(base < p+n and p < base+104 for p, n in regions):
                     raise LoadError("Sobreposição na lista de lesões")
                 regions.append((base, 104))
-                rows.append(_read_one(mem, base, view, shot, day))
+                rows.append(_read_one(mem, base, view, shot, day, index))
         mem.verify()
         return cls(entity.id, entity.name, entity.role, day, tuple(rows), bans)
