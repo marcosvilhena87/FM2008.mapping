@@ -31,6 +31,10 @@ não satisfaz os filtros. Contabilidade desta amostra: 208 classificados,
 Não inferir nome, sentinela ou regra geral para o último slot.
 Não alterar o limite global de indexação a partir desta observação.
 
+Repetição do protocolo de reinício (05/02/2007): mesmo hash, contagens
+e diagnóstico da cauda. A transcrição não atesta PID, reinício ou tela.
+--save grava somente JSON local exclusivo. --against exige mesma build,
+data posterior e hash de linhas consistente. Usar a mesma carreira.
 Comparar --panel com execução sem opção após fechar o painel, depois
 reiniciar e carregar a mesma partida antes de abrir Rankings. Conferir
 data, total, exclusões, erros e SHA-256. Repetir após atualização.
@@ -103,6 +107,31 @@ def tail_probe(read, slots, rows):
     return result
 
 
+def snapshot(build, day, sample):
+    info = report(sample)
+    if not info["contiguous"] or info["high_bit_ids"]:
+        raise ValueError("Amostra fora dos critérios de comparação")
+    return dict(build=build, date=day, sha256=info["sha256"],
+                rows={str(k): list(v) for k, v in sample[0].items()})
+
+
+def delta(old, new):
+    from datetime import date
+    if old["build"] != new["build"] or date.fromisoformat(old["date"]) >= date.fromisoformat(new["date"]):
+        raise ValueError("Exige a mesma build e data posterior à referência")
+    a, b = old["rows"], new["rows"]
+    restored = {int(k): tuple(v) for k, v in a.items()}
+    if snapshot(old["build"], old["date"], (restored, 0, [])) != old:
+        raise ValueError("Referência inconsistente")
+    common = sorted(a.keys() & b.keys(), key=int)
+    changed = [k for k in common if a[k] != b[k]]
+    return dict(previous_date=old["date"], changed=len(changed),
+                rank_changes=sum(a[k][0] != b[k][0] for k in common),
+                points_changes=sum(a[k][1] != b[k][1] for k in common),
+                entered=sorted(b.keys()-a.keys()), left=sorted(a.keys()-b.keys()),
+                examples=[dict(id=k, before=a[k], after=b[k]) for k in changed[:5]])
+
+
 def self_test():
     mem = {}
     for i in range(4):
@@ -132,6 +161,10 @@ def self_test():
         raise AssertionError("Duplicação")
     if tail_probe(read, ptrs[1:4]+[65536], sample[0])["points"] != 120:
         raise AssertionError("Elegível")
+    old = snapshot("test", "2007-02-05", sample)
+    new = snapshot("test", "2007-03-05", ({1: (2, 100), 2: (1, 120)}, 0, []))
+    if delta(old, new)["rank_changes"] != 2:
+        raise AssertionError("Comparação")
     print("OK: filtros, zero, ordem, divergência e último slot")
 
 
@@ -140,6 +173,8 @@ def main():
     parser.add_argument("--panel", action="store_true")
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--tail", action="store_true")
+    parser.add_argument("--save", metavar="JSON")
+    parser.add_argument("--against", metavar="JSON")
     args = parser.parse_args()
     if args.self_test:
         return self_test()
@@ -191,7 +226,16 @@ def main():
             raise LoadError("Data ausente ou instável")
         result.update(build=build, date=date.isoformat(), slots=len(snap.nations),
                       tail_nonzero=bool(snap.nations[-1]))
-        print(json.dumps(result, indent=2))
+    if args.save or args.against:
+        current = snapshot(build, date.isoformat(), first)
+        if args.against:
+            with open(args.against, encoding="utf-8") as stream:
+                result["delta"] = delta(json.load(stream), current)
+        if args.save:
+            with open(args.save, "x", encoding="utf-8") as stream:
+                json.dump(current, stream, sort_keys=True)
+            result["saved"] = args.save
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
