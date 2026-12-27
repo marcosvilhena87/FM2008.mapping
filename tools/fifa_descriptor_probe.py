@@ -83,7 +83,8 @@ def probe(source, index, *, diagnose=False):
         report = {"descriptor_address": hex(address+4), "vector": hex(vector),
                   "count": count, "capacity_candidate": capacity,
                   "strict_rejection": strict_reason, "rows": []}
-        seen_ids, seen_records, reasons = set(), set(), Counter()
+        seen_ids, seen_records, seen_previous, reasons = set(), set(), set(), Counter()
+        last_points = None
         try:
             if bounded(capture, address, HEADER_SIZE) != header:
                 raise LoadError("Descritor alterado desde a busca")
@@ -101,9 +102,12 @@ def probe(source, index, *, diagnose=False):
             if ptr % 4 == 0:
                 try:
                     raw = bounded(capture, ptr, 16)
-                    nation, actual_rank, points = unpack("<IHI", raw[:10])
+                    nation, actual_rank, points, variation = unpack("<IHHh", raw[:10])
+                    previous_rank = actual_rank+variation
                     item.update(nation_ptr=hex(nation), actual_rank=actual_rank,
-                                points_raw_u32=points,
+                                points_raw_u32=int.from_bytes(raw[6:10], "little"),
+                                points_u16=points, variation_i16=variation,
+                                previous_rank_candidate=previous_rank,
                                 word_6_u16=int.from_bytes(raw[6:8], "little"),
                                 word_8_u16=int.from_bytes(raw[8:10], "little"),
                                 word_10_u16=int.from_bytes(raw[10:12], "little"),
@@ -123,8 +127,14 @@ def probe(source, index, *, diagnose=False):
                             issues.append("identidade_nation_alterada")
                     if rank != actual_rank:
                         issues.append("ordem_divergente")
-                    if points > 0xffff:
-                        issues.append("pontos_raw_u32_fora_da_faixa")
+                    if not 1 <= previous_rank <= count:
+                        issues.append("posicao_anterior_fora_da_faixa")
+                    elif previous_rank in seen_previous:
+                        issues.append("posicao_anterior_repetida")
+                    seen_previous.add(previous_rank)
+                    if last_points is not None and points > last_points:
+                        issues.append("pontos_fora_de_ordem")
+                    last_points = points
                 except (OSError, LoadError):
                     if capture.changed:
                         raise
@@ -143,7 +153,8 @@ def probe(source, index, *, diagnose=False):
     for address, header in sorted(headers.items()):
         capture = CaptureReads(source)
         _, vector, count, capacity = unpack("<4I", header)
-        rows, seen_ids, seen_records = [], set(), set()
+        rows, seen_ids, seen_records, seen_previous = [], set(), set(), set()
+        last_points = None
         try:
             if bounded(capture, address, HEADER_SIZE) != header:
                 raise LoadError("Descritor alterado desde a busca")
@@ -151,16 +162,31 @@ def probe(source, index, *, diagnose=False):
             for rank, ptr in enumerate(pointers, 1):
                 if ptr % 4 or ptr in seen_records:
                     raise LoadError("Registro desalinhado ou repetido")
-                nation, actual_rank, points = unpack("<IHI", bounded(capture, ptr, 10))
+                raw = bounded(capture, ptr, 10)
+                nation, actual_rank, points, variation = unpack("<IHHh", raw)
                 e = by_ptr.get(nation)
-                if (e is None or e.id in seen_ids or rank != actual_rank
-                        or points > 0xffff):
-                    raise LoadError("Identidade, posição ou pontos divergentes")
+                previous_rank = actual_rank+variation
+                if e is None or e.id in seen_ids or rank != actual_rank:
+                    raise LoadError("Identidade ou posição divergente")
+                # A captura longitudinal 52395 confirmou uma permutação das
+                # posições anteriores. Manter filtro conservador para novas
+                # carreiras/entradas no ranking ainda não investigadas.
+                if not 1 <= previous_rank <= count or previous_rank in seen_previous:
+                    raise LoadError("Posição anterior inválida ou repetida")
+                if last_points is not None and points > last_points:
+                    raise LoadError("Pontuação fora da ordem decrescente")
+                seen_previous.add(previous_rank)
+                last_points = points
                 if (word(capture, snap.nations_vector+4*e.slot) != nation
                         or word(capture, nation+20) != e.id):
                     raise LoadError("Identidade Nation alterada")
                 rows.append({"rank": rank, "id": e.id, "name": e.name,
-                             "slot": e.slot, "points_raw_u32": points,
+                             "slot": e.slot, "points_u16": points,
+                             "variation_i16": variation,
+                             "previous_rank_candidate": previous_rank,
+                             # Compatibilidade com relatórios históricos.
+                             # Não é uma pontuação de 32 bits.
+                             "points_raw_u32": int.from_bytes(raw[6:10], "little"),
                              "address": hex(ptr)})
                 seen_ids.add(e.id)
                 seen_records.add(ptr)
@@ -185,6 +211,8 @@ def probe(source, index, *, diagnose=False):
         capture.verify()
     return {"build": snap.build.name, "evidence": "descritor_fifa_candidato",
             "marker_observed": hex(marker), "bytes_scanned": scanned,
+            "record_layout": "nation_u32_rank_u16_points_u16_variation_i16",
+            "points_raw_u32_semantics": "palavra_bruta_sobreposta_legado",
             "marker_hits": hits, "header_candidates": len(headers),
             "rejected": dict(rejected), "descriptors": results,
             "candidate_diagnostics": diagnostics,

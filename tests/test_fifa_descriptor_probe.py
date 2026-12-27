@@ -81,7 +81,8 @@ class DescriptorProbeTests(TestCase):
         self.assertFalse(result["homologated"])
         diagnostic, = result["candidate_diagnostics"]
         self.assertTrue(diagnostic["stable_diagnostic"])
-        self.assertEqual(diagnostic["issue_counts"], {"ordem_divergente": 1})
+        self.assertEqual(diagnostic["issue_counts"], {"ordem_divergente": 1,
+                                                       "posicao_anterior_repetida": 1})
         self.assertEqual(len(diagnostic["rows"]), 10)
         self.assertEqual(diagnostic["rows"][4]["expected_rank"], 5)
         self.assertEqual(diagnostic["rows"][4]["actual_rank"], 1)
@@ -96,7 +97,10 @@ class DescriptorProbeTests(TestCase):
         self.assertEqual(row["word_6_u16"], 1500)
         self.assertEqual(row["word_8_u16"], 1)
         self.assertEqual(row["points_raw_u32"], 67036)
-        self.assertEqual(row["issues"], ["pontos_raw_u32_fora_da_faixa"])
+        self.assertEqual(row["variation_i16"], 1)
+        self.assertEqual(row["points_u16"], 1500)
+        self.assertEqual(row["issues"], [])
+        self.assertEqual(diagnostic["rows"][1]["issues"], ["posicao_anterior_repetida"])
 
     def test_diagnostic_detects_duplicate_records_and_ids(self):
         mem = fixture(duplicate=True)
@@ -105,4 +109,26 @@ class DescriptorProbeTests(TestCase):
         diagnostic, = result["candidate_diagnostics"]
         self.assertEqual(diagnostic["issue_counts"],
                          {"registro_desalinhado_ou_repetido": 1,
-                          "id_repetido": 1, "ordem_divergente": 1})
+                          "id_repetido": 1, "ordem_divergente": 1,
+                          "posicao_anterior_repetida": 1, "pontos_fora_de_ordem": 1})
+
+
+    def test_signed_variation_and_points_separate(self):
+        mem = fixture()
+        # Troca de posições anteriores 1 e 2, com pontuação válida.
+        mem.put(0xa0000+8, pack("<h", 1))
+        mem.put(0xa0000+24+8, pack("<h", -1))
+        result = probe(mem, mem.index)
+        d, = result["descriptors"]
+        a, b = d["rows"][:2]
+        self.assertEqual((a["points_u16"], a["variation_i16"],
+                          a["previous_rank_candidate"]), (1500, 1, 2))
+        self.assertEqual((b["points_u16"], b["variation_i16"],
+                          b["previous_rank_candidate"]), (1499, -1, 1))
+        self.assertFalse(result["homologated"])
+
+    def test_invalid_previous_rank_and_points_order_fail_closed(self):
+        for offset, raw in ((8, pack("<h", -1)), (24+6, pack("<H", 1600))):
+            mem = fixture()
+            mem.put(0xa0000+offset, raw)
+            self.assertFalse(probe(mem, mem.index)["descriptors"])

@@ -771,3 +771,35 @@ Testes locais: 402 coletados, 399 aprovados, 3 ignorados (Windows);
 8 testes específicos, 59 itens de matriz válidos. Reteste real
 com a tela de ranking em 05/02/2007 e screenshot da UI necessários
 para interpretar as divergências. Sem autorização de gravação.
+
+### Prova longitudinal de pontuação UInt16 e variação Int16
+
+fifa_diagnostico_fevereiro.json, 05/02/2007, 52395: 314499072 bytes,
+seis hits, um cabeçalho (descritor 0x0e4bf4ac, vetor 0x1af96478,
+count 208, capacidade candidata 400). Diagnóstico estável de 208
+linhas, 208 IDs distintos e posições ordenadas 1..208, 120 únicos
+problemas: interpretação de +6 como UInt32 excedia 65535.
+Comparação por ID com fifa_descritor_reativado.json de 08/01:
+208/208 IDs, 120 mudanças de posição e 46 mudanças de pontos
+interpretados em +6 LE16, sequência de pontos não crescente nas
+duas datas. +8 LE16 interpretado como Int16 corresponde exatamente
+em 208/208 casos a rank_janeiro-rank_fevereiro, intervalo -7..+22,
+88 zeros, 120 não zeros. Ex.: EUA 23→22, pontos 848→848, +8=1;
+Guiné 22→29, pontos 850→810, +8=-7 (0xfff9). +10 e +14 sempre zero;
++12 quatro valores 1, sem semântica comprovada.
+Não é necessário supor overflow de pontuação: o UInt32 agrupava
+as duas palavras. Confirma a separação longitudinal na build
+52395; falta captura visual do ranking atualizado. A sonda de
+descritor passa a decodificar <IHHh> (Nation, rank, pontos UInt16,
+variação Int16), preserva points_raw_u32 apenas como palavra
+bruta sobreposta de compatibilidade, adiciona points_u16,
+variation_i16 e previous_rank_candidate. Verifica ordem de pontos
+e permutação das posições anteriores (filtro conservador; novas
+entradas no ranking ainda não investigadas). Sonda antiga ID/PTR
+permanece exploratória e baseada no filtro bruto anterior; não
+usá-la para concluir ausência de registros após atualização.
+CI 52138707569 aprovado para commit 06ca2c1. Validação local da
+correção: 404 testes coletados, 401 aprovados, 3 ignorados Windows;
+10 testes específicos, matriz 59 itens válidos. Reteste real em
+05/02 e captura de tela para confrontar pontos/variação. Nenhuma
+escrita permitida, demais builds não homologadas.
