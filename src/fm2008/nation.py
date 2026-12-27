@@ -216,3 +216,58 @@ def _linked_country(mem, index, entity):
     if entity.kind == "jogador":
         PlayerNames.checked(mem, p, entity)
     return entity.nation
+
+
+@dataclass(frozen=True)
+class NationFifaSnapshot:
+    """Leitura opcional da simulação 52395, independente do painel.
+
+    Coleta Windows dab4ad4 em 05/03/2007: 208 países com duas entradas.
+    A última coincidiu com 05/02 para todos. Zero divergências no painel
+    em posição, pontos e variação. O primeiro registro não foi confrontado.
+    Nenhuma data é inferida para o histórico. Sem edição ou persistência.
+    """
+    nation_id: int
+    rank: int
+    points: int
+    previous_rank: Optional[int]
+    history_count: int
+
+    @property
+    def variation(self) -> Optional[int]:
+        return None if self.previous_rank is None else self.previous_rank - self.rank
+
+    @classmethod
+    def from_id(cls, source, index, nation_id) -> Optional["NationFifaSnapshot"]:
+        """Retorna None para países filtrados pelo produtor da mensagem 0x35."""
+        from struct import unpack
+        snap = index.snapshot
+        if not snap or snap.build.name != "v8_0_2v1":
+            raise LoadError("Leitura direta FIFA disponível apenas na build 52395")
+        n = _by_id(index, nation_id, "nacao")
+        mem = CaptureReads(source)
+        snap.validate(mem)
+        p = n.ptr
+        if (not snap.nations_vector or not 0 <= n.slot < len(snap.nations)-1
+                or snap.nations[n.slot] != p or not 65536 <= p <= 2**32-393
+                or word(mem, snap.nations_vector + n.slot*4) != p
+                or word(mem, p+20) != nation_id):
+            raise LoadError("Identidade Nation divergente ou fora do vetor validado")
+        if not word(mem, p+200) or exact(mem, p+248, 1) == b"\0":
+            mem.verify()
+            return None
+        rank, points, tag, data, count, start = unpack(
+            "<HHIIB3xB", exact(mem, p+376, 17))
+        if (not 1 <= rank <= len(snap.nations) or points > 32767
+                or tag != 0x152488c or count > 24 or start >= 24):
+            raise LoadError("Campos FIFA ou histórico incompatíveis")
+        previous = None
+        if count:
+            if not 65536 <= data <= 2**32-48 or data % 2:
+                raise LoadError("Vetor histórico FIFA inválido")
+            offset = 2 * ((start + count - 1) % 24)
+            previous, = unpack("<H", exact(mem, data + offset, 2))
+            if not 1 <= previous <= len(snap.nations):
+                raise LoadError("Posição histórica inválida")
+        mem.verify()
+        return cls(nation_id, rank, points, previous, count)
