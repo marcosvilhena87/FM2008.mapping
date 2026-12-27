@@ -100,3 +100,59 @@ ignorados por exigirem Windows; nenhuma falha. Validador: 59 itens;
 auditoria global: 1.375 métodos com corpo, 199 candidatos e 262
 chamadas de escrita. A tentativa de captura real em Linux foi recusada
 sem produzir arquivo de evidência.
+
+## Evidência inicial em partida real: build 52395
+
+Transcrição fornecida pelo operador (Windows, Python 3.14.3, build
+detectada 52395). O carregador reportou 5187 equipes, 1339 ligas, 6698
+entradas no vetor de jogadores, 21394 pessoas, 3550 índices de comissão
+e vetor de nações com 230 entradas. A tela atual resolveu um treinador
+humano. O índice produziu seis falhas de Player e três de Nation.
+
+| Player slot | Tag lida em +0 | Referência de nome em P+280 | Falha em nome+36 |
+| --- | --- | --- | --- |
+| 42 | 0x015ea0d4 | 0x10 | 0x34 |
+| 221 | 0x015ea0d4 | 0x210 | 0x234 |
+| 234 | 0x015ea0d4 | 0x2 | 0x26 |
+| 413 | 0x015ea0d4 | 0x30 | 0x54 |
+| 2336 | 0x015ea0d4 | 0x2 | 0x26 |
+| 3033 | 0x015ea0d4 | 0x10 | 0x34 |
+
+O RID 754 IL_0355–IL_0364 inicializa a translação 236 e o marcador
+22721556 (0x015ab414); RID 758 despacha a família 8.0.2. A busca
+por inteiro literal 22978772 (0x015ea0d4) nos 1375 corpos CIL não
+encontrou ocorrência. Isso não identifica a semântica do tipo alternativo:
+não presumir jogador cinza, objeto temporário, posição, pessoa ou
+equivalência em outra build. RIDs 759–779 consultam a lista de Player
+e não constituem prova de que todos os seus objetos tenham esse layout.
+
+As três falhas Nation nos slots sintéticos 230/231/232 foram produzidas
+por referências baixas 0x310, 0xc17, 0xc49 dos campos interpretados
+como nacionalidade de três entradas indexadas como jogador com ID zero.
+O tipo dessas três entradas ainda precisa ser revalidado na partida.
+Não atribuir as falhas ao vetor original de países.
+
+**Correção de indexação:** verificar a palavra de tipo em P+0, antes
+de ler P+236 ou qualquer ponteiro de nome. Entradas desconhecidas são
+registradas em `Index.unmapped_players` e em `Index.issues`; nenhuma
+é apresentada como jogador convencional ou gravável. A auditoria de
+propriedade da Fase 14.3 não foi relaxada. A ausência de layout comprovado
+continua a impedir uma autorização segura de escrita global.
+
+Executar na revisão atualizada, na mesma partida:
+
+```powershell
+py -3 -m tools.index_probe
+```
+
+O relatório exibe slots e tipos desconhecidos, referências nacionais
+baixas ainda presentes nas entidades indexadas e as ocorrências
+restantes. Comparar com os dados acima. A correção não pretende
+eliminar os avisos de tipos não mapeados nem prova a recuperação de
+funcionalidades desses objetos.
+
+Validação local da revisão: 381 testes coletados, 378 aprovados, 3
+ignorados por exigência de Windows. Os novos casos verificam exclusão
+de layout desconhecido antes de ler nomes/nacionalidade, preservação
+da outra entidade e manutenção de aviso para referência nacional
+inválida em jogador de tipo conhecido. Nenhuma nova escrita.

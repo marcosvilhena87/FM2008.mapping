@@ -578,6 +578,8 @@ def main(argv=None):
             if not searching:
                 return
             index = build_index(mem, result)
+            if index.unmapped_players:
+                print(f"Entradas de jogador com tipo não mapeado: {len(index.unmapped_players)} (sem interpretar layout)")
             if index.issues:
                 print(
                     f"Índice parcial. {len(index.issues)} falhas. Primeira ocorrência {index.issues[0]}",
