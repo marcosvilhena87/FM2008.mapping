@@ -3,7 +3,7 @@
 Base: main pós-PR #17, `30cfda52f251362bbfb769260f285693df70558f`.
 Esta entrega prepara a coleta, NÃO conclui a homologação. O ambiente
 de desenvolvimento é Linux, sem processo FM 2008 ou partidas reais.
-Nenhum registro real foi capturado nem nenhum campo novo autorizado.
+Na entrega inicial, nenhum registro real havia sido capturado; veja os resultados posteriores abaixo. Nenhum campo novo foi autorizado.
 
 ## Preparação no Windows
 
@@ -202,5 +202,93 @@ Testes locais: 385 coletados, 382 aprovados, 3 ignorados por exigência
 de Windows; 4 novos testes (subcasos das quatro builds) simulam
 OSError 299, classificações de marcador, falhas obrigatórias e mudança
 de vínculo/marcador. Validador: 59 itens; auditoria CIL: 1375 corpos,
-199 candidatos, 262 chamadas de escrita. A confirmação dinâmica da
-correção em Windows permanece pendente.
+199 candidatos, 262 chamadas de escrita. A confirmação dinâmica da correção em Windows era pendente nesta revisão; veja o reteste abaixo.
+
+
+## Experimentos reais fornecidos pelo operador — consolidação 52395
+
+Origem: transcrições do PowerShell e imagens do próprio FM 2008
+fornecidas pelo operador na discussão do PR #18. Não são testes
+automatizados, nem arquivos autenticados pelo ambiente de CI.
+Os relatórios de comparação mantêm `homologated: false`.
+
+### Observações contratuais transversais
+
+| Jogador | Data | Salário UI | Salário lido | Prêmio gol UI | Contract+76 | Clean sheet lido |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Leonardo Moura (127913) | 31/12/2007 | 5500 | 5557 | 140 | 138 | 0 |
+| Diego Tardelli (8825510) | 31/12/2007 | 3400 | 3374 | 325 | 337 | 0 |
+| Bruno (8832803) | 31/12/2007 | 6750 | 6849 | não exibido | 0 | 2054 |
+
+A UI de Bruno mostra prêmio de 2100 por jogo sem sofrer gols.
+O reteste real de Tardelli após 60ec078 concluiu com
+`loan_diagnostic.state=ponteiro_nulo`; a condição anterior de
+marcador ilegível não foi reproduzida. CI 52040823137: Ubuntu e
+Windows aprovados. Nenhuma confirmação da causa do WinError 299.
+
+O experimento tardelli_01 foi recusado por retrocesso de data
+(31/12/2007 → 29/12/2006). Preservar ambos arquivos, sem contornar
+a validação. O valor observado digitado 500/3400 era incompatível
+com a tela posterior (prêmio 350, salário 3500); não usar como par
+longitudinal.
+
+### Comparações longitudinais em carreira com Flamengo
+
+| Experimento | Data anterior → posterior | Salário UI | Salário bruto | Prêmio gol UI | Contract+76 |
+| --- | --- | --- | --- | --- | --- |
+| tardelli_02 (8825510), positivo | 29/12/2006 → 01/01/2007 | 3500 → 3500 | 3527 → 3527 | 350 → 600 | 352 → 606 |
+| leomoura_01 (127913), negativo | 04/01/2007 → 08/01/2007 | 4900 → 5750 | 4887 → 5742 | 140 → 140 | 138 → 140 |
+
+Ambos os pares foram aceitos por `tools.field_capture compare`.
+Bônus de presença e clean sheet ficaram em zero. Tardelli teve
+mudança de papel no elenco e data de início; Leonardo teve mudança
+da cláusula de rescisão e da data de início. O resultado negativo
+não é invariância binária: +2 no candidato, apesar de +855 no
+salário bruto. Não presumir regra de conversão/arredondamento.
+O conjunto sustenta fortemente a semântica de prêmio por gol
+na leitura da build 52395; propriedade, largura, gravação segura
+e generalização nas outras builds não estão homologadas.
+
+### Recarga da partida
+
+O operador informou encerramento e reabertura do FM 2008 e
+forneceu duas sondagens em 08/01/2007:
+
+| Jogador | Salário esperado | Salário após recarga | Candidato esperado | Candidato após recarga |
+| --- | ---: | ---: | ---: | ---: |
+| Tardelli | 3527 | 3527 | 606 | 606 |
+| Leonardo Moura | 5742 | 5742 | 140 | 140 |
+
+Os quatro valores permaneceram iguais aos últimos resultados
+longitudinais (Tardelli antes em 01/01, Leonardo em 08/01).
+Não houve captura pareada de Tardelli imediatamente antes de fechar;
+não afirmar estabilidade de todos os campos entre 01 e 08/01.
+Trata-se de persistência observada de contratos alterados pelo
+próprio jogo, não de teste de escrita do editor. Nenhum campo novo
+autorizado. Homologação global real permanece pendente.
+
+### Relações e atributos
+
+Bruno: Relation+5 alterna 255, 0 e 78, inclusive tipos 1/3 com
+valores distintos em +5. Tardelli: novo registro 0/71, sem alvo
+resolvido, valor 18 em 01/01 e 27 em 08/01; Leonardo: registro 0/71
+valor 28 em 01/01 e 04/01, 42 em 08/01. +5=0 nos registros
+observados desse tipo. Não prova que 0/71 denote renovação,
+estado emocional ou prazo. A recarga mantém o registro.
+Bruno: Skills+69=75, +70=80, +71=70. UI confirma os vizinhos
+GkThrowing=15 e Anticipation=14 em escala 20. Resistência e
+impulsão também exibem 16, mas já têm offsets +91 e +93.
+O byte +70 continua sem nome. Estados médicos null não equivalem
+à ausência confirmada pela UI.
+
+### Política de conclusão
+
+- Build 52395: dois pares experimentais reais relatados e duas
+  sondagens pós-recarga; forte corroboração de Contract+76 em leitura.
+- Builds 44497, 48774 e 52512: testes sintéticos existentes,
+  sem experimento real equivalente relatado nesta fase.
+- Nenhuma alteração na lista de campos graváveis, nem promoção
+  automática de candidato. Investigar conversão, largura e
+  propriedade; repetir controle em outras builds e em novas
+  transições independentes conforme matriz de coleta.
+- PR #18 permanece em rascunho.
