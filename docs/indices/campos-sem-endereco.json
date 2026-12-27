@@ -1,0 +1,1243 @@
+{
+  "sha256": "e7ba25394eb1f69fc73814a4cbe198a45a5681670f7472a07d9ba9f2a0b3fb07",
+  "method_bodies": 1375,
+  "offset_symbols": 320,
+  "without_read_or_other_use": {
+    "Clubs.OffsetPointer": [
+      {
+        "rid": 967,
+        "il": 17,
+        "op": "stsfld",
+        "constant": 0
+      }
+    ],
+    "Clubs.OffsetSquadTotalNumber": [
+      {
+        "rid": 967,
+        "il": 169,
+        "op": "stsfld",
+        "constant": 152
+      }
+    ],
+    "Contracts.OffsetGoalBonus": [
+      {
+        "rid": 365,
+        "il": 101,
+        "op": "stsfld",
+        "constant": 76
+      }
+    ],
+    "Persons.OffsetCoachAdptability": [
+      {
+        "rid": 1170,
+        "il": 353,
+        "op": "stsfld",
+        "constant": 28
+      },
+      {
+        "rid": 1171,
+        "il": 353,
+        "op": "stsfld",
+        "constant": 28
+      },
+      {
+        "rid": 1172,
+        "il": 353,
+        "op": "stsfld",
+        "constant": 28
+      },
+      {
+        "rid": 1173,
+        "il": 353,
+        "op": "stsfld",
+        "constant": 28
+      }
+    ],
+    "Persons.OffsetCoachAmbition": [
+      {
+        "rid": 1170,
+        "il": 360,
+        "op": "stsfld",
+        "constant": 29
+      },
+      {
+        "rid": 1171,
+        "il": 360,
+        "op": "stsfld",
+        "constant": 29
+      },
+      {
+        "rid": 1172,
+        "il": 360,
+        "op": "stsfld",
+        "constant": 29
+      },
+      {
+        "rid": 1173,
+        "il": 360,
+        "op": "stsfld",
+        "constant": 29
+      }
+    ],
+    "Persons.OffsetCoachControversy": [
+      {
+        "rid": 1170,
+        "il": 402,
+        "op": "stsfld",
+        "constant": 35
+      },
+      {
+        "rid": 1171,
+        "il": 402,
+        "op": "stsfld",
+        "constant": 35
+      },
+      {
+        "rid": 1172,
+        "il": 402,
+        "op": "stsfld",
+        "constant": 35
+      },
+      {
+        "rid": 1173,
+        "il": 402,
+        "op": "stsfld",
+        "constant": 35
+      }
+    ],
+    "Persons.OffsetCoachLoyalty": [
+      {
+        "rid": 1170,
+        "il": 367,
+        "op": "stsfld",
+        "constant": 30
+      },
+      {
+        "rid": 1171,
+        "il": 367,
+        "op": "stsfld",
+        "constant": 30
+      },
+      {
+        "rid": 1172,
+        "il": 367,
+        "op": "stsfld",
+        "constant": 30
+      },
+      {
+        "rid": 1173,
+        "il": 367,
+        "op": "stsfld",
+        "constant": 30
+      }
+    ],
+    "Persons.OffsetCoachPressure": [
+      {
+        "rid": 1170,
+        "il": 374,
+        "op": "stsfld",
+        "constant": 31
+      },
+      {
+        "rid": 1171,
+        "il": 374,
+        "op": "stsfld",
+        "constant": 31
+      },
+      {
+        "rid": 1172,
+        "il": 374,
+        "op": "stsfld",
+        "constant": 31
+      },
+      {
+        "rid": 1173,
+        "il": 374,
+        "op": "stsfld",
+        "constant": 31
+      }
+    ],
+    "Persons.OffsetCoachProfessional": [
+      {
+        "rid": 1170,
+        "il": 381,
+        "op": "stsfld",
+        "constant": 32
+      },
+      {
+        "rid": 1171,
+        "il": 381,
+        "op": "stsfld",
+        "constant": 32
+      },
+      {
+        "rid": 1172,
+        "il": 381,
+        "op": "stsfld",
+        "constant": 32
+      },
+      {
+        "rid": 1173,
+        "il": 381,
+        "op": "stsfld",
+        "constant": 32
+      }
+    ],
+    "Persons.OffsetCoachRelationsPTR": [
+      {
+        "rid": 1170,
+        "il": 53,
+        "op": "stsfld",
+        "constant": 208
+      },
+      {
+        "rid": 1171,
+        "il": 53,
+        "op": "stsfld",
+        "constant": 208
+      },
+      {
+        "rid": 1172,
+        "il": 53,
+        "op": "stsfld",
+        "constant": 208
+      },
+      {
+        "rid": 1173,
+        "il": 53,
+        "op": "stsfld",
+        "constant": 208
+      }
+    ],
+    "Persons.OffsetCoachSportsmanship": [
+      {
+        "rid": 1170,
+        "il": 388,
+        "op": "stsfld",
+        "constant": 33
+      },
+      {
+        "rid": 1171,
+        "il": 388,
+        "op": "stsfld",
+        "constant": 33
+      },
+      {
+        "rid": 1172,
+        "il": 388,
+        "op": "stsfld",
+        "constant": 33
+      },
+      {
+        "rid": 1173,
+        "il": 388,
+        "op": "stsfld",
+        "constant": 33
+      }
+    ],
+    "Persons.OffsetCoachTemperament": [
+      {
+        "rid": 1170,
+        "il": 395,
+        "op": "stsfld",
+        "constant": 34
+      },
+      {
+        "rid": 1171,
+        "il": 395,
+        "op": "stsfld",
+        "constant": 34
+      },
+      {
+        "rid": 1172,
+        "il": 395,
+        "op": "stsfld",
+        "constant": 34
+      },
+      {
+        "rid": 1173,
+        "il": 395,
+        "op": "stsfld",
+        "constant": 34
+      }
+    ],
+    "Persons.OffsetPlayerCoachAnoNasc": [
+      {
+        "rid": 1170,
+        "il": 177,
+        "op": "stsfld",
+        "constant": -278
+      },
+      {
+        "rid": 1171,
+        "il": 177,
+        "op": "stsfld",
+        "constant": -278
+      },
+      {
+        "rid": 1172,
+        "il": 177,
+        "op": "stsfld",
+        "constant": -278
+      },
+      {
+        "rid": 1173,
+        "il": 177,
+        "op": "stsfld",
+        "constant": -278
+      }
+    ],
+    "Persons.OffsetPlayerCoachDiaNasc": [
+      {
+        "rid": 1170,
+        "il": 187,
+        "op": "stsfld",
+        "constant": -278
+      },
+      {
+        "rid": 1171,
+        "il": 187,
+        "op": "stsfld",
+        "constant": -278
+      },
+      {
+        "rid": 1172,
+        "il": 187,
+        "op": "stsfld",
+        "constant": -278
+      },
+      {
+        "rid": 1173,
+        "il": 187,
+        "op": "stsfld",
+        "constant": -278
+      }
+    ],
+    "Players.OffsetPlayerNationPtr": [],
+    "Teams.OffsetClubID": [
+      {
+        "rid": 991,
+        "il": 22,
+        "op": "stsfld",
+        "constant": 20
+      },
+      {
+        "rid": 992,
+        "il": 22,
+        "op": "stsfld",
+        "constant": 20
+      },
+      {
+        "rid": 993,
+        "il": 22,
+        "op": "stsfld",
+        "constant": 20
+      },
+      {
+        "rid": 994,
+        "il": 22,
+        "op": "stsfld",
+        "constant": 20
+      }
+    ]
+  },
+  "medical_pointer_references": [
+    {
+      "rid": 747,
+      "il": 8,
+      "op": "ldsfld"
+    },
+    {
+      "rid": 749,
+      "il": 6,
+      "op": "ldsfld"
+    },
+    {
+      "rid": 754,
+      "il": 875,
+      "op": "stsfld",
+      "constant": 48
+    },
+    {
+      "rid": 755,
+      "il": 875,
+      "op": "stsfld",
+      "constant": 48
+    },
+    {
+      "rid": 756,
+      "il": 875,
+      "op": "stsfld",
+      "constant": 48
+    }
+  ],
+  "goal_bonus_field_references": [
+    {
+      "rid": 350,
+      "il": 1,
+      "op": "ldfld"
+    },
+    {
+      "rid": 351,
+      "il": 2,
+      "op": "stfld"
+    }
+  ],
+  "goal_bonus_accessor_calls": [
+    {
+      "rid": 279,
+      "il": 350,
+      "op": "callvirt",
+      "method": "get_GoalBonus"
+    },
+    {
+      "rid": 279,
+      "il": 479,
+      "op": "callvirt",
+      "method": "get_GoalBonus"
+    },
+    {
+      "rid": 279,
+      "il": 582,
+      "op": "callvirt",
+      "method": "get_GoalBonus"
+    },
+    {
+      "rid": 281,
+      "il": 117,
+      "op": "callvirt",
+      "method": "set_GoalBonus"
+    },
+    {
+      "rid": 281,
+      "il": 266,
+      "op": "callvirt",
+      "method": "set_GoalBonus"
+    },
+    {
+      "rid": 281,
+      "il": 381,
+      "op": "callvirt",
+      "method": "set_GoalBonus"
+    }
+  ],
+  "nation_data_fields": [
+    "pointer",
+    "nationID",
+    "nationRep",
+    "nationLeagueStandard",
+    "nationEconomicFactor",
+    "nationDevelopment",
+    "nationEUMember",
+    "nationImportance",
+    "nationName"
+  ],
+  "nation_offset_fields": [
+    "_nationsListPtr",
+    "_nationsListSize",
+    "OffsetNationsList",
+    "OffsetNationID",
+    "OffsetNationName",
+    "OffsetNationLeagueStandard",
+    "OffsetNationRep",
+    "OffsetNationEconomicFactor",
+    "OffsetNationDevelopment",
+    "OffsetNationEUMember",
+    "OffsetNationImportance"
+  ],
+  "nation_ui_fields": [
+    "components",
+    "cmbNationEU",
+    "cmbNationImportance",
+    "cmbNationDevel",
+    "l301",
+    "l305",
+    "l306",
+    "txtNationRep",
+    "l307",
+    "l310",
+    "l308",
+    "txtNationEcFactor",
+    "txtNationLeagueStd",
+    "txtNationID",
+    "l309",
+    "grpStadium",
+    "txtPicthLen",
+    "lblPitchLen",
+    "txtStadiumName",
+    "txtStadiumCap",
+    "txtStadiumSeating",
+    "txtStadiumUsedCap",
+    "txtStadiumExpCap",
+    "txtPitchW",
+    "lblStadiumName",
+    "lblPitchW",
+    "lblStadiumExpCap",
+    "lblStadiumCapacity",
+    "lblStadiumSeating",
+    "lblStadiumUsedCap",
+    "grpNationInfo",
+    "nIndex",
+    "currentN"
+  ],
+  "fifa_literal_references": [],
+  "fifa_label_fields": [],
+  "memory_accesses": {
+    "356": [
+      {
+        "il": 21,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 39,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 57,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 75,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 93,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 111,
+        "method": "readByteValue"
+      },
+      {
+        "il": 129,
+        "method": "readByteValue"
+      },
+      {
+        "il": 147,
+        "method": "readByteValue"
+      },
+      {
+        "il": 165,
+        "method": "read64BitsValue"
+      },
+      {
+        "il": 183,
+        "method": "readByteValue"
+      },
+      {
+        "il": 201,
+        "method": "read16BitsValue"
+      },
+      {
+        "il": 219,
+        "method": "read16BitsValue"
+      },
+      {
+        "il": 237,
+        "method": "read16BitsValue"
+      },
+      {
+        "il": 255,
+        "method": "read16BitsValue"
+      }
+    ],
+    "357": [
+      {
+        "il": 18,
+        "method": "save32BitsValue"
+      },
+      {
+        "il": 42,
+        "method": "save32BitsValue"
+      },
+      {
+        "il": 66,
+        "method": "save32BitsValue"
+      },
+      {
+        "il": 90,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 114,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 138,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 162,
+        "method": "save64BitsValue"
+      },
+      {
+        "il": 186,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 210,
+        "method": "save16BitsValue"
+      },
+      {
+        "il": 234,
+        "method": "save16BitsValue"
+      },
+      {
+        "il": 258,
+        "method": "save16BitsValue"
+      },
+      {
+        "il": 282,
+        "method": "save16BitsValue"
+      }
+    ],
+    "540": [
+      {
+        "il": 15,
+        "method": "readByteValue"
+      },
+      {
+        "il": 33,
+        "method": "readByteValue"
+      },
+      {
+        "il": 51,
+        "method": "readByteValue"
+      },
+      {
+        "il": 69,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 87,
+        "method": "readByteValue"
+      },
+      {
+        "il": 105,
+        "method": "readByteValue"
+      },
+      {
+        "il": 141,
+        "method": "read16BitsValue"
+      }
+    ],
+    "541": [
+      {
+        "il": 18,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 42,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 66,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 90,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 114,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 138,
+        "method": "save16BitsValue"
+      }
+    ],
+    "747": [
+      {
+        "il": 14,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 29,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 49,
+        "method": "readByteValue"
+      },
+      {
+        "il": 68,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 88,
+        "method": "readByteValue"
+      },
+      {
+        "il": 124,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 292,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 301,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 310,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 390,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 399,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 409,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 446,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 464,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 482,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 500,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 518,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 574,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 592,
+        "method": "read32BitsValue"
+      }
+    ],
+    "749": [
+      {
+        "il": 12,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 27,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 52,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 67,
+        "method": "read32BitsValue"
+      },
+      {
+        "il": 92,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 230,
+        "method": "save32BitsValue"
+      },
+      {
+        "il": 254,
+        "method": "save32BitsValue"
+      },
+      {
+        "il": 278,
+        "method": "save32BitsValue"
+      },
+      {
+        "il": 302,
+        "method": "save32BitsValue"
+      }
+    ],
+    "958": [
+      {
+        "il": 13,
+        "method": "readByteValue"
+      },
+      {
+        "il": 36,
+        "method": "readByteValue"
+      },
+      {
+        "il": 59,
+        "method": "readByteValue"
+      },
+      {
+        "il": 82,
+        "method": "readByteValue"
+      },
+      {
+        "il": 105,
+        "method": "readByteValue"
+      },
+      {
+        "il": 128,
+        "method": "readByteValue"
+      },
+      {
+        "il": 151,
+        "method": "readByteValue"
+      },
+      {
+        "il": 174,
+        "method": "readByteValue"
+      },
+      {
+        "il": 197,
+        "method": "readByteValue"
+      },
+      {
+        "il": 220,
+        "method": "readByteValue"
+      },
+      {
+        "il": 243,
+        "method": "readByteValue"
+      },
+      {
+        "il": 266,
+        "method": "readByteValue"
+      },
+      {
+        "il": 289,
+        "method": "readByteValue"
+      },
+      {
+        "il": 312,
+        "method": "readByteValue"
+      },
+      {
+        "il": 335,
+        "method": "readByteValue"
+      },
+      {
+        "il": 358,
+        "method": "readByteValue"
+      },
+      {
+        "il": 381,
+        "method": "readByteValue"
+      },
+      {
+        "il": 404,
+        "method": "readByteValue"
+      },
+      {
+        "il": 427,
+        "method": "readByteValue"
+      },
+      {
+        "il": 450,
+        "method": "readByteValue"
+      },
+      {
+        "il": 473,
+        "method": "readByteValue"
+      },
+      {
+        "il": 496,
+        "method": "readByteValue"
+      },
+      {
+        "il": 519,
+        "method": "readByteValue"
+      },
+      {
+        "il": 542,
+        "method": "readByteValue"
+      },
+      {
+        "il": 565,
+        "method": "readByteValue"
+      },
+      {
+        "il": 588,
+        "method": "readByteValue"
+      },
+      {
+        "il": 611,
+        "method": "readByteValue"
+      },
+      {
+        "il": 634,
+        "method": "readByteValue"
+      },
+      {
+        "il": 657,
+        "method": "readByteValue"
+      },
+      {
+        "il": 680,
+        "method": "readByteValue"
+      },
+      {
+        "il": 703,
+        "method": "readByteValue"
+      },
+      {
+        "il": 726,
+        "method": "readByteValue"
+      },
+      {
+        "il": 749,
+        "method": "readByteValue"
+      },
+      {
+        "il": 772,
+        "method": "readByteValue"
+      },
+      {
+        "il": 795,
+        "method": "readByteValue"
+      },
+      {
+        "il": 818,
+        "method": "readByteValue"
+      },
+      {
+        "il": 841,
+        "method": "readByteValue"
+      },
+      {
+        "il": 864,
+        "method": "readByteValue"
+      },
+      {
+        "il": 887,
+        "method": "readByteValue"
+      },
+      {
+        "il": 910,
+        "method": "readByteValue"
+      },
+      {
+        "il": 933,
+        "method": "readByteValue"
+      },
+      {
+        "il": 956,
+        "method": "readByteValue"
+      },
+      {
+        "il": 979,
+        "method": "readByteValue"
+      },
+      {
+        "il": 1002,
+        "method": "readByteValue"
+      },
+      {
+        "il": 1025,
+        "method": "readByteValue"
+      },
+      {
+        "il": 1048,
+        "method": "readByteValue"
+      },
+      {
+        "il": 1071,
+        "method": "readByteValue"
+      },
+      {
+        "il": 1094,
+        "method": "readByteValue"
+      },
+      {
+        "il": 1117,
+        "method": "readByteValue"
+      },
+      {
+        "il": 1140,
+        "method": "readByteValue"
+      },
+      {
+        "il": 1163,
+        "method": "readByteValue"
+      },
+      {
+        "il": 1186,
+        "method": "readByteValue"
+      },
+      {
+        "il": 1209,
+        "method": "readByteValue"
+      },
+      {
+        "il": 1232,
+        "method": "readByteValue"
+      }
+    ],
+    "959": [
+      {
+        "il": 18,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 42,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 66,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 90,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 114,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 138,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 162,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 186,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 210,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 234,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 258,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 282,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 306,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 330,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 354,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 378,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 402,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 426,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 450,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 474,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 498,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 522,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 546,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 570,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 594,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 618,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 642,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 666,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 690,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 714,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 738,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 762,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 786,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 810,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 834,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 858,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 882,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 906,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 930,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 954,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 978,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 1002,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 1026,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 1050,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 1074,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 1098,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 1122,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 1146,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 1170,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 1194,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 1218,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 1242,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 1266,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 1290,
+        "method": "saveByteValue"
+      }
+    ],
+    "1023": [
+      {
+        "il": 20,
+        "method": "save32BitsValue"
+      },
+      {
+        "il": 39,
+        "method": "save32BitsValue"
+      },
+      {
+        "il": 58,
+        "method": "save32BitsValue"
+      },
+      {
+        "il": 77,
+        "method": "save32BitsValue"
+      },
+      {
+        "il": 96,
+        "method": "saveByteValue"
+      }
+    ],
+    "1332": [
+      {
+        "il": 14,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 34,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 54,
+        "method": "saveByteValue"
+      },
+      {
+        "il": 72,
+        "method": "save32BitsValue"
+      }
+    ]
+  }
+}
