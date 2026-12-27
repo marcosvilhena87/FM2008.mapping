@@ -626,3 +626,38 @@ de 0x19e410c0. A extensão mínima que contém os 208 candidatos
 neste experimento; próximo controle é leitura integral e busca
 de referências de entrada. Nenhuma estrutura autoritativa ou
 permissão de gravação estabelecida.
+
+### Captura integral e vetor ordenado candidato — 08/01/2007
+
+Relatório integral fifa_integral.json (52395): captura revalidada
+simultaneamente de 208 IDs distintos e ranks únicos 1..208.
+LE16 +21 em todos os 208 registros corresponde a 449 mais índice
+físico desde 0x19e41018, consistente com padrão dos rejeitados.
+Bytes +10..15 nulos em 204 registros; +12 LE16 varia: Gana e
+Guiné Equatorial=1, Finlândia e Geórgia=47. Significado desconhecido.
+Não tratar os 24 bytes como payload integral editável.
+
+Busca de referências de entrada para nove registros encontrou
+exatamente nove palavras, todas em uma sequência ordenada:
+
+| Rank | Referência | Ptr de registro |
+| ---: | --- | --- |
+| 1 | 0x19e25ea0 | 0x19e425c0 |
+| 2 | 0x19e25ea4 | 0x19e423c8 |
+| 3 | 0x19e25ea8 | 0x19e42620 |
+| 24 | 0x19e25efc | 0x19e41090 |
+| 105 | 0x19e26040 | 0x19e41018 |
+| 130 | 0x19e260a4 | 0x19e41060 |
+| 174 | 0x19e26154 | 0x19e41030 |
+| 200 | 0x19e261bc | 0x19e41078 |
+| 208 | 0x19e261dc | 0x19e42ad0 |
+
+9/9 obedecem à fórmula 0x19e25ea0 + 4*(rank-1). Nenhuma
+referência está na janela Nation+0..269 do país correspondente.
+Hipótese forte de vetor de 208 ponteiros ordenado por rank,
+832 bytes, último slot 0x19e261dc, fim exclusivo 0x19e261e0.
+Ainda não foram lidos os 208 ponteiros conjuntamente nem identificado
+proprietário do vetor; não confundir caminho candidato com raiz
+fixa. Próximo controle: comparar todos os slots com os 208 registros
+já capturados e buscar referências à base do vetor, com contexto
+limitado e validação. Não autorizar gravação.
