@@ -956,3 +956,19 @@ de valores de fevereiro com ponteiros Nation redeterminados.
 Comparar antes/depois da primeira ativação da tela na nova
 sessão. Nenhuma escrita ou promoção de mapeamento.
 CI 52141500870 aprovado para f8cf6b1.
+
+### Reteste das sete âncoras e identidade do processo
+
+Console: 52395, 05/02/2007, 316362752 bytes, dez ocorrências
+PTR, zero ID, sete países distintos. Todos os sete endereços
+do Grupo A coincidem exatamente com fifa_estrutura_persistente.json;
+três ocorrências adicionais (Níger, Congo e Timor Leste). O
+total de bytes é idêntico à busca anterior fora da tela.
+O objetivo do teste era nova instância sem abrir Rankings
+Mundiais, mas não foram coletados PID e hora de início antes
+e depois. Não se pode distinguir nova instância com alocação
+repetida da mesma sessão. Não classificar como persistência
+após recarga. Próximo controle: identificar PID e StartTime,
+salvar em separado, confirmar encerramento, reiniciar e
+recarregar a mesma data sem ativar a tela, registrar identidade
+da nova instância e repetir as assinaturas exatas.
