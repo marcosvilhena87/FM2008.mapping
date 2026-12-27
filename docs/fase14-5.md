@@ -457,3 +457,25 @@ recarga e atualização real do ranking; comparar por ID e não por
 endereço absoluto. Manter authoritative_table=null, homologated=false
 e campos FIFA indisponíveis para gravação. CI do 44bec5a:
 52129458835, concluído com sucesso; não substitui teste real.
+
+### Controle fora da tela FIFA — 08/01/2007
+
+Relatório integral fifa_fora_da_tela.json fornecido pelo operador,
+seguindo a instrução de navegar para fora da tela FIFA sem avançar
+a data. Mesma build, nove âncoras, 292192256 bytes e 29 sementes.
+Os dois segmentos preservaram endereços, contagens e limites;
+30/30 linhas anteriormente exibidas (15 por segmento) coincidem
+em ID, slot, rank, pontos e endereço. Não havia relatório integral
+anterior para afirmar invariância das 184 linhas. União: 150 IDs,
+150 posições positivas, 34 IDs compartilhados sem conflitos.
+Na comparação com as duas telas enviadas, 22/28 posições iniciais
+e 22/28 finais estão presentes e coincidem em identidade, posição
+e pontos, inclusive sete pontuações zero. As quatro âncoras
+Bhutan, Comoros, Montenegro e Timor Leste não integram segmentos
+aceitos. O resultado indica disponibilidade fora da tela na mesma
+sessão, não demonstra ausência de cache persistente. Nomes do JSON
+apresentam mojibake de codificação; comparação por ID e valores
+numéricos, não por texto corrompido. Próximo controle: salvar e
+reiniciar o processo, recarregar a mesma partida/data sem abrir
+ranking FIFA, repetir a captura integral com as mesmas âncoras.
+Manter homologated=false e authoritative_table=null.
