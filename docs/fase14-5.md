@@ -916,3 +916,24 @@ gerado no Windows; inspeção integral ainda pendente de envio.
 Próximo passo: auditar endereços, lacunas, ordem e possíveis
 referências ao grupo A sem assumir endereço absoluto constante.
 CI 52141132062 aprovado para 9baf95d.
+
+### Auditoria integral do arquivo de expansão
+
+Arquivo fifa_estrutura_persistente.json recebido, SHA-256
+cc94206c51d8743393de5adaa02408c8e14690957db6d4e4275153e3de02ad27.
+Grupo A: 208/208 linhas com ID, nome, slot, rank, pontos e
+variação iguais à referência corrigida; nenhuma das 208
+localizações coincide com a representação do descritor anterior.
+Intervalo 0x1af91160..0x1af930e0 (inícios de registros),
+337 posições potenciais de 24 bytes, 8088 bytes incluindo
+o último registro candidato, 129 posições não correspondentes.
+171 dos 207 intervalos consecutivos são de 24 bytes; outros
+36 apresentam lacunas (máxima de 34 posições). A ordenação
+física não segue rank nem slot Nation; não é um array denso
+indexável por qualquer desses campos. Grupo B: 15/15 linhas
+iguais e 15/15 endereços coincidentes com a captura do
+descritor anterior. A é representação distinta e completa
+no recorte, ainda não necessariamente fonte autoritativa.
+Próxima busca: referências aos endereços A por múltiplas
+âncoras, validação de possíveis vetores de ponteiros e
+posterior investigação de seus proprietários. Sem gravação.
