@@ -511,3 +511,21 @@ armazenamento, sem provar sua inexistência. Próximo controle:
 abrir a tela FIFA nesta mesma sessão e data e repetir com as
 mesmas âncoras e --full, sem recarregar. Não promover escrita,
 nem alterar homologated=false/authoritative_table=null.
+
+### Controle de reativação da tela FIFA — 08/01/2007
+
+Relatório integral fifa_tela_reativada.json recebido após instrução
+de reabrir Rankings Mundiais na mesma sessão e data. Build 52395,
+mesmas nove âncoras, 292708352 bytes, sete sementes, todas PTR;
+duas aceitas, duas cobertas e três curtas/sem variação. Ausência
+de sementes ID, inclusive as nove anteriormente rejeitadas. Os
+dois segmentos PTR conservam endereços, limites e contagens 24/40;
+64/64 registros são idênticos em todos os campos numéricos e
+endereço em relação à captura após recarga. A abertura da tela
+não reproduziu o candidato ID. Não afirmar que ID seja cache
+específico dessa tela. PTR tem forte evidência de estabilidade
+nesta sessão, e não de propriedade autoritativa. Próxima coleta:
+usar a seleção automática de até 16 âncoras distribuídas pelo
+vetor Nation, com --full, para buscar outros segmentos. Não
+alterar critérios de validação ou liberar gravação, mantém
+homologated=false e authoritative_table=null.
