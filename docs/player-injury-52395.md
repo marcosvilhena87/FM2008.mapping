@@ -614,3 +614,77 @@ em 11 tipos, inclui 100 nas chaves 49 e 50. T+71 é definido apenas em
 67 e 70, com valor 50. Os pesos não identificam os atributos por si só.
 O JSON anterior permanece aceito. Verificar observed.missing antes de
 interpretar o número de conflitos.
+
+## Modificadores individuais e atendimento em 0xD07510
+
+A conferência de 25 entradas virtuais usa exclusivamente o SHA da imagem
+52395. Offsets de métodos em hexadecimal, índices e deslocamentos de dados
+em decimal. A resolução depende da subestrutura usada como this.
+
+| Interface | Virtual | Destino e interpretação |
+| --- | --- | --- |
+| Player | +0x168 | 0xCBA2A0, índice 0, PosGK |
+| Player | +0x19C | 0xCBA370, índice 13, NewPosCenterDefender na ordem do projeto |
+| Person | +0x88 | 0xCBA5B0 ajusta this e salta a 0xC80B80, idade |
+| Player | +0x1D0 com argumento zero | 0xCAE480 e 0xCAE4C9, índice 74, InjuryProne |
+| Person | +0x2B0 | Componente NonPlayer, nulo para ACTUAL_PLAYER comum |
+| NonPlayer | +0x04 | 0xCDB3C0, WORD +14, CA técnica |
+| NonPlayer | +0x6C | 0xCDB510, índice 32, CoachPhysio |
+
+0xCAE280 usa 0xAD15F0 para os índices 0 a 24. 0xCAE304 lê
+[Player+204]+28+índice diretamente. As posições ficam em +28 e +41.
+O seletor usa >=15, inclusive na condição de categoria 7 para goleiro.
+O segundo percentual substitui o primeiro quando ambos forem aplicáveis.
+A idade usa data global quando o argumento é nulo, limites 14 e 100 e
+correção de aniversário. Para T+66=1, >28 multiplica por 2, senão por 0,3.
+A razão de pesos é 6,67 antes do bônus e da normalização. A data civil
+calculada pela ferramenta é uma aproximação para comparação com o início.
+
+### Cálculo inicial
+
+0x7D472E começa em 1 e procura o maior retorno +0x6C na lista acessada
+em 0x7D47A0. Para acréscimo X, passo = X//20+1. Os multiplicadores do
+melhor valor são 0,5 e float32(5/6), truncados antes da multiplicação
+pelo passo. O jogo sorteia entre os limites, subtrai e limita a [0,X].
+A identidade de cada integrante elegível requer a lista original.
+
+0x7D4878 usa a base T+76. Acima de dez dias, idade >30 e soma de idade
+e propensão >45 permitem adicionar R(idade+propensão-45). Aptidão natural
+<10 e propensão >15 permitem ainda R(propensão-10). Para bases menores ou
+iguais a dez, há reduções com limiares de idade 28/31, propensão 6 e
+aptidão 15. O índice 76 é NaturalFitness, em habilidades +104. O índice
+74 é InjuryProne, em +102. O caminho acaba subtraindo R(20), com piso
+na base e teto 10000 no domínio usual. initial_days recebe o acréscimo
+já ajustado. Esses cálculos precedem a eventual troca dos prazos.
+
+### Atendimento
+
+Para técnico, híbrido e humano os ajustes em 0xCE5CB0, 0xD2AA40 e
+0xCDB770 passam por 0xCB26D0. As bases esperadas ficam respectivamente
+52, 60 e 668 bytes antes de Person nos objetos completos observados.
+0xCE1AF0 consulta 0xB625C0, lê o atributo em [NonPlayer+44]+60 e
+usa trunc((bruto+2) × float32(0,2)) limitado a 1..20. A prévia do
+editor usa bruto//5. Um bruto 58 produz 12 no motor e 11 no editor.
+A leitura mantém as duas escalas e usa CA da carreira técnica do atendente.
+
+native_factor reproduz a extensão de sinal de AX e AL, divisão da CA
+por dois em direção a zero, produto por cinco vezes a nota, divisão inteira
+por cem e limitação do byte assinado a 1..99 antes de subtrair de 100.
+Os modos 1, 2, 4 e 8 consultam esse cálculo. A função recebe um componente
+técnico já escolhido. Não se pode deduzir a função contratual ou o nome
+do atendente apenas do fator. Os rótulos da interface dos quatro modos
+ainda precisam de confirmação.
+
+A enumeração das 4020 combinações nominais (CA 0..200 e nota 1..20)
+nos 358 episódios recalculáveis deu 2..50 fatores e 15..3378 pares
+compatíveis por episódio. Nenhum par único. Os 19 episódios de inicialização
+foram separados. O teste sintético de carreira dupla lê a mesma ficha em
+Player e Staff, preserva os bytes e combina o fator com uma faixa de INJURY.
+
+    py -3 -m tools.injury_modifiers --exe "caminho\fm.exe"
+    py -3 -m tools.injury_modifiers --archive lesoes_selecao_2007-03-05.json
+    py -3 -m tools.injury_modifiers --players 2882 307343 2110110 3301537 7561265 8835166 19038414 19055775 --staff 2882
+
+O híbrido 2882 é controle de carreira dupla. A leitura atual não o associa
+ao tratamento de outro jogador. A coleta é somente leitura e restrita à
+52395. Valores atuais de posição e atributos podem divergir dos históricos.

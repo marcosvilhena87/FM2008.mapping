@@ -9,6 +9,7 @@ from struct import Struct
 from statistics import median
 
 from src.fm2008.injury import BUILD
+from src.fm2008.injury_modifiers import native_factor
 
 FLOAT = Struct("<f")
 
@@ -79,8 +80,7 @@ def treatment_factor(value04, value6c):
     """0xD07510, domínio positivo usual das duas consultas virtuais."""
     if not (0 <= value04 <= 200 and 0 <= value6c <= 20):
         raise ValueError("Entradas fora do domínio modelado")
-    scaled = (value04 // 2) * (5 * value6c) // 100
-    return 100 - min(99, max(1, scaled))
+    return native_factor(value04, value6c)
 
 
 def duration(base, extra, factor, mode, adjustment=0):
