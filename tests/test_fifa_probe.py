@@ -141,3 +141,31 @@ class FifaProbeTests(TestCase):
             {"kind": "ID", "reason": "ranking_fora_da_faixa", "count": 1}])
         self.assertEqual(result["rejected_examples"][0]["observed"]["rank"], 100)
         self.assertEqual(result["segments"], [])
+
+    def test_automatic_ignores_dense_zero_rank_seeds(self):
+        for case in CASES:
+            with self.subTest(build=case[1]):
+                mem = RankingMemory(case)
+                mem.table(0x80000)
+                raw = pack("<HIHI", 0, 100, 0, 0) * 4100
+                mem.put(0xa0000, raw)
+                mem.segments.append((0xa0000, len(raw)))
+                result = probe(mem, mem.index)
+                self.assertEqual(result["seed_policy"], "automatic_positive_neighbor")
+                self.assertEqual(result["country_count"], 10)
+                self.assertLess(result["seed_count"], 100)
+                with self.assertRaisesRegex(LoadError, "Excesso de sementes"):
+                    probe(mem, mem.index, anchor_ids=[100, 103])
+
+    def test_ptr_only_ignores_id_candidates(self):
+        mem = RankingMemory(CASES[2])
+        mem.table(0x80000)
+        raw = b"".join(pack("<IHI", mem.index.at("nacao", i).ptr,
+                            i+1, 1000-i)+bytes(14) for i in range(10))
+        mem.put(0x90000, raw)
+        mem.segments.append((0x90000, len(raw)))
+        result = probe(mem, mem.index, kind="PTR")
+        self.assertEqual(result["stride_candidates"], {"PTR": 24})
+        self.assertEqual([(s["kind"], s["count"]) for s in result["segments"]],
+                         [("PTR", 10)])
+        self.assertFalse(result["homologated"])

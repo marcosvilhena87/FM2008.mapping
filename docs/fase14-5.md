@@ -529,3 +529,23 @@ usar a seleção automática de até 16 âncoras distribuídas pelo
 vetor Nation, com --full, para buscar outros segmentos. Não
 alterar critérios de validação ou liberar gravação, mantém
 homologated=false e authoritative_table=null.
+
+### Correção da seleção automática de sementes
+
+No Windows 52395, a primeira busca automática com --full foi
+interrompida por LoadError: Excesso de sementes; reduza as âncoras.
+O limite de 4096 funcionou como projetado; a coleta não gerou
+relatório válido. Não foi identificado qual padrão excedeu o limite.
+Na revisão, a seleção automática de sementes exige rank positivo,
+faixa de pontos plausível e vizinho válido (ID e PTR); ID também
+verifica correspondência de ID/slot. A expansão continua permitindo
+rank zero e pontos zero. A seleção explícita conserva a política
+anterior e o limite fail-closed permanece. A opção --kind PTR ou
+--kind ID restringe o formato pesquisado; seed_policy indica a
+política usada. O filtro pode deixar de localizar segmentos sem
+âncora elegível; não demonstra inexistência de dados.
+Teste sintético de 4100 ocorrências ID com rank zero nas quatro
+builds e teste de modo PTR exclusivo adicionados. Suíte local:
+394 coletados, 391 aprovados, 3 ignorados por exigência Windows;
+59 itens válidos. A causa específica do excesso e a eficiência
+real da correção ainda precisam de validação em 52395.

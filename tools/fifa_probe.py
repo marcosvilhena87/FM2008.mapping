@@ -72,9 +72,10 @@ def _decode(raw, address, kind, by_id, by_ptr, max_rank):
     return row, None
 
 
-def _scan(source, anchors, by_ptr, max_rank):
+def _scan(source, anchors, by_ptr, max_rank, *, kinds=("ID", "PTR"), automatic=False):
     patterns = [(kind, pattern) for e in anchors for kind, pattern in (
-        ("ID", pack("<HI", e.slot, e.id)), ("PTR", pack("<I", e.ptr)))]
+        ("ID", pack("<HI", e.slot, e.id)), ("PTR", pack("<I", e.ptr)))
+                if kind in kinds]
     seeds, intervals = set(), []
     carry, last_end, scanned = b"", None, 0
 
@@ -83,6 +84,33 @@ def _scan(source, anchors, by_ptr, max_rank):
             return False
         pointer, rank, points = unpack("<IHI", data[pos:pos+10])
         return pointer in by_ptr and 0 <= rank <= max_rank and points <= 0xffff
+
+    by_id = {e.id: e for e in by_ptr.values()}
+
+    def plausible_id(data, pos):
+        if not 0 <= pos <= len(data)-STRIDE:
+            return False
+        slot, key, rank, points = unpack("<HIHI", data[pos:pos+STRIDE])
+        e = by_id.get(key)
+        return e is not None and e.slot == slot and rank <= max_rank and points <= 0xffff
+
+    def eligible(data, pos, kind):
+        if pos + STRIDE > len(data):
+            return False
+        if kind == "ID":
+            if not automatic:
+                return True
+            # A busca automática inclui IDs/slots pequenos, potencialmente
+            # comuns em dados zerados. Exigir rank positivo e vizinho válido
+            # apenas na seleção de sementes, não na expansão dos registros.
+            rank = int.from_bytes(data[pos+6:pos+8], "little")
+            return (rank > 0 and plausible_id(data, pos)
+                    and (plausible_id(data, pos-STRIDE)
+                         or plausible_id(data, pos+STRIDE)))
+        rank = int.from_bytes(data[pos+4:pos+6], "little")
+        return ((not automatic or rank > 0) and plausible_ptr(data, pos)
+                and (plausible_ptr(data, pos-STRIDES["PTR"])
+                     or plausible_ptr(data, pos+STRIDES["PTR"])))
 
     for address, block in source.blocks():
         block = bytes(block)
@@ -99,24 +127,22 @@ def _scan(source, anchors, by_ptr, max_rank):
         for kind, pattern in patterns:
             pos = data.find(pattern)
             while pos >= 0:
-                if pos + STRIDE <= len(data) and (
-                    kind == "ID" or (
-                        plausible_ptr(data, pos)
-                        and (plausible_ptr(data, pos-STRIDES["PTR"])
-                             or plausible_ptr(data, pos+STRIDES["PTR"]))
-                    )
-                ):
+                if eligible(data, pos, kind):
                     seeds.add((kind, base + pos))
                     if len(seeds) > MAX_SEEDS:
-                        raise LoadError("Excesso de sementes; reduza as âncoras")
+                        raise LoadError("Excesso de sementes; reduza as âncoras ou selecione --kind")
                 pos = data.find(pattern, pos+1)
         carry = data[-(2*STRIDES["PTR"]+STRIDE):]
         last_end = address + len(block)
     return seeds, intervals, scanned
 
 
-def probe(source, index, *, anchor_ids=()):
+def probe(source, index, *, anchor_ids=(), kind=None):
     """Busca segmentos coerentes; mantém cópias e divergências separadas."""
+    if kind is not None and kind not in STRIDES:
+        raise ValueError("Formato de busca inválido")
+    kinds = (kind,) if kind else tuple(STRIDES)
+    automatic = not anchor_ids
     snap = index.snapshot
     by_id, by_slot = _catalog(index)
     by_ptr = {e.ptr: e for e in by_slot.values()}
@@ -124,7 +150,8 @@ def probe(source, index, *, anchor_ids=()):
     if len(anchors) < 2:
         raise LoadError("Catálogo insuficiente para validar a assinatura")
     snap.validate(source)
-    seeds, intervals, scanned = _scan(source, anchors, by_ptr, len(snap.nations))
+    seeds, intervals, scanned = _scan(source, anchors, by_ptr, len(snap.nations),
+                                       kinds=kinds, automatic=automatic)
     capture = CaptureReads(source)
     segments = []
     covered = set()
@@ -203,7 +230,9 @@ def probe(source, index, *, anchor_ids=()):
                  for key, values in sorted(copies.items()) if len(values) > 1]
     ranks = {rank for values in copies.values() for rank, _ in values if rank}
     return {"build": snap.build.name, "evidence": "tabelas_candidatas_id_slot_ptr",
-            "stride_candidates": STRIDES, "anchor_ids": [e.id for e in anchors],
+            "stride_candidates": {k: STRIDES[k] for k in kinds},
+            "seed_policy": "automatic_positive_neighbor" if automatic else "explicit",
+            "anchor_ids": [e.id for e in anchors],
             "bytes_scanned": scanned, "seed_count": len(seeds),
             "seed_outcomes": [{"kind": k, "reason": r, "count": n}
                               for (k,r),n in sorted(outcomes.items())],
@@ -216,6 +245,7 @@ def probe(source, index, *, anchor_ids=()):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--anchor", type=int, action="append", default=[])
+    parser.add_argument("--kind", choices=tuple(STRIDES), help="Limitar o formato pesquisado")
     parser.add_argument("--full", action="store_true", help="Mostrar todos os registros")
     args = parser.parse_args()
     from src.fm2008.windows import game
@@ -223,7 +253,7 @@ def main():
         snap = load(mem, version, private, include_nations=True)
         index = build_index(mem, snap)
         date = read_game_date(mem, snap.build.name)
-        result = probe(mem, index, anchor_ids=args.anchor)
+        result = probe(mem, index, anchor_ids=args.anchor, kind=args.kind)
         if read_game_date(mem, snap.build.name) != date:
             raise LoadError("Data do jogo mudou durante a busca")
         result["game_date"] = date.isoformat() if date else None
