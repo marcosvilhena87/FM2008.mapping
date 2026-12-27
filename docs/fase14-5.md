@@ -479,3 +479,35 @@ numéricos, não por texto corrompido. Próximo controle: salvar e
 reiniciar o processo, recarregar a mesma partida/data sem abrir
 ranking FIFA, repetir a captura integral com as mesmas âncoras.
 Manter homologated=false e authoritative_table=null.
+
+### Controle após reinicialização do FM — 08/01/2007
+
+Relatório fifa_apos_recarga.json fornecido após instrução de
+reiniciar o FM, carregar a mesma partida sem abrir a tela FIFA
+nem avançar a data. Build 52395, mesmas nove âncoras, 292921344
+bytes examinados, 16 sementes. Nenhum segmento ID aceito (nove
+sementes rejeitadas por ranking fora da faixa, todas do Brasil
+com rank 1541). PTR: duas sementes aceitas, duas cobertas, três
+curtas/sem variação. Segmentos PTR de passo 24:
+
+| Primeiro | Último | Registros |
+| --- | --- | ---: |
+| 0x19e42200 | 0x19e42428 | 24 |
+| 0x19e42458 | 0x19e42800 | 40 |
+
+Há uma lacuna de um registro em 0x19e42440 com ponteiro não
+resolvido; não se assume seu significado. União de 64 IDs e
+64 ranks positivos, sem conflitos. Comparação com a coleta
+integral anterior (fora da tela): 63 IDs comuns à união antiga,
+63/63 rank e pontos idênticos; restrito a PTR, 62 comuns e
+62/62 iguais. Dois IDs novos em PTR (759 rank 42/660; 129532
+rank 172/50), dos quais somente 129532 é novo na união histórica.
+Quatro IDs PTR antigos ausentes dos segmentos atuais (381,
+376, 769, 770). O resultado comprova reprodução observacional
+parcial de valores e formato PTR em endereços diferentes,
+mas não a persistência de todos os dados ou a fonte autoritativa.
+A ausência de ID aceito sugere possível cache ou outra forma de
+armazenamento, sem provar sua inexistência. Próximo controle:
+abrir a tela FIFA nesta mesma sessão e data e repetir com as
+mesmas âncoras e --full, sem recarregar. Não promover escrita,
+nem alterar homologated=false/authoritative_table=null.
