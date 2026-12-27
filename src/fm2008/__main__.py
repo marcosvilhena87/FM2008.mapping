@@ -1,6 +1,8 @@
 from argparse import ArgumentParser
 import sys
 from .player import PlayerSnapshot
+from .player_capture import CaptureReads
+from .medical import MedicalCounts
 from .staff import StaffSnapshot
 from .league import LeagueSnapshot, STATS
 from .nation import NationFifaSnapshot, NationSnapshot, DEVELOPMENT, EU, IMPORTANCE
@@ -217,6 +219,7 @@ def display_player(
     traits=(),
     index=None,
     move_actions=(),
+    counts=None,
 ):
     display(player.identity)
     info = player.info
@@ -263,7 +266,11 @@ def display_player(
             print("Bits fora da tela preservados:", ", ".join(map(str, moves.hidden_bits)))
             print(f"Conversão do painel original 0x{moves.original_panel_mask():016X}")
     states = {True: "sim", False: "não", None: "indeterminado"}
-    print(f"Lesão {states[player.is_injured]} | Suspensão {states[player.is_banned]}")
+    if counts is not None:
+        print(f"Registros de lesão {counts.injuries} | Registros de suspensão {counts.bans}")
+        print("Disponibilidade para a partida indeterminada")
+    else:
+        print(f"Lesão {states[player.is_injured]} | Suspensão {states[player.is_banned]}")
     if player.detailed:
         attrs = player.attributes
         if attrs is not None:
@@ -614,7 +621,6 @@ def main(argv=None):
                 for row in ranking.rows:
                     print(f"{row.rank:3} | {row.id:9} | {row.name} | {row.points} | {row.variation:+d}")
             if args.nacao is not None or args.selecao is not None:
-                from .player_capture import CaptureReads
                 source = CaptureReads(mem) if args.historico_fifa else mem
                 shot = (NationSnapshot.from_id(source, index, args.nacao)
                         if args.nacao is not None else
@@ -652,7 +658,15 @@ def main(argv=None):
                 print(settings.label("0103"))
                 display_staff(shot, args)
             if args.player is not None:
-                shot = PlayerSnapshot.from_id(mem, index, args.player, detailed=not args.resumido)
+                capture = CaptureReads(mem)
+                shot = PlayerSnapshot.from_id(capture, index, args.player, detailed=not args.resumido)
+                counts = None
+                if shot.player.build == "v8_0_2v1" and not args.resumido:
+                    try:
+                        counts = MedicalCounts._read(capture, index, shot)
+                    except (LoadError, OSError):
+                        pass
+                capture.verify()
                 print(settings.label("0014"))
                 display_player(
                     shot.player,
@@ -666,6 +680,7 @@ def main(argv=None):
                     args.personalidade,
                     index,
                     args.movimento,
+                    counts=counts,
                 )
                 if shot.coach:
                     coach = shot.coach

@@ -4,28 +4,11 @@ import json
 from collections import Counter
 
 from src.fm2008.entities import build_index
-from src.fm2008.loader import LoadError, exact, load, word
+from src.fm2008.loader import LoadError, load
 from src.fm2008.player import PlayerSnapshot
 from src.fm2008.player_capture import CaptureReads
 from src.fm2008.player_info import read_game_date
-from tools.field_probe import _hybrid_probe
-
-
-def check_list(mem, block, offset, count):
-    if count > 127:
-        raise LoadError("contador_assinado_invalido")
-    if not count:
-        return
-    def pointer(addr):
-        ptr = word(mem, addr)
-        if ptr < 65536 or ptr % 4:
-            raise LoadError("ponteiro_invalido")
-        return ptr
-    vector = pointer(block+offset-4)
-    tags = {20: (0x129ACB8, 0x129ACC4), 32: (0x15CAEFC, 0x15CAF08)}
-    for i in range(count):
-        if word(mem, pointer(vector+4*i)) not in tags[offset]:
-            raise LoadError(f"tipo_divergente_{offset}")
+from src.fm2008.medical import check_list, read_counts
 
 
 def sample(source, index, entity, hybrid, verify_lists=False):
@@ -33,26 +16,9 @@ def sample(source, index, entity, hybrid, verify_lists=False):
     if hybrid:
         entity = entity.checked(mem, index)
     shot = PlayerSnapshot.read(mem, index, entity, detailed=hybrid)
-    if hybrid:
-        diagnostic = _hybrid_probe(mem, shot, index.snapshot)
-        if diagnostic["pointer_state"] != "candidato_nao_comprovado":
-            raise LoadError(diagnostic["pointer_state"])
-        block = word(mem, shot.identity.person - 244)
-    else:
-        block = shot.status.block
-    if not block:
-        raise LoadError("bloco_ausente")
-    if block % 4 or not 65536 <= block <= 2**32-33:
-        raise LoadError("bloco_invalido")
-    if (word(mem, block+12), word(mem, block+24)) != (0x015E9848, 0x015E9884):
-        raise LoadError("marcadores_divergentes")
-    row = dict(id=entity.id, name=entity.name)
-    for off in (20, 32):
-        row[f"raw_{off}"] = exact(mem, block+off, 1)[0]
-        if verify_lists:
-            check_list(mem, block, off, row[f"raw_{off}"])
+    injury, ban = read_counts(mem, index, shot, verify_lists)
     mem.verify()
-    return row
+    return dict(id=entity.id, name=entity.name, raw_20=injury, raw_32=ban)
 
 
 def report(mem, index, ids=(), *, all_players=False):

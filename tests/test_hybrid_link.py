@@ -213,3 +213,25 @@ class HybridTests(NationFixture, TestCase):
             self.assertRaises(LoadError, check_list, m, block, off, 2)
             m.put(0x170000, 0)
             self.assertRaises(LoadError, check_list, m, block, off, 1)
+
+    def test_native_counts_read_only(self):
+        from src.fm2008.medical import MedicalCounts
+        from src.fm2008.player import PlayerSnapshot
+        self.m.put(0x30004, 0x50000)
+        self.m.write(BASE+240, "5h", 6000, 5100, 3000, 99, 140)
+        self.m.put(BASE+48, 0x160000)
+        idx = self.capture()
+        for addr, key in ((0x160000, 14), (0xa0000, 11)):
+            self.m.put(addr+12, 0x015e9848, 0x170000, 1, 0x015e9884, 0x180000, 1)
+            self.m.write(addr+20, "B", 1)
+            self.m.write(addr+32, "B", 1)
+            self.m.put(0x170000, 0x190000)
+            self.m.put(0x180000, 0x1a0000)
+            self.m.put(0x190000, 0x129acb8)
+            self.m.put(0x1a0000, 0x15caefc)
+            self.assertEqual(MedicalCounts.from_id(self.m, idx, key), MedicalCounts(1, 1))
+            shot = PlayerSnapshot.from_id(self.m, idx, key)
+            preview = shot.preview_status(injured=False, banned=False)
+            self.assertFalse(preview.status_plan(self.m, idx))
+            self.m.put(0x190000, 0)
+            self.assertRaises(LoadError, MedicalCounts.from_id, self.m, idx, key)

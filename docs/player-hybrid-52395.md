@@ -229,3 +229,34 @@ PLAYER_INJURY (0x129ACB8, 0x129ACC4) ou PLAYER_BAN (0x15CAEFC, 0x15CAF08).
 verified_lists indica o modo solicitado. Casos recusados ficam fora do
 histograma e aparecem em failures ou no próprio híbrido. A tabela de
 pares cobre somente controles comuns. Manter o jogo pausado.
+
+## Varredura integral de 05/03/2007 e consulta
+
+Na execução de 063829c com --all, os 7.217 jogadores comuns indexados
+e os nove híbridos passaram pelos marcadores sem recusas ou entradas
+não mapeadas. Os nove híbridos apresentaram 0/0.
+
+| Entradas de lesão / suspensão | Comuns | IDs para conferência |
+| --- | ---: | --- |
+| 0/0 | 6787 | 20, 21 |
+| 1/0 | 374 | 352, 838 |
+| 0/1 | 53 | 301896, 302074 |
+| 1/1 | 3 | 120517, 736495 |
+
+São 377 entradas de lesão e 56 de suspensão em 430 jogadores distintos.
+As 433 entradas passaram pela validação de tipo. Não houve contagem
+superior a um por lista nem híbrido com lista positiva nesta amostra.
+O total representa objetos indexados, sem contar o slot final do vetor.
+
+Na build 52395, a consulta detalhada por --player exibe as duas contagens
+quando a validação é bem-sucedida. Na API, usar
+`from src.fm2008.medical import MedicalCounts` e
+`MedicalCounts.from_id(mem, index, 120517)`. Os campos injuries e bans
+são quantidades. Falhas de validação ou leitura não equivalem a zero.
+A opção --resumido preserva a consulta anterior. As contagens nativas
+não alimentam PlayerStatus, prévias, clonagem ou planos de escrita.
+
+Próximo controle em jogo na mesma data e partida — conferir 120517 nas
+duas telas, 352 para lesão, 301896 para suspensão e 20 como controle
+sem registros. Registrar a competição e a vigência da suspensão antes
+de inferir disponibilidade. Repetir após a mudança de estado.

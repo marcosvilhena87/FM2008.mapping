@@ -4,85 +4,13 @@ import json
 from dataclasses import asdict
 
 from src.fm2008.club import ClubSnapshot
-from src.fm2008.entities import PROFILES, build_index
-from src.fm2008.loader import LoadError, exact, load, word
+from src.fm2008.entities import build_index
+from src.fm2008.loader import LoadError, exact, load
 from src.fm2008.nation import NationSnapshot
-from src.fm2008.player import LAYOUTS, PlayerSnapshot
+from src.fm2008.player import PlayerSnapshot
 from src.fm2008.player_capture import CaptureReads
-from src.fm2008.player_info import GAME_DATES, read_game_date
-
-
-def _optional(fn):
-    try:
-        return fn()
-    except (LoadError, OSError):
-        return None
-
-
-def _hybrid_probe(mem, shot, snapshot):
-    """P-244 é apenas a hipótese por translação de P-292+48."""
-    p = shot.identity.person
-    addr = _optional(lambda: word(mem, p-244))
-    report = {"offset": -244, "evidence": "hipotese", "pointer_state": "ilegivel",
-              "injury_marker": None, "suspension_marker": None}
-    if addr is None:
-        return report
-    if not addr:
-        report["pointer_state"] = "nulo"
-        return report
-    if addr % 4 or not 0x10000 <= addr <= 2**32-33:
-        report["pointer_state"] = "invalido"
-        return report
-
-    # Não seguir ponteiros que atingem estruturas próprias identificadas.
-    known = [(p-292, 556),
-             (GAME_DATES[snapshot.build.name], 4),
-             (PROFILES[snapshot.build.name][2], 4)]
-    # Inclui descritores e vetores globais já carregados, sem varredura
-    # de regiões arbitrárias nem alegação de propriedade global.
-    for header, vector, count in snapshot.headers:
-        known.append((header, 8))
-        if header != snapshot.build.players:
-            known.append((header-4, 4))
-        known.append((vector, 4*count))
-    for offset, size in ((160, 8), (208, 12)):
-        descriptor = word(mem, p+offset)
-        if descriptor:
-            known.append((descriptor, size))
-    for nation in shot.identity.nations:
-        known.append((nation.ptr, 393))
-    for name in shot.names.pointers:
-        if name:
-            known.append((name, 40))
-            ref = word(mem, name+36)
-            if ref:
-                known.append((ref, 12))
-                text = word(mem, ref+8)
-                if text:
-                    # Janela conservadora de leitura, não tamanho de alocação.
-                    known.append((text, 1024))
-    for component, size in ((shot.skills, 108), (shot.coach, 68),
-                            (shot.player.personality, 36), (shot.player.contract, 84),
-                            (shot.player.loan, 60)):
-        if component and component.pointer:
-            known.append((component.pointer, size))
-    if shot.relations_ptr and shot.player.relations:
-        known.append((shot.relations_ptr, 8*len(shot.player.relations)))
-    if any(addr < base+size and base < addr+33 for base, size in known):
-        report["pointer_state"] = "sobreposicao_conhecida"
-        return report
-
-    layout = LAYOUTS[shot.player.build]
-    report["pointer_state"] = "candidato_nao_comprovado"
-    for name, off, expected in (("injury_marker", 12, layout.injury_tag),
-                                 ("suspension_marker", 24, layout.suspension_tag)):
-        marker = _optional(lambda: word(mem, addr+off))
-        report[name] = {"raw": marker, "matches": None if marker is None else marker == expected}
-        if marker is not None and snapshot.build.name == "v8_0_2v1":
-            native = {12: 0x015E9848, 24: 0x015E9884}[off]
-            report[name]["native_matches"] = marker == native
-    # Não interpretar os bytes +20/+32 como estados, nem fornecer plano.
-    return report
+from src.fm2008.player_info import read_game_date
+from src.fm2008.medical import _hybrid_probe, _optional
 
 
 def probe(source, index, kind, key):
