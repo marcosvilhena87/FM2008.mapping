@@ -754,4 +754,65 @@ reproduz ambos os prazos pelo modelo sem ajuste. Atribuição histórica,
 trocas de clube, lista alternativa e preservação de prazos exigem evidência
 adicional. Dos 377 casos do arquivo, 19 são de inicialização e 358 admitem
 comparação. O arquivo não contém as listas médicas. A integração com
-listas reais ainda depende de nova captura no jogo pausado.
+listas reais foi realizada na coleta descrita abaixo.
+
+### Profissional global e vínculos alternativos na 52395
+
+0x01B1EE0C contém um ponteiro no banco 0x01B1ECD0 + 0x13C.
+0xC547B0 zera o campo em 0xC5521B. Os caminhos em 0xC5C6BE e
+0xC5D0ED chamam 0xCE5AB0 e gravam o resultado em 0xC5C6D1 e
+0xC5D0F6. A alocação também mede 0x13C bytes. O construtor instala
+a vbtable 0x15B0ADC e as tabelas finais 0x15B09CC e 0x15B06E4.
+Os dois Complete Object Locators identificam ACTUAL_NON_PLAYER,
+com deslocamentos 0 e 52. A entrada Person+0x2B0 da tabela virtual
+passa por 0xCE5CB0 e 0xCB26D0 e retorna à base NonPlayer.
+O termo virtual aqui descreve o papel de substituto. A classe concreta
+é distinta de VIRTUAL_PLAYER e o objeto pode estar fora do índice Staff.
+
+O construtor zera CA, PA e ponteiro técnico. Em 0xC5CFCC e 0xC5D904
+o banco chama 0xCE47E0. Este grava 2500, 2500, 1, 80 e 200 nos
+cinco Int16 a partir de +8, substitui +44 por NON_PLAYING_DATA
+(68 bytes, 0x6DB2D0, tabela 0x1510144) e preenche +28 a +67 com 50.
+A chamada virtual +0xE0 grava 3 em +18 via 0xCD4090. O getter
+0xCDB3C0 lê CA 80 e 0xCDB510 pede o atributo 32 escalado, ou seja,
+CoachPhysio 10. O modelo de 0xD07510 fornece fator 80.
+
+Na falta de vencedor local, 0xC62E89 usa esse ponteiro. Há também
+acessos diretos em 0x7D29BD, 0x7D2A99 e 0x7D2B59. O caminho alternativo
+de 0x7CD948 depende de condições temporais e do jogador. A sonda lê
+Person+96 e o primeiro membro da lista Team+164 quando possível.
+Uma equipe atual não comprova elegibilidade na data da decisão.
+Referências anônimas só são reconhecidas por igualdade com o global
+validado. Outras referências sem Staff unívoco ficam sem atribuição.
+
+### Comparação de 05/03/2007
+
+377 episódios, 19 fora do recálculo, 217 compatíveis com o vencedor
+local, três divergentes e 138 sem candidato em 108 clubes. O padrão
+reproduz ambos os prazos em 13/99 no modo 1, 9/25 no modo 2 e 10/14
+no modo 8. Entre 1 e 99, os melhores fatores fixos (92 a 95) cobrem
+73/138 cada. Os intervalos compatíveis requerem no mínimo sete pontos
+pelo algoritmo de escolher a menor extremidade direita e remover os
+intervalos cobertos (66, 70, 76, 79, 86, 93, 99). Isso limita o modelo
+sem ajuste, sem determinar quantos profissionais participaram.
+
+| ID | Clube | Primeiro/final observado | Vencedor atual | Fatores compatíveis |
+| --- | --- | --- | --- | --- |
+| 304130 | 330 | 99/117 | 97/115 | 50–55 |
+| 19010255 | 330 | 89/105 | 86/102 | 50–53 |
+| 8832967 | 326 | 129/152 | 128/151 | 34–37 |
+
+No clube 330 apenas Junio César Chequim (52) reproduz os dois casos.
+No 326 servem Paulo Juarez da Silva e Carlos Poisl (34) ou Luiz
+Crescente (37). Usar a escala do editor em todos os clubes resolve
+um caso mas perde 60 dos 217 antes compatíveis. Verificar contratos,
+mudança de equipe e eventual preservação de prazos antes de atribuir autoria.
+
+    py -3 -m tools.medical_fallback --exe "caminho\fm.exe"
+    py -3 -m tools.medical_fallback --archive lesoes_selecao_2007-03-05.json --departments departamento_2007-03-05.json --live --save alternativas_2007-03-05.json
+
+Sem --live, a comparação usa apenas arquivos com um episódio por jogador.
+Com --live, pausar o mesmo save. A leitura revalida clubes, episódios
+e departamentos dos 141 casos, confronta o global e registra contratos
+atuais dos profissionais dos clubes divergentes. O arquivo de saída
+precisa ser novo. As demais builds continuam fora desta sonda.
