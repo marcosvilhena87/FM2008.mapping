@@ -3,6 +3,7 @@
 from dataclasses import dataclass, fields, replace
 from datetime import date
 from struct import unpack, calcsize
+from typing import Optional
 from .loader import CONTRACT, CONTRACT_LINK, LoadError, exact, word
 from .entities import read_staff_component
 from .player_info import convert, decode_date, encode_date
@@ -76,7 +77,8 @@ class _Terms:
         return replace(self, **changes)
 
     def amounts(self, currency="GBP"):
-        return {k: convert(getattr(self, k), currency) for k in self.money_fields}
+        return {k: convert(v, currency) if v is not None else None
+                for k in self.money_fields for v in (getattr(self, k),)}
 
     def with_amounts(self, currency="GBP", **values):
         if not values.keys() <= set(self.money_fields):
@@ -88,7 +90,8 @@ class _Terms:
     def preview_original_save(self, currency):
         """Reproduz a dupla multiplicação de 279/281 sem alterar a captura."""
         return replace(
-            self, **{k: convert(v, currency) for k, v in self.amounts(currency).items()}
+            self, **{k: convert(v, currency) if v is not None else None
+                     for k, v in self.amounts(currency).items()}
         )
 
     def clubs(self, index):
@@ -103,8 +106,17 @@ class _Terms:
         if cls is LoanContract and word(mem, ptr) != LOAN_TAG:
             return None
         values = {
-            f.name: _field(mem, ptr, f.name) for f in fields(cls) if f.name != "pointer"
+            f.name: _field(mem, ptr, f.name) for f in fields(cls)
+            if f.name not in ("pointer", "goal_bonus")
         }
+        if issubclass(cls, Contract):
+            # RID 365 inicializa +76, mas 356/357 não acessam esse campo.
+            # Mantemos a leitura histórica como candidato, não como
+            # requisito para que o contrato comprovado possa ser consultado.
+            try:
+                values["goal_bonus"] = _field(mem, ptr, "goal_bonus")
+            except (LoadError, OSError):
+                values["goal_bonus"] = None
         if any(_field(mem, ptr, k) != values[k] for k in ("player", "club")) or (
             cls is LoanContract and word(mem, ptr) != LOAN_TAG
         ):
@@ -120,9 +132,14 @@ class Contract(_Terms):
     unhappy: int
     happiness: int
     appearance_bonus: int
-    goal_bonus: int
+    goal_bonus: Optional[int]
     clean_sheet_bonus: int
     money_fields = ("salary", "appearance_bonus", "goal_bonus", "clean_sheet_bonus")
+
+    @property
+    def goal_bonus_evidence(self):
+        """A constante +76 não tem acesso de memória em 356/357."""
+        return "candidato" if self.goal_bonus is not None else "indisponivel"
 
     @classmethod
     def from_staff(cls, mem, index, entity):

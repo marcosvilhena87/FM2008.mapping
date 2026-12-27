@@ -373,8 +373,8 @@ def display_player(
                     unit,
                     "| Presença",
                     amounts["appearance_bonus"],
-                    "| Gol",
-                    amounts["goal_bonus"],
+                    "| Gol (endereço não confirmado)",
+                    amounts["goal_bonus"] if amounts["goal_bonus"] is not None else "indisponível",
                     "| Sem sofrer gol",
                     amounts["clean_sheet_bonus"],
                 )
