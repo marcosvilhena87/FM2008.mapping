@@ -65,5 +65,35 @@ Na primeira coleta histórica foram observados os slots 42, 221, 234, 413,
 541, 2248, 2283, 2336 e 3033. Oito tinham onze vínculos, três deles
 simultâneos com clube e seleção. O slot 541 ficou sem correspondência.
 Os slots e totais podem variar com a partida. Os testes reproduzem nove
-identidades artificiais. A confirmação individual em Windows permanece
-pendente. O diagnóstico não homologa automaticamente nem altera a memória.
+identidades artificiais.
+
+## Validação de identidade em Windows, revisão afabb6b
+
+Transcrição de tools.index_probe, v8_0_2v1 (52395), sem data de jogo
+declarada. Os nove vínculos Player–Person–Staff passaram na mesma
+execução. Cada ocorrência abaixo foi única no respectivo elenco.
+
+| Player | Person | ID | Nome | Clube | Seleção |
+| ---: | ---: | ---: | --- | ---: | ---: |
+| 42 | 52 | 2882 | Dorinel Munteanu | 7540449 | 790 |
+| 221 | 290 | 106015 | Theodore Whitmore | 105993 | — |
+| 235 | 312 | 107009 | Andriy Husin | 130497 | — |
+| 415 | 564 | 200564 | Almir de Souza Fraga | 2108480 | — |
+| 539 | 782 | 304138 | Fábio Luiz Carille Araújo | — | — |
+| 2236 | 3085 | 2000124 | Guillermo Barros Schelotto | 1904 | — |
+| 2271 | 3134 | 2003431 | Mark Beard | 5110769 | — |
+| 2324 | 3198 | 2014799 | Andrey Tikhonov | — | 791 |
+| 3012 | 4492 | 3300188 | Crizan César de Oliveira Júnior | 72000167 | — |
+
+Sete vínculos de clube e dois de seleção em oito pessoas. A ausência
+de elenco não estabelece a situação contratual. Não correlacionar os
+slots antigos e novos pela ordem. Para comparações entre sessões,
+usar o ID e conferir novamente a identidade.
+
+A indexação percorreu os slots 0 a 7225 de um vetor de 7227 entradas.
+7217 jogadores comuns mais 9 híbridos cobrem os 7226 slots percorridos.
+O conteúdo do slot final 7226 não foi informado. Zero falhas de leitura
+de equipes, entradas não mapeadas, referências nacionais sinalizadas
+ou ocorrências em issues. O resultado cobre identidade e presença em
+elenco nesta coleta. Fichas completas, gravação, persistência e demais
+builds não foram homologadas por este teste.
