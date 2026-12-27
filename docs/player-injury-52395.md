@@ -1100,3 +1100,24 @@ encapsulados. O leitor limita a cadeia a 4096 nós, exige cauda e
 sentinela coerentes e rejeita ciclos. A associação de fluxos à sessão
 é responsabilidade do chamador. A extração do contêiner, a leitura
 real dos nós e a persistência após recarga continuam pendentes.
+
+### Validação dos CMT em 08/03/2007
+
+O par pós-recarga em %APPDATA%/Sports Interactive/Football Manager 2008/temporary
+resolve a pendência de leitura dos fluxos temporários. Ambos começam por
+02 01 74 6D 63 2E 01 00 00. Os deslocamentos são relativos ao primeiro byte
+após o prefixo. O índice tem 7953 bytes e os dados 16374. Das 993 chaves,
+901 têm um nó, 86 têm dois e seis têm três. Todos os 1091 nós pertencem
+a exatamente uma cadeia. Há 59 índices de catálogo e 4, 176 e 911 ocorrências
+das origens 0, 1 e 2 respectivamente. Esta fotografia não prova reutilização.
+
+As 81 chaves permaneceram iguais antes e depois. Cada episódio esperado
+aparece exatamente uma vez e na cauda, com catálogo, origem, início e duração
+iguais. As 81 cadeias contêm 96 registros. As demais 912 ficam sem ID
+atribuído. Existe um único par físico pós-recarga, sem comparação binária
+prévia. Não se infere o formato interno do save .fm.
+
+Usar python -m tools.injury_cmt historico_cmt historico_depois.json --save resultado.json
+sobre cópias da mesma partida. PlayerInjuryHistorySnapshot.from_cmt recebe ID,
+chave, bytes do índice e bytes dos dados. A assinatura aceita é a observada
+na 52395. Para fluxos sem cabeçalho continua disponível from_streams.

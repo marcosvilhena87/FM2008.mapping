@@ -22,3 +22,21 @@ class HistoryTests(unittest.TestCase):
                                   (0, 0, NODE.pack(1, 1, 365, 2007, 1, -1))]:
             with self.assertRaises(LoadError):
                 H.from_streams(1, 0, INDEX.pack(first, last), data)
+
+
+class CmtTests(unittest.TestCase):
+    def test_cmt(self):
+        from src.fm2008.injury_history import CMT_HEADER as prefix
+        from tools.injury_cmt import audit
+        idx = prefix + INDEX.pack(0, 0)
+        dt = prefix + NODE.pack(41, 2, 37, 2007, 28, -1)
+        self.assertEqual(H.from_cmt(120517, 0, idx, dt).entries[0].duration_days, 28)
+        capture = dict(build="v8_0_2v1", game_date="2007-03-08", rows=[
+            dict(key=0, player_id=120517, last=41, projected_end="2007-03-07",
+                 expected=dict(catalog_index=41, origin_code=2, start="2007-02-07", duration_days=28))])
+        self.assertEqual(audit(idx, dt, capture)["summary"]["matched_last"], 1)
+        with self.assertRaises(ValueError):
+            audit(idx + INDEX.pack(0, 0), dt, capture)
+        for bad in (dt[1:], dt[:-1]):
+            with self.assertRaises(LoadError):
+                H.from_cmt(120517, 0, idx, bad)

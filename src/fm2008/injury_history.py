@@ -59,6 +59,10 @@ class PlayerInjuryHistorySnapshot:
         """Exige chave do mesmo jogador e fluxos da mesma sessão."""
         if type(player_id) is not int or not 0 <= player_id < 2**32:
             raise LoadError("ID inválido")
+        return cls(player_id, key, cls.read_chain(key, offsets, data))
+
+    @staticmethod
+    def read_chain(key, offsets, data):
         if not isinstance(offsets, bytes) or not isinstance(data, bytes):
             raise LoadError("Use cópias imutáveis dos fluxos")
         if len(offsets) % INDEX.size or len(data) % NODE.size:
@@ -82,4 +86,22 @@ class PlayerInjuryHistorySnapshot:
                 raise LoadError("Cauda divergente")
             rows.append(InjuryHistoryEntry(catalog, origin, start, days))
             pos = nxt
-        return cls(player_id, key, tuple(rows))
+        return tuple(rows)
+
+    @classmethod
+    def from_cmt(cls, player_id, key, id_cmt, dt_cmt):
+        """Chave obtida na mesma partida. Valida a cadeia selecionada."""
+        return cls.from_streams(player_id, key, *cmt_streams(id_cmt, dt_cmt))
+
+
+CMT_HEADER = bytes.fromhex("02 01 74 6d 63 2e 01 00 00")
+
+
+def cmt_streams(id_cmt, dt_cmt):
+    for raw in (id_cmt, dt_cmt):
+        if not isinstance(raw, bytes) or not raw.startswith(CMT_HEADER):
+            raise LoadError("Cabeçalho CMT desconhecido")
+    offsets, data = id_cmt[len(CMT_HEADER):], dt_cmt[len(CMT_HEADER):]
+    if len(offsets) % INDEX.size or len(data) % NODE.size:
+        raise LoadError("CMT truncado")
+    return offsets, data
