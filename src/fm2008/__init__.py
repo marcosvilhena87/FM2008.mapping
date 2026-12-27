@@ -29,7 +29,11 @@ from .session import EditorSession, Visit
 from .batch import BatchPlan, BatchResult, BatchChange, BatchRow, GROUPS as CLONE_GROUPS
 from .settings import Preferences, Language, Settings, ConfigError
 
+from .injury import Injury, PlayerInjurySnapshot
+from .recovery import RecoveryEntry, RecoverySnapshot
+
 __all__ = [
+    "Injury", "PlayerInjurySnapshot", "RecoveryEntry", "RecoverySnapshot",
     "Preferences", "Language", "Settings", "ConfigError",
     "BatchPlan", "BatchResult", "BatchChange", "BatchRow", "CLONE_GROUPS",
     "EditorSession", "Visit",

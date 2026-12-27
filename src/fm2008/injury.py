@@ -211,6 +211,17 @@ class Injury:
     selection: Optional[SelectionFields] = None
 
     @property
+    def injury_index(self):
+        """Índice bruto em +20. 255 representa o sentinela."""
+        return self.raw_20_24[0] if self.raw_20_24[0] < 128 else None
+
+    @property
+    def calendar_state(self):
+        """Posição no calendário, independente da disponibilidade em campo."""
+        days = self.remaining_calendar_days
+        return "antes" if days > 0 else "no_prazo_final" if days == 0 else "apos"
+
+    @property
     def origin_code(self):
         return self.raw_20_24[1]
 

@@ -934,3 +934,90 @@ relativo em milissegundos. O índice inicial não acompanha novas entidades.
 A verificação de leitura não torna a captura atômica. Eventos menores
 que o intervalo podem passar despercebidos. O monitor não intercepta
 chamadas nem identifica qual fator foi consumido no instante da lesão.
+
+## Encerramento por INJURY_MANAGER e RECOVERY (52395)
+
+O inicializador em 0x11FE8A0 passa 0x0191CCE0 a 0x7D5F50.
+O RTTI da tabela 0x15329A0 identifica INJURY_MANAGER. A entrada
+virtual +0x10 leva a 0x7D6020. O receptor filtra 0x47444154
+(GDAT), lê uma palavra via 0xF44CF0 e chama 0x7D2240 em 0x7D605A
+quando o valor é 0x640. Não atribuir horário civil a esse código.
+
+### Agendamento e transferência
+
+0x7CE2A0 cria RECOVERY via 0x7CB3B0. As tabelas +0 e +4 são
+0x152E8AC e 0x152E8A0. O descritor guarda os seguintes campos.
+
+| Offset | Conteúdo |
+| --- | --- |
+| +8 | Data inicial I+96 mais I+16 dias |
+| +16 | Data inicial I+96 mais I+18 dias |
+| +24 | Índice Person, distinto do ID de banco |
+| +28 | Índice da lesão no jogador, copiado de I+20 |
+
+0x53F2C0 copia a data e 0xF49020 soma os dias em 0x7CE348 e
+0x7CE38E. Se a primeira data antecede a final, a entrada vai para
+gestor+28. Caso contrário entra diretamente em gestor+44. Ambas as
+filas têm tabela 0x15328B8 (DEL_STEP_ARRAY de RECOVERY), vetor +4
+e tamanho +8 relativos à fila. 0x7CAC80 e 0x7CAC00 ordenam por marco.
+
+0x7D2240 copia a data de 0x01B1EE10 para comparação. A primeira
+passagem verifica ano/dia em +14/+12. 0x7D235C insere a entrada
+na fila final antes da retirada em lote da inicial, com flag zero
+em 0x7D24AD. 0x7D24D3 reordena a fila final. A segunda passagem
+lê ano/dia em +22/+20. Em 0x7D2540..0x7D256D apenas uma data futura
+interrompe a seleção de entradas. Igualdade já permite processamento.
+0x7D276B retira o intervalo da fila final com flag um. As datas são
+de RECOVERY. Não se deduz remoção imediata ao abrir a tela do dia.
+
+### Retirada da lista e destruição
+
+0x7D25E7 resolve Person por 0xC21650 e a virtual +0x2A4 recupera
+Player. 0x7D263D consulta o índice por 0xCAED40. Se a entrada não
+resolver, o jogo ainda tenta o último índice quando a lista não está
+vazia. A sonda mantém divergências explícitas e não imita esse fallback.
+
+0x7D273B chama 0x7D1840. O caminho copia dados para uma estrutura
+de 28 bytes (tipo, origem, início, duração) antes de chamar 0xCAED10
+em 0x7D1904. O destrutor chamado em 0x7D19E7 é dessa estrutura auxiliar.
+A lesão passa por outra cadeia de chamadas.
+
+1. 0xCAED10 valida Player e passa [Player+48] a 0xD207E0.
+2. O índice assinado precisa estar entre zero e a contagem exclusiva.
+   0xD207FF usa a virtual +12 do DEL_ARRAY em bloco+12 com ambos
+   os indicadores ativos. Tabela 0x15E9848, destino 0x9226D0.
+3. A virtual +52 em 0x9226EE chama 0xF4E8F0. Este despacha a virtual
+   zero com argumento 1 e limpa o slot. Para PLAYER_INJURY primário
+   o alvo é 0x529840, seguido por 0xC89340 e devolução ao alocador
+   0xF56250. A vista secundária passa antes por 0x529830.
+4. 0x922750 desloca ponteiros posteriores e 0x922769 reduz a contagem.
+   0xD20839 regrava I+20. Em 0x7D1940 e 0x7D1990 as duas filas
+   corrigem índices positivos da mesma pessoa maiores ou iguais ao removido.
+
+### Evidência dinâmica e API
+
+Em 05–07/03/2007 saíram 42 episódios (22 com fim em 05 e 20 em 06),
+entraram 35 e os 335 preservados perderam exatamente dois dias restantes.
+Os 18 com fim em 07 ainda estavam presentes. A hipótese de comparação
+estrita baseada somente nas capturas foi revista diante do ramo inclusivo.
+Falta observar a fase GDAT e a data interna nesses registros.
+
+Zinho (3300188), jogador-técnico, tem 1/0 nas listas, tipo 31, 23 dias,
+fim em 28/03. O fator local modelado 85 e o global observado 95 estão fora
+de 90..94. Em 07/03 restam 47 casos fora dos dois modelos, 46 anteriores
+e Zinho. Erick Flores (8832817), tipo 36, referencia Diogo Júnior Pereira
+(19052625, ACTUAL_PLAYER, slot 8516). Em 07/03 o contexto Flamengo x
+Palmeiras tem equipes tipo 18 e lados opostos +52/+56 corroborados pelos
+elencos atuais. A referência não estabelece culpa ou natureza do lance.
+
+A API pública exporta Injury, PlayerInjurySnapshot, RecoveryEntry e
+RecoverySnapshot. Injury.injury_index expõe o índice não negativo.
+calendar_state indica apenas a posição no calendário. RecoverySnapshot.read
+revalida as filas em leitura e separa game_date de manager_date.
+A sonda compara o arquivo da mesma data com a lista viva por pessoa,
+índice, tipo, início e prazos. As filas podem incluir outras pessoas.
+due conta entradas com marco atingido no relógio do gestor. Não é uma
+contagem de remoções nem um diagnóstico de disponibilidade.
+
+    py -3 -m tools.recovery_probe --exe "caminho\fm.exe"
+    py -3 -m tools.recovery_probe --archive lesoes_selecao_2007-03-07.json --save recuperacao_2007-03-07.json
