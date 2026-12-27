@@ -1,6 +1,7 @@
 """País e seleções nacionais. RIDs 504–515, 518–520, 540–541 e 1159–1162."""
 from dataclasses import dataclass, replace
 from typing import Optional
+from struct import unpack
 
 from .club import Stadium, _fields, _name, _preview
 from .entities import PROFILES, read_staff_component
@@ -232,15 +233,36 @@ class NationFifaSnapshot:
     points: int
     previous_rank: Optional[int]
     history_count: int
+    history: Optional[tuple[int, ...]] = None
 
     @property
     def variation(self) -> Optional[int]:
         return None if self.previous_rank is None else self.previous_rank - self.rank
 
     @classmethod
-    def from_id(cls, source, index, nation_id) -> Optional["NationFifaSnapshot"]:
-        """Retorna None para países filtrados pelo produtor da mensagem 0x35."""
-        from struct import unpack
+    def from_team_id(cls, source, index, team_id, *, full_history=False):
+        """Segue apenas seleções nacionais e revalida o vínculo ao concluir."""
+        mem = CaptureReads(source)
+        team = _by_id(index, team_id, "equipe")
+        snap = index.snapshot
+        if (not snap or snap.build.name != "v8_0_2v1" or not snap.teams_vector
+                or not 0 <= team.slot < len(snap.teams)
+                or snap.teams[team.slot] != team.ptr
+                or word(mem, snap.teams_vector + 4*team.slot) != team.ptr
+                or word(mem, team.ptr) != PROFILES[snap.build.name][1]
+                or word(mem, team.ptr + 20) != team_id
+                or word(mem, team.ptr + 56) != team.owner):
+            raise LoadError("Seleção FIFA ou vínculo nacional inválido")
+        country = _unique(index.resolve(team.owner, "nacao"), "País")
+        if _by_id(index, country.id, "nacao").ptr != team.owner:
+            raise LoadError("Identidade nacional ambígua")
+        result = cls.from_id(mem, index, country.id, full_history=full_history)
+        mem.verify()
+        return result
+
+    @classmethod
+    def from_id(cls, source, index, nation_id, *, full_history=False) -> Optional["NationFifaSnapshot"]:
+        """None para país filtrado. Histórico opcional do mais antigo ao recente."""
         snap = index.snapshot
         if not snap or snap.build.name != "v8_0_2v1":
             raise LoadError("Leitura direta FIFA disponível apenas na build 52395")
@@ -262,12 +284,19 @@ class NationFifaSnapshot:
                 or tag != 0x152488c or count > 24 or start >= 24):
             raise LoadError("Campos FIFA ou histórico incompatíveis")
         previous = None
+        history = () if full_history else None
         if count:
             if not 65536 <= data <= 2**32-48 or data % 2:
                 raise LoadError("Vetor histórico FIFA inválido")
-            offset = 2 * ((start + count - 1) % 24)
-            previous, = unpack("<H", exact(mem, data + offset, 2))
-            if not 1 <= previous <= len(snap.nations):
+            if data < p+393 and p < data+48:
+                raise LoadError("Histórico sobreposto ao país")
+            first = 0 if full_history else count - 1
+            values = tuple(unpack("<H", exact(mem, data + 2*((start+i) % 24), 2))[0]
+                           for i in range(first, count))
+            previous = values[-1]
+            if full_history:
+                history = values
+            if any(not 1 <= value <= len(snap.nations) for value in values):
                 raise LoadError("Posição histórica inválida")
         mem.verify()
-        return cls(nation_id, rank, points, previous, count)
+        return cls(nation_id, rank, points, previous, count, history)
