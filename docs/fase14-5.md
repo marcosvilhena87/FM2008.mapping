@@ -856,3 +856,20 @@ Próximos controles: captura da UI de fevereiro com posições,
 pontos e variações; saída da tela e reabertura sem avançar data
 para confirmar comportamento da CLI. Sem escrita, sem promoção
 automática de campos em Nation, sem extrapolação às outras builds.
+
+### Controle real de retirada e reabertura da tela
+
+Retorno do operador na mesma carreira, 05/02/2007, build 52395:
+fora de Rankings Mundiais a CLI falha de forma controlada
+("Ranking FIFA indisponível ou inválido"); após reabrir, sem
+avançar a data, volta a apresentar as 208 posições, de Brasil
+(1648, +0) a Timor Leste (0, +0), incluindo as alterações de
+fevereiro (Guiné 29/810/-7, Níger 147/113/+22).
+Os mesmos nove jogadores não mapeados são reportados em ambas as
+execuções. Confirma comportamento de recusa e recuperação da CLI,
+sem alteração no código, não demonstra que toda informação FIFA
+desaparece da memória. A estrutura de registros ID/slot observada
+em janeiro merece investigação separada, com âncoras exatas de
+fevereiro, fora e dentro da tela. A autoridade dos dados e a
+escrita continuam não comprovadas; confronto visual ainda pendente.
+CI 52140403071 aprovado para 9bee0d3.
