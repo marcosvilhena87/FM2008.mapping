@@ -156,14 +156,19 @@ verifica os campos acessados, sem garantia de atomicidade.
 
 Em 05/03/2007 na build 52395 a sonda dab4ad4 encontrou duas entradas
 por país. A mais recente coincidiu com 05/02 nos 208 casos, e o painel
-coincidiu em posição, pontos e variação. A volta completa do vetor e a consulta por ID de seleção ainda
-aguardam validação em jogo.
+coincidiu em posição, pontos e variação. A volta completa do vetor ainda aguarda validação em jogo.
 
 Na execução Windows de b65b7c2 com --nacao 1651 --historico-fifa,
 o Brasil retornou posição 1, 1648 pontos, variação zero e histórico
 [1, 1]. A saída não informa a data. A primeira posição é compatível com
 a referência brasileira de janeiro, sem atribuição automática de mês.
 O índice registrou nove entradas de jogador não mapeadas. As equipes
-1651 e 1394633609 exibiram 26 nomes cada. O teste por seleção deve usar
-1394633609 para distinguir a equipe do país, pois a principal tem ID 1651.
+1651 e 1394633609 exibiram 26 nomes cada.
+
+Na execução Windows de 50e98b6 (52395), --selecao 1394633609 --historico-fifa
+marcou apenas a equipe tipo 18 como selecionada (26 vagas) e resolveu
+Brasil 1651, reputação 9550. Posição 1, 1648 pontos, variação zero e
+histórico [1, 1] coincidiram com a consulta direta. Os IDs distintos
+permitem verificar o vínculo sem a coincidência de IDs da equipe principal.
+As nove entradas de jogador não mapeadas permanecem pendentes.
 Nenhuma gravação foi habilitada.
