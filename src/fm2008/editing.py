@@ -8,7 +8,7 @@ from typing import Optional
 
 from .loader import LoadError, exact, identify
 from .panels import resolve
-from .memory_integrity import WriteSpan, audit_ownership, verify_write
+from .memory_integrity import WriteSpan, audit_ownership, verify_captured, verify_write
 from .player_capture import CaptureReads
 
 
@@ -126,6 +126,7 @@ class EditSession:
             if not changes:
                 raise ValueError("Nenhuma mudança efetiva")
             self._owners(view, changes)
+            verify_captured(self._source, blocks)
             plan = EditPlan(self._snapshot.build.name, panel, key, slot, view.identity, tuple(changes))
             self._pending = plan, view.base, blocks
             return plan
@@ -150,6 +151,9 @@ class EditSession:
         if view.base != base or view.identity != plan.identity or blocks != expected:
             raise LoadError("A identidade ou os dados da captura mudaram")
         self._owners(view, plan.changes)
+        # A varredura de todos os objetos pode ser demorada. Não autorizar
+        # com base em identidade/vínculos locais observados antes dela.
+        verify_captured(self._source, expected)
         return view
 
     def save(self, plan):

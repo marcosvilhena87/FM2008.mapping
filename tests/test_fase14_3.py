@@ -8,6 +8,7 @@ from test_club import C, D, F
 from test_player import CASES
 from src.fm2008 import CLONE_GROUPS
 from src.fm2008.loader import LoadError, word
+from src.fm2008.entities import build_index
 from src.fm2008.memory_integrity import WriteSpan, audit_ownership
 from src.fm2008.player import LAYOUTS
 
@@ -131,4 +132,100 @@ class MemoryIntegrityTests(TestCase):
             for spans in bad:
                 with self.subTest(build=case[1], spans=spans), self.assertRaises(LoadError):
                     audit_ownership(f.mem, f.index.snapshot, spans)
+            self.assertFalse(f.calls)
+
+
+    def test_identity_changed_during_individual_ownership(self):
+        for case in CASES:
+            for stage in ("prepare", "save"):
+                f = test_editing.EditingTests()
+                f.prepare(case)
+                plan = (f.session.prepare("clube", 77, morale=18)
+                        if stage == "save" else None)
+
+                def redirect(*args):
+                    audit_ownership(*args)
+                    # Identidade muda depois da releitura global, sem
+                    # alterar o valor do campo que seria gravado.
+                    f.mem.put(C+20, 78)
+
+                with self.subTest(build=case[1], stage=stage), patch(
+                        "src.fm2008.editing.audit_ownership", side_effect=redirect):
+                    if stage == "prepare":
+                        with self.assertRaisesRegex(LoadError, "captura"):
+                            f.session.prepare("clube", 77, morale=18)
+                    else:
+                        result = f.session.save(plan)
+                        self.assertFalse(result.ok)
+                        self.assertIsNone(result.attempted)
+                        self.assertIn("captura", result.error)
+                self.assertFalse(f.calls)
+
+    def test_donor_changed_during_batch_ownership(self):
+        f = test_batch.BatchTests()
+        for s in f.builds():
+            f.center(s, (1,))
+
+            def redirect(*args):
+                audit_ownership(*args)
+                f.m.write(test_batch.A+28, "h", 77)
+
+            with patch("src.fm2008.batch.audit_ownership", side_effect=redirect):
+                with self.assertRaisesRegex(LoadError, "captura"):
+                    s.prepare_clone(exclude=set(CLONE_GROUPS)-{"height"})
+            self.assertFalse(f.calls)
+
+    def test_descriptor_tag_changed(self):
+        for case in CASES:
+            f = test_editing.EditingTests()
+            f.prepare(case)
+            plan = f.session.prepare("clube", 77, morale=18)
+            desc = next(h for h, ptr, _ in f.index.snapshot.headers
+                        if ptr == f.index.snapshot.teams_vector)
+            f.mem.put(desc-4, 0)
+            result = f.session.save(plan)
+            self.assertFalse(result.ok)
+            self.assertIn("descritor global", result.error)
+            self.assertFalse(f.calls)
+
+    def test_unmapped_person_type_word_protected(self):
+        for case in CASES:
+            f = test_editing.EditingTests()
+            f.prepare(case)
+            f.mem.put(f.index.snapshot.persons_vector+8, C+232)
+            f.index = build_index(f.mem, f.mem.snapshot())
+            f.session = f.open()
+            with self.assertRaisesRegex(LoadError, "tipo de pessoa não mapeada"):
+                f.session.prepare("clube", 77, morale=18)
+            self.assertFalse(f.calls)
+
+    def test_shared_name_reads_deduplicated_and_revalidated(self):
+        for case in CASES:
+            f = test_editing.EditingTests()
+            f.prepare(case)
+            mem = f.mem
+            name = word(mem, 0x50000+236+44)
+            ref = word(mem, name+36)
+            for person in (0x51000+236, 0x40000, 0x42000, 0x43000):
+                mem.put(person+44, name)
+            spans = (WriteSpan(C+232, 2, C, "clube"),)
+            with patch.object(mem, "read", wraps=mem.read) as reader:
+                audit_ownership(mem, f.index.snapshot, spans)
+                self.assertEqual(sum(call.args == (name+36, 4) for call in reader.call_args_list), 2)
+                self.assertEqual(sum(call.args == (ref+8, 4) for call in reader.call_args_list), 2)
+
+            read = mem.read
+            visits = 0
+
+            def mutate(address, size):
+                nonlocal visits
+                if (address, size) == (name+36, 4):
+                    visits += 1
+                    if visits == 2:
+                        mem.put(name+36, 0)
+                return read(address, size)
+
+            with patch.object(mem, "read", side_effect=mutate):
+                with self.assertRaises(LoadError):
+                    audit_ownership(mem, f.index.snapshot, spans)
             self.assertFalse(f.calls)

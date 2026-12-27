@@ -26,6 +26,13 @@ def _valid_span(address, size):
         raise LoadError("Intervalo de memória inválido")
 
 
+def verify_captured(source, blocks):
+    """Releitura dos dados locais após a varredura global de propriedade."""
+    for (address, size), raw in reversed(blocks.items()):
+        if exact(source, address, size) != raw:
+            raise LoadError("Dados da captura mudaram")
+
+
 def verify_write(source, writer, address, old, new):
     """Verifica o byte esperado e a releitura, sem retentar uma escrita incerta."""
     _valid_span(address, len(new))
@@ -69,10 +76,17 @@ def audit_ownership(source, snapshot, spans):
             covered.add(addr)
 
     snapshot.validate(mem)
-    for header, _, _ in snapshot.headers:
+    tags = ((snapshot.teams_vector, snapshot.build.teams[1]),
+            (snapshot.leagues_vector, snapshot.build.leagues[1]),
+            (snapshot.persons_vector, snapshot.build.persons[1]),
+            (snapshot.nations_vector, snapshot.build.leagues[1]+420))
+    for header, vector, _ in snapshot.headers:
         check(header, 8, kind="descritor global")
         if header != snapshot.build.players:
             check(header-4, 4, kind="tipo de descritor global")
+            expected = [tag for ptr, tag in tags if ptr == vector]
+            if len(expected) != 1 or word(mem, header-4) != expected[0]:
+                raise LoadError("Tipo de descritor global mudou ou é ambíguo")
     check(GAME_DATES[snapshot.build.name], 4, kind="data da partida")
     check(PROFILES[snapshot.build.name][2], 4, kind="entidade atual")
     for label in ("players", "persons", "teams", "leagues", "nations"):
@@ -87,8 +101,11 @@ def audit_ownership(source, snapshot, spans):
     nations = set(snapshot.nations[:-1])
     clubs = set()
 
+    seen_refs, seen_names = set(), set()
+
     def text_ref(ref):
-        if ref:
+        if ref and ref not in seen_refs:
+            seen_refs.add(ref)
             check(ref, 12, kind="referência de nome")
             addr = word(mem, ref + 8)
             i = bisect_left(addresses, addr)
@@ -99,7 +116,8 @@ def audit_ownership(source, snapshot, spans):
     def names(person):
         for off in (44, 48, 52):
             ptr = word(mem, person + off)
-            if ptr:
+            if ptr and ptr not in seen_names:
+                seen_names.add(ptr)
                 check(ptr, 40, kind="nome")
                 text_ref(word(mem, ptr + 36))
 
@@ -131,9 +149,17 @@ def audit_ownership(source, snapshot, spans):
         contracts(word(mem, p+CONTRACT_LINK), p, loan=True)
         relations(p+236)
 
-    indices = tuple(i for i, p in enumerate(snapshot.persons[:-1])
-                    if p and word(mem, p) in snapshot.build.staff_types)
-    if indices != snapshot.staff_indices:
+    indices = []
+    for i, p in enumerate(snapshot.persons[:-1]):
+        if p:
+            tag = word(mem, p)
+            if tag in snapshot.build.staff_types:
+                indices.append(i)
+            else:
+                # A palavra de tipo foi observada mesmo quando o restante
+                # da pessoa não tem layout comprovado.
+                check(p, 4, kind="tipo de pessoa não mapeada")
+    if tuple(indices) != snapshot.staff_indices:
         raise LoadError("Tipo de comissão mudou")
     roles = ("tecnico", "jogador-tecnico", "treinador-humano")
     for i in indices:

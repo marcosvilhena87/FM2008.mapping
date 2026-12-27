@@ -110,3 +110,57 @@ jogo, tempo de conferência por campo/lote, bytes antes/depois, ausência
 de alterações vizinhas, prefixo confirmado em falha, recibo e estado
 após reabrir; classificar resultados separadamente de CI e simulação.
 Nenhuma das 236 combinações recebeu homologação em jogo real nesta fase.
+
+## 5. Auditoria final do PR #16
+
+A revisão encontrou uma janela evitável de inconsistência: o painel
+individual capturava identidade e vínculos, fazia a varredura global de
+propriedade e, antes de escrever, conferia apenas o valor do campo.
+Uma alteração de ID durante essa varredura podia deixar a autorização
+local desatualizada, mesmo sem alterar o valor a escrever. Agora a
+captura local inteira é relida depois da auditoria global, tanto ao
+preparar quanto ao confirmar/restaurar. A preparação de lotes também
+relê as capturas de origem e destinos ao fim da auditoria; a primeira
+iteração da gravação usa a conferência já feita imediatamente antes,
+sem repetir a mesma leitura local. Não há alteração da política de
+prefixo confirmado, recibos ou restauração.
+
+Os tipos dos descritores globais são agora comparados aos tags da build
+já utilizados pelo carregador, além de preservar os bytes dos cabeçalhos
+e vetores. A palavra de tipo lida em pessoas de layout não reconhecido
+também é protegida (4 bytes apenas); isso não infere a extensão de tais
+objetos. Permanecem fora da garantia as estruturas desconhecidas e as
+relações indiretas não percorridas pela auditoria.
+
+### Desempenho e proteção de nomes compartilhados
+
+Objetos e referências de nome idênticos são processados uma vez por
+varredura (os ponteiros de cada pessoa continuam sendo lidos). A
+releitura final de CaptureReads continua verificando os objetos e
+referências observados; não se usa cache entre varreduras ou escritas.
+O teste altera uma referência na segunda leitura e confirma o bloqueio.
+
+Microbenchmark local, fixture de edição das quatro builds, cinco pessoas
+compartilhando três objetos de nome, conferência de dois bytes de moral
+do clube, 200 repetições por build: 284 chamadas a read antes e 267
+depois (−17, aproximadamente −6,0%), incluindo as novas verificações de
+tipo. Tempo médio observado por varredura (ms, apenas memória sintética):
+44497: 0,241 → 0,216; 48774: 0,243 → 0,212; 52395: 0,242 → 0,216;
+52512: 0,258 → 0,213. Valores de tempo indicativos, não extrapoláveis
+para Windows com processo real, nem para partidas grandes. A releitura
+local adicional aumenta a segurança; o custo de ponta a ponta em
+partida real permanece desconhecido.
+
+Cinco regressões adicionais, cada uma nas quatro builds: mudança de
+identidade durante a auditoria individual (preparação e gravação),
+mutação da origem durante a preparação de lote, alteração do tag de
+descritor, sobreposição com palavra de tipo desconhecida e compartilhamento
+de nomes com deduplicação e releitura obrigatória. Nenhuma alteração
+de campos editáveis ou classificação dos 59 registros. A proteção
+continua otimista, sem exclusão de concorrência entre a última releitura
+e o gravador; nenhum cenário real foi homologado.
+
+Resultado local da auditoria com o EXE original: 368 testes coletados,
+365 aprovados, 3 ignorados por exigirem Windows, zero falhas.
+Validação estática: 59 funcionalidades (15 consulta, 33 prévia, 11
+parcial), 316 RIDs, 1375 corpos CIL, 199 candidatos e 262 chamadas de escrita.

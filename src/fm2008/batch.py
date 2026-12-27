@@ -6,7 +6,7 @@ from typing import Optional
 
 from .editing import _patched, _unique_object
 from .loader import CONTRACT, LoadError, exact
-from .memory_integrity import WriteSpan, audit_ownership, verify_write
+from .memory_integrity import WriteSpan, audit_ownership, verify_captured, verify_write
 from .panels import ATTRIBUTES_RAW, POSITIONS_RAW
 from .player import PlayerSnapshot
 from .player_capture import CaptureReads
@@ -229,6 +229,7 @@ def compile_batch(editor, action, *, source=None, targets=(), excluded=(), extra
         used.update(span)
     mem.verify()
     _owners(editor._source, snapshot, patches, shots)
+    verify_captured(editor._source, mem.blocks)
     plan = BatchPlan(snapshot.build.name, action, source.id if source else None, tuple(rows),
                      tuple(p.change for p in patches), excluded, team.id if team else None, extra)
     return plan, tuple(patches), mem.blocks, shots
@@ -238,13 +239,7 @@ def _check(editor, blocks, patches, shots):
     if editor._closed or editor._index.snapshot is not editor._snapshot:
         raise LoadError("Sessão expirada")
     _owners(editor._source, editor._snapshot, patches, shots)
-    _verify(editor._source, blocks)
-
-
-def _verify(source, blocks):
-    for (addr, size), raw in blocks.items():
-        if exact(source, addr, size) != raw:
-            raise LoadError("Dados do lote mudaram")
+    verify_captured(editor._source, blocks)
 
 
 def apply_batch(editor, plan):
@@ -258,13 +253,13 @@ def apply_batch(editor, plan):
         _check(editor, blocks, patches, shots)
         for i, patch in enumerate(patches):
             if i:
-                _owners(editor._source, editor._snapshot, patches, shots)
-            _verify(editor._source, blocks)
+                _check(editor, blocks, patches, shots)
+            # A primeira iteração já passou por _check acima.
             attempted = patch.change
             editor._undo = None
             verify_write(editor._source, editor._writer, patch.address, patch.old, patch.new)
             updated = _patched(blocks, patch.address, patch.new)
-            _verify(editor._source, updated)
+            verify_captured(editor._source, updated)
             blocks = updated
             confirmed.append(attempted)
             attempted = None
