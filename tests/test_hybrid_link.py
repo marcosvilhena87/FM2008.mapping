@@ -17,6 +17,7 @@ class HybridTests(NationFixture, TestCase):
         self.prepare(CASES[2])
         self.m.put(0x30000, BASE)
         self.m.put(BASE, 0x15ea0d4, 0x15ea338)
+        self.m.put(BASE+48, 0)
         self.m.put(BASE+232, 0x15e9fc4, 0x15ea32c)
         self.m.put(BASE+328, 0x15e9c64, 0x15ea324)
         self.m.put(SQUAD, BASE)
@@ -133,3 +134,45 @@ class HybridTests(NationFixture, TestCase):
         self.assertEqual(result["hybrids"][0]["shared_differences"], [])
         self.m.put(BASE+232, 0)
         self.assertEqual(report(self.m, self.index)["errors"], 1)
+
+    def test_short_and_unbound(self):
+        entity = self.index.hybrid_players[BASE].staff
+        self.m.put(BASE+232, 0)
+        for idx in (self.index, self.capture()):
+            staff = idx.at("comissao", entity.slot)
+            self.assertRaises(LoadError, Player.read, self.m, idx, staff, detailed=False)
+
+    def test_read_only(self):
+        from src.fm2008.panels import resolve
+        from src.fm2008.batch import compile_batch
+        from types import SimpleNamespace
+        self.m.write(BASE+240, "5h", 6000, 5100, 3000, 99, 140)
+        for panel in ("jogador", "posicoes", "atributos", "comissao"):
+            with self.assertRaisesRegex(LoadError, "somente para leitura"):
+                resolve(self.m, self.index, panel, 14, None)
+        self.m.put(0x30004, 0x50000)
+        self.index = self.capture()
+        editor = SimpleNamespace(_source=self.m, _index=self.index, _snapshot=self.index.snapshot)
+        hybrid = self.index.hybrid_players[BASE].staff
+        normal = self.index.at("jogador", 1)
+        for donor, target in ((hybrid, normal), (normal, hybrid)):
+            with self.assertRaisesRegex(LoadError, "Jogador inválido"):
+                compile_batch(editor, "clone", source=donor, targets=(target,))
+
+    def test_candidate_only(self):
+        from tools.hybrid_career_probe import report
+        self.m.write(BASE+240, "5h", 6000, 5100, 3000, 99, 140)
+        for ptr, state in ((0, "nulo"), (BASE+520, "sobreposicao_conhecida"),
+                           (BASE+1, "invalido"), (0x160000, "candidato_nao_comprovado")):
+            self.m.put(BASE+48, ptr)
+            self.m.put(0x16000c, 0x015e9848)
+            self.m.put(0x160018, 0x015e9884)
+            data = report(self.m, self.index)
+            self.assertEqual(data["distinct_home_current"], 1, data)
+            row = data["hybrids"][0]
+            self.assertEqual(row["loan"], "indeterminado")
+            candidate = row["medical_candidate"]
+            self.assertEqual(candidate["pointer_state"], state)
+        for key in ("injury_marker", "suspension_marker"):
+            self.assertTrue(candidate[key]["native_matches"])
+            self.assertFalse(candidate[key]["matches"])

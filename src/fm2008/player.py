@@ -9,6 +9,7 @@ from .personality import PERSONALITY, Personality
 from typing import Optional
 
 from .contracts import Contract, LoanContract, LoanEvidence, read_contracts, read_contracts_diagnostic
+from .hybrid import validate_identity
 from .loader import LoadError, word
 from .player_status import PlayerStatus
 from .search import Entity, Index
@@ -125,6 +126,8 @@ class Player:
         if not hybrid and entity.kind != "jogador":
             raise LoadError("Esta entidade não é jogador")
         p = entity.ptr
+        if hybrid:
+            validate_identity(mem, index, entity)
         person = p if hybrid else p + 236
         build = snapshot.build
         layout = LAYOUTS[build.name]

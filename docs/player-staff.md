@@ -49,6 +49,11 @@ em IL_0029–002C. O auxiliar 1179 usa P−8 no ramo do técnico comum.
 O tipo 2 possui outro layout. Para o jogador híbrido, P−292 é uma origem
 de cálculo esportiva. Aplicá-la a todos os campos deslocaria a identidade.
 
+> A tabela registra o layout original do editor. Para o híbrido vinculado
+> na [build 52395](player-hybrid-52395.md), a leitura técnica usa P−52,
+> P−50, P−48, P−46 e P−44 para reputações local, atual, mundial, CA e PA.
+> A ordem local/atual ainda requer uma amostra com valores distintos.
+
 | Campo Int16 relativo a P | Jogador, RIDs 715/716 | Comissão, RID 1232 |
 | --- | ---: | ---: |
 | Reputação local | −278 | −44 |

@@ -68,3 +68,22 @@ def bind(source, index, pending):
 def roster_identity(mem, index, ptr):
     link = index.hybrid_players.get(ptr)
     return link.checked(mem, index) if link else None
+
+
+def linked_base(index, entity):
+    """Inclui bases presentes que falharam na vinculação."""
+    s = index.snapshot
+    if s.build.name == "v8_0_2v1" and entity.role == "jogador-tecnico":
+        base = entity.ptr - 292
+        if base in index.hybrid_players or base in s.players:
+            return base
+    return None
+
+
+def validate_identity(mem, index, entity):
+    base = linked_base(index, entity)
+    if base is not None:
+        link = index.hybrid_players.get(base)
+        if link is None or link.staff is not entity or link.base != base:
+            raise LoadError("Base híbrida sem vínculo validado")
+        link.checked(mem, index)

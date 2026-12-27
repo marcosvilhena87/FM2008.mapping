@@ -30,12 +30,12 @@ def _hybrid_probe(mem, shot, snapshot):
     if not addr:
         report["pointer_state"] = "nulo"
         return report
-    if not 0x10000 <= addr <= 2**32-33:
+    if addr % 4 or not 0x10000 <= addr <= 2**32-33:
         report["pointer_state"] = "invalido"
         return report
 
     # Não seguir ponteiros que atingem estruturas próprias identificadas.
-    known = [(p-292, 504),
+    known = [(p-292, 556),
              (GAME_DATES[snapshot.build.name], 4),
              (PROFILES[snapshot.build.name][2], 4)]
     # Inclui descritores e vetores globais já carregados, sem varredura
@@ -50,7 +50,7 @@ def _hybrid_probe(mem, shot, snapshot):
         if descriptor:
             known.append((descriptor, size))
     for nation in shot.identity.nations:
-        known.append((nation.ptr, 270))
+        known.append((nation.ptr, 393))
     for name in shot.names.pointers:
         if name:
             known.append((name, 40))
@@ -78,6 +78,9 @@ def _hybrid_probe(mem, shot, snapshot):
                                  ("suspension_marker", 24, layout.suspension_tag)):
         marker = _optional(lambda: word(mem, addr+off))
         report[name] = {"raw": marker, "matches": None if marker is None else marker == expected}
+        if snapshot.build.name == "v8_0_2v1":
+            native = {12: 0x015E9848, 24: 0x015E9884}[off]
+            report[name]["native_matches"] = None if marker is None else marker == native
     # Não interpretar os bytes +20/+32 como estados, nem fornecer plano.
     return report
 

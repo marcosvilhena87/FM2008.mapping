@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from .club import CLUB, TEAM, FINANCES, ClubSnapshot
 from .coach import OFFSETS, SCALED
 from .league import STATS, LeagueSnapshot
+from .hybrid import linked_base
 from .loader import LoadError
 from .nation import INDICATORS, NationSnapshot
 from .player import PlayerSnapshot
@@ -82,6 +83,8 @@ def resolve(mem, index, panel, key, slot):
         return Panel(identity(c.club), c.finances.ptr, BUDGET, c.finances, c.club.ptr, "financas")
     if panel == "comissao":
         s = StaffSnapshot.from_id(mem, index, key)
+        if linked_base(index, s.identity) is not None:
+            raise LoadError("Híbrido vinculado disponível somente para leitura")
         attrs = s.career.attributes
         if attrs is None:
             raise LoadError("Bloco técnico ausente")
@@ -89,6 +92,8 @@ def resolve(mem, index, panel, key, slot):
                      {k: attrs[k] for k in COACH_RAW}, s.identity.ptr, "atributos técnicos")
     if panel in ("jogador", "posicoes", "atributos"):
         shot = PlayerSnapshot.from_id(mem, index, key)
+        if linked_base(index, shot.player.identity) is not None:
+            raise LoadError("Híbrido vinculado disponível somente para leitura")
         tag = identity(shot.player.identity)
         if panel == "jogador":
             return Panel(tag, shot.identity.sports, SPORT, shot.player.info, shot.player.identity.ptr, "")

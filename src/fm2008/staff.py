@@ -8,6 +8,7 @@ from typing import Optional
 from .coach import CoachCareer
 from .contracts import Contract, read_contracts
 from .entities import read_staff_component
+from .hybrid import validate_identity
 from .loader import LoadError, exact, word
 from .personality import Personality, validated
 from .player import LAYOUTS
@@ -83,6 +84,7 @@ class StaffSnapshot:
 
         def capture(mem, p):
             build = index.snapshot.build.name
+            validate_identity(mem, index, entity)
             game_date = read_game_date(mem, build)
             if word(mem, p+80) != entity.nation:
                 raise LoadError("Nacionalidade da comissão alterada")

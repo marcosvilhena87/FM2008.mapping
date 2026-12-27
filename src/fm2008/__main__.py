@@ -327,7 +327,7 @@ def display_player(
             "Contrato",
             states[player.contract is not None],
             "| Empréstimo",
-            states[player.loan is not None],
+            "indeterminado" if player.identity.role == "jogador-tecnico" else states[player.loan is not None],
             "| Relações",
             len(player.relations),
         )

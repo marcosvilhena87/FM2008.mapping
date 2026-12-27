@@ -141,3 +141,38 @@ StaffSnapshot.career. Personalidade, contrato e relações coincidiram por
 identidade entre as APIs. As reputações local e atual são iguais nos nove
 casos, portanto esta amostra não distingue a ordem desses dois campos.
 Os resultados cobrem leitura de híbridos vinculados nesta partida.
+
+## Auditoria de leitura e plano de trabalho
+
+- [x] Revalidar assinatura e identidade nas consultas Player, inclusive resumidas, e Staff quando a base consta do vetor Player da 52395. Uma base recusada na indexação permanece bloqueada. A leitura histórica de Staff sem base no vetor continua separada.
+- [x] Recusar os quatro painéis de edição para híbridos vinculados e testar a exclusão como origem e destino da clonagem. Preservar as prévias locais.
+- [x] Mostrar empréstimo indeterminado. A consulta Staff resolve o contrato principal. A ausência de um objeto de empréstimo na API não comprova ausência no jogo.
+- [ ] Repetir no Windows a coleta abaixo na mesma partida, depois de recarregar e em outra data. Conferir IDs, erros, divergências e vínculos. Registrar casos sem clube separadamente. Um ponteiro diferente de B e P exige inspeção antes de inferir titularidade.
+- [ ] Comparar reputações com uma fonte independente quando distinct_home_current for positivo. Em 0xCE380C–0xCE382F há escala por 50 nos três campos. Em 0xCE3A4F–0xCE3A71 existe cópia entre os dois primeiros.
+- [ ] Verificar lesão e suspensão com controles positivos e negativos separados. Investigar empréstimo com caso conhecido. Repetir a identificação nativa nas demais builds antes de estender a leitura.
+
+### Diagnóstico médico experimental
+
+Na imagem acima, 0xD2130A e 0xD21317 instalam em +12 e +24 as vftables
+0x015E9848 e 0x015E9884. O RTTI identifica DEL_ARRAY de ponteiros para
+PLAYER_INJURY e PLAYER_BAN. Os marcadores legados 0x015E9858 e 0x015E9894
+ficam 16 bytes adiante. Esta diferença é específica dessas duas comparações.
+O relatório distingue matches (legado) de native_matches (RTTI).
+O vínculo da estrutura com B+48 (P−244) ainda é uma hipótese. Mesmo com
+ambas as tabelas presentes, a coleta não interpreta +20 ou +32 como flags
+nem autoriza operações médicas. Um candidato nulo ou ilegível é inconclusivo.
+
+Com o jogo pausado, executar na raiz do projeto no PowerShell.
+
+```powershell
+py -3 -m tools.index_probe
+py -3 -m tools.hybrid_career_probe
+py -3 -m src.fm2008 --player 2882
+py -3 -m src.fm2008 --staff 2882
+```
+
+Na partida de referência, comparar os nove IDs acima. Conferir unmapped,
+errors e reviews em conjunto. A triagem reviews cobre divergências entre
+campos compartilhados, ausência de atributos e faixas de CA/PA técnicas.
+Ela não certifica contratos, saúde ou persistência. A quantidade de híbridos
+pode mudar entre partidas.

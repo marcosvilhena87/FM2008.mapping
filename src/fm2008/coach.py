@@ -94,7 +94,7 @@ class CoachCareer:
                 link_record.checked(mem, index)
                 # ACTUAL_NON_PLAYER em B+232. Cinco WORDs em +8..+16.
                 start_values = 232 + 8 - 292
-            elif base in index.snapshot.players[:-1]:
+            elif base in index.snapshot.players:
                 raise LoadError("Base híbrida sem vínculo validado")
         values = unpack("<5h", exact(mem, person + start_values, 10))
         ptr = word(mem, person + link)
@@ -104,7 +104,8 @@ class CoachCareer:
             raise LoadError("Ponteiro de atributos técnicos inválido")
         # Não interpretar duas vezes um intervalo esportivo ou pessoal.
         start, end = ptr + 28, ptr + 68
-        if (start < person + 212 and end > person + lower) or (
+        limit = 264 if role == "jogador-tecnico" and start_values == -52 else 212
+        if end > 2**32 or (start < person + limit and end > person + lower) or (
             skills_ptr and start < skills_ptr + 108 and end > skills_ptr + 28
         ) or (
             personality is not None and start < personality.pointer + 36
