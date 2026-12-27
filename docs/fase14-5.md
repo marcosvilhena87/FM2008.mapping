@@ -710,3 +710,21 @@ itens válidos. Próxima coleta real: comando
 py -3 -m tools.fifa_descriptor_probe --full, primeiro na sessão
 atual, depois após recarga sem abrir ranking, para comprovar
 redescoberta do marcador. Não afirmar raiz estável até essa prova.
+
+### Testes reais da sonda de descritor (9c1e53b)
+
+Relatórios fifa_descritor_atual.json e fifa_descritor_recarga.json,
+52395, 08/01/2007. Na sessão atual: 292745216 bytes, seis hits
+do marcador observado, um cabeçalho plausível e aceito, zero
+rejeições após seleção de cabeçalhos. Marcador em 0x0e46f150,
+descritor 0x0e46f154, vetor 0x19e25ea0, quantidade 208,
+capacidade candidata 400. 208/208 IDs, ranks, pontos e endereços
+coincidem com fifa_integral.json. Redescoberta dinâmica na mesma
+sessão comprovada. Após reiniciar e carregar sem abrir ranking,
+281808896 bytes, um hit do marcador, nenhum cabeçalho elegível,
+nenhum descritor aceito. Não foi comprovada redescoberta entre
+sessões, nem se o marcador mudou, se o descritor não foi criado,
+ou se o único hit representa outro objeto. O relatório não
+expõe contexto do hit filtrado. Próximo controle: abrir ranking
+FIFA na mesma sessão pós-recarga, manter data e repetir a sonda.
+Não promover a leitura normal de Nation, nem autorizar escrita.
