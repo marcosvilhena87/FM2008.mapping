@@ -18,7 +18,7 @@ from .squad import SquadSnapshot, TeamChoice, list_teams
 
 from .club import ClubSnapshot, TeamSnapshot, ClubLink, Affiliation, Stadium, Finances
 
-from .nation import NationSnapshot, NationalTeam, NationalSlot
+from .nation import NationFifaSnapshot, NationSnapshot, NationalTeam, NationalSlot
 
 from .league import LeagueSnapshot, Standing
 
@@ -35,7 +35,7 @@ __all__ = [
     "EditorSession", "Visit",
     "Change", "EditPlan", "EditSession", "SaveResult",
     "LeagueSnapshot", "Standing",
-    "NationSnapshot", "NationalTeam", "NationalSlot",
+    "NationFifaSnapshot", "NationSnapshot", "NationalTeam", "NationalSlot",
     "ClubSnapshot", "TeamSnapshot", "ClubLink", "Affiliation", "Stadium", "Finances",
     "StaffSnapshot",
     "StaffInfo",
