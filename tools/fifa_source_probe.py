@@ -35,6 +35,13 @@ Repetição do protocolo de reinício (05/02/2007): mesmo hash, contagens
 e diagnóstico da cauda. A transcrição não atesta PID, reinício ou tela.
 --save grava somente JSON local exclusivo. --against exige mesma build,
 data posterior e hash de linhas consistente. Usar a mesma carreira.
+Coleta Windows 8ffda1d de 05/02 a 05/03/2007: 208 IDs comuns, 151
+alterados (68 ambos, 40 só posição, 43 só pontos), 57 iguais. Março:
+e3cd9d4c303e9e03131e0cb4d76ad88f6a40353eae831073da5031353422ba5d.
+Zero cabeçalhos candidatos em março. Sem comparação com painel nessa coleta.
+Usar --against com a classificação imediatamente anterior para testar
+a variação. O programa não verifica continuidade da carreira ou do mês.
+
 Comparar --panel com execução sem opção após fechar o painel, depois
 reiniciar e carregar a mesma partida antes de abrir Rankings. Conferir
 data, total, exclusões, erros e SHA-256. Repetir após atualização.
@@ -132,6 +139,22 @@ def delta(old, new):
                 examples=[dict(id=k, before=a[k], after=b[k]) for k in changed[:5]])
 
 
+def variation_check(previous, rows):
+    mismatches = []
+    checked = 0
+    for row in rows:
+        old = previous["rows"].get(str(row["id"]))
+        if old is None:
+            continue
+        checked += 1
+        expected = old[0] - row["rank"]
+        if expected != row["variation_i16"]:
+            mismatches.append(dict(id=row["id"], expected=expected,
+                                   actual=row["variation_i16"]))
+    return dict(checked=checked, missing=len(rows)-checked,
+                differences=len(mismatches), examples=mismatches[:5])
+
+
 def self_test():
     mem = {}
     for i in range(4):
@@ -165,6 +188,13 @@ def self_test():
     new = snapshot("test", "2007-03-05", ({1: (2, 100), 2: (1, 120)}, 0, []))
     if delta(old, new)["rank_changes"] != 2:
         raise AssertionError("Comparação")
+    test_rows = [dict(id=1, rank=2, variation_i16=-1),
+                 dict(id=2, rank=1, variation_i16=1)]
+    if variation_check(old, test_rows)["differences"]:
+        raise AssertionError("Sinal")
+    test_rows[0]["variation_i16"] = 0
+    if variation_check(old, test_rows)["differences"] != 1:
+        raise AssertionError("Variação")
     print("OK: filtros, zero, ordem, divergência e último slot")
 
 
@@ -208,14 +238,17 @@ def main():
 
         if args.tail:
             result["tail"] = audit_tail()
+        panel_rows = None
         if args.panel:
             from src.fm2008.entities import build_index
             from src.fm2008.fifa import probe
             panel = probe(mem, build_index(mem, snap))
             if panel["header_candidates"] == 1 and len(panel["descriptors"]) == 1:
-                result.update(compare(first[0], panel["descriptors"][0]["rows"]))
+                panel_rows = panel["descriptors"][0]["rows"]
+                result.update(compare(first[0], panel_rows))
             else:
-                result.update(panel_unavailable=True, rejected=panel["rejected"],
+                result.update(panel_unavailable=True, marker_hits=panel["marker_hits"],
+                              bytes_scanned=panel["bytes_scanned"], rejected=panel["rejected"],
                               candidates=panel["header_candidates"])
         if first != capture():
             raise LoadError("Leituras divergentes")
@@ -230,7 +263,10 @@ def main():
         current = snapshot(build, date.isoformat(), first)
         if args.against:
             with open(args.against, encoding="utf-8") as stream:
-                result["delta"] = delta(json.load(stream), current)
+                previous = json.load(stream)
+            result["delta"] = delta(previous, current)
+            if panel_rows is not None and result["differences"] == 0:
+                result["variation"] = variation_check(previous, panel_rows)
         if args.save:
             with open(args.save, "x", encoding="utf-8") as stream:
                 json.dump(current, stream, sort_keys=True)
