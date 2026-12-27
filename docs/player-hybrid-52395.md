@@ -260,3 +260,5 @@ Próximo controle em jogo na mesma data e partida — conferir 120517 nas
 duas telas, 352 para lesão, 301896 para suspensão e 20 como controle
 sem registros. Registrar a competição e a vigência da suspensão antes
 de inferir disponibilidade. Repetir após a mudança de estado.
+
+A investigação dos elementos individuais está em [PLAYER_INJURY](player-injury-52395.md).

@@ -235,3 +235,16 @@ class HybridTests(NationFixture, TestCase):
             self.assertFalse(preview.status_plan(self.m, idx))
             self.m.put(0x190000, 0)
             self.assertRaises(LoadError, MedicalCounts.from_id, self.m, idx, key)
+
+    def test_injury_api_linked_empty(self):
+        from src.fm2008.injury import PlayerInjurySnapshot
+        self.m.write(BASE+240, "5h", 6000, 5100, 3000, 99, 140)
+        self.m.put(BASE+48, 0x160000)
+        self.m.put(0x16000c, 0x015e9848)
+        self.m.put(0x160018, 0x015e9884)
+        self.m.write(0x160014, "B", 0)
+        self.m.write(0x160020, "B", 0)
+        row = PlayerInjurySnapshot.from_id(self.m, self.index, 14)
+        self.assertEqual(row.injuries, ())
+        self.m.put(BASE+232, 0)
+        self.assertRaises(LoadError, PlayerInjurySnapshot.from_id, self.m, self.index, 14)

@@ -1,0 +1,107 @@
+from datetime import date
+from unittest import TestCase
+from unittest.mock import patch
+from test_player import PlayerMatch, CASES
+from src.fm2008.entities import build_index
+from src.fm2008.injury import PlayerInjurySnapshot
+from src.fm2008.loader import LoadError
+from tools.injury_probe import report
+
+I, T, V = 0x160000, 0x170000, 0x180000
+
+
+class InjuryTests(TestCase):
+    def setUp(self):
+        m = self.m = PlayerMatch(CASES[2])
+        m.write(0x191530c, "hh", 63, 2007)
+        m.put(0xa000c, 0x15e9848, V)
+        m.put(0xa0018, 0x15e9884)
+        m.write(0xa0014, "B", 1)
+        m.put(V, I)
+        m.write(I, "104x")
+        m.write(I, "IIIIhh5B", 0x129acc4, 0x129acb8, T, 0x50000+236, 10, 30, 255, 0, 0, 4, 1)
+        m.write(I+28, "II", 0x129acac, 0x129aca0)
+        m.write(I+96, "Ihh", 0x154e4c0, 58, 2007)
+        m.write(T, "92x")
+        m.write(T, "7I", 0x1595afc, 0x1595ae8, 0x1595ac0, 0x1595ab4, 0x1595a8c, 55, 9)
+        m.write(T+28, "III", 0x166a398, 0x166a38c, m.name("Teste", False))
+        self.idx = build_index(m, m.snapshot())
+
+    def read(self):
+        return PlayerInjurySnapshot.from_id(self.m, self.idx, 11)
+
+    def test_dates_and_identity(self):
+        before = self.m.data.copy()
+        row, = self.read().injuries
+        self.assertEqual((row.type_key, row.catalog_index, row.labels), (55, 9, ("Teste", None)))
+        self.assertEqual(row.start, date(2007, 2, 28))
+        self.assertEqual(row.first_date, date(2007, 3, 10))
+        self.assertEqual(row.projected_end, date(2007, 3, 30))
+        self.assertEqual(row.remaining_calendar_days, 25)
+        self.assertTrue(row.at_least_30_days)
+        self.assertEqual((row.mode_23, row.ref_12), (4, "Person"))
+        self.assertEqual(before, self.m.data)
+
+    def test_multiple_and_adjusted(self):
+        self.m.write(0xa0014, "B", 2)
+        self.m.put(V+4, I+260)
+        self.m.write(I+256, "104s", self.m.read(I, 104))
+        self.m.write(I+256+100, "hh", 59, 2008)
+        first, second = self.read().injuries
+        self.assertEqual((first.view_offset, second.view_offset), (0, 4))
+        self.assertEqual(second.start, date(2008, 2, 29))
+        self.m.put(V+4, I+4)
+        self.assertRaises(LoadError, self.read)
+
+    def test_empty_and_bounds(self):
+        self.m.write(0xa0014, "B", 0)
+        self.assertEqual(self.read().injuries, ())
+        self.m.write(0xa0014, "B", 128)
+        self.assertRaises(LoadError, self.read)
+        self.m.write(0xa0014, "B", 1)
+        self.m.put(V, 3)
+        self.assertRaises(LoadError, self.read)
+
+    def test_corruption(self):
+        for addr, fmt, value in ((I+4,"I",0), (I+28,"I",0), (I+96,"I",0),
+                                 (I+100,"h",365), (I+18,"h",-1), (T,"I",0)):
+            with self.subTest(addr=addr):
+                old = self.m.data.copy()
+                self.m.write(addr, fmt, value)
+                self.assertRaises(LoadError, self.read)
+                self.m.data = old
+
+    def test_recheck(self):
+        read = self.m.read
+        def change(addr, size):
+            data = read(addr, size)
+            if addr == I and size == 104:
+                self.m.write(I+18, "h", 31)
+            return data
+        with patch.object(self.m, "read", change):
+            self.assertRaises(LoadError, self.read)
+
+    def test_build_gate(self):
+        for case in CASES:
+            if case[1] != 52395:
+                m = PlayerMatch(case)
+                idx = build_index(m, m.snapshot())
+                with patch.object(m, "read", side_effect=AssertionError):
+                    self.assertRaises(LoadError, PlayerInjurySnapshot.from_id, m, idx, 11)
+
+    def test_report(self):
+        data = report(self.m, self.idx, [11, 11, 999999])
+        self.assertEqual(data["summary"]["records"], 1)
+        self.assertEqual(data["summary"]["errors"], 1)
+        self.assertNotIn("baseline_totals_match", data["summary"])
+
+    def test_missing_label_and_threshold(self):
+        self.m.write(T+28, "I", 0)
+        self.m.write(I+18, "h", 29)
+        row, = self.read().injuries
+        self.assertFalse(row.at_least_30_days)
+        self.assertIsNone(row.labels[0])
+
+    def test_rtti_rejects_wrong_image(self):
+        from tools.injury_rtti import inspect_image
+        self.assertRaises(ValueError, inspect_image, b"MZ")
