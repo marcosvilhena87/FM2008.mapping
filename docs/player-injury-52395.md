@@ -688,3 +688,70 @@ Player e Staff, preserva os bytes e combina o fator com uma faixa de INJURY.
 O híbrido 2882 é controle de carreira dupla. A leitura atual não o associa
 ao tratamento de outro jogador. A coleta é somente leitura e restrita à
 52395. Valores atuais de posição e atributos podem divergir dos históricos.
+
+## Departamento médico e decisão de atendimento (52395)
+
+0xCA3CA9 instala 0x121AE44 em Team+164. RTTI identifica
+ARRAY<NON_PLAYER*,char>. A virtual +0x2C (0x50E1A0) usa contagem
+assinada em Team+172 e vetor em Team+168. A associação médica deriva
+dos consumidores dessa lista, sem deduzir o cargo contratual pelo RTTI.
+Club+104 contém o vetor de equipes e Club+108 a contagem. A ordem importa.
+
+Person virtual +0x110 passa por 0xCBA790 e 0xC812C0. O modelo de leitura
+testa Person+112 como Team. 0xC7C7A0 exige byte zero em Team+64 antes de
+devolver Team+56. O leitor cruza os ponteiros com o índice. Não substitui
+a equipe pelo contrato. A virtual +0xFC via 0xC88430 usa outro vínculo
+em Person+96. A lista alternativa ainda requer validação dinâmica.
+
+### Dois critérios
+
+* 0x7D472E..0x7D47D6 consulta a primeira equipe, sem ordenar por tipo.
+  Retém a maior nota virtual +0x6C com mínimo inicial 1.
+* 0xC62DE0 visita todas as equipes e todos os membros na ordem dos
+  vetores, ignora nulos e preserva o primeiro máximo por comparação
+  estrita em 0xC62E50. 0xD06A70 retorna 100 menos o fator de 0xD07510.
+  CA 40 e fisioterapia 20 produzem 20 pontos, enquanto CA 150 e nota 7
+  produzem 26. O segundo profissional vence nesse exemplo. Sem membro,
+  0xC62E89 consulta o objeto global em 0x1B1EE0C via +0x2B0. A ferramenta
+  registra ausência de candidato local e não adivinha a identidade global.
+
+0x7CD948 lê a data I+96. Se a consulta 0xDD7CD0 retornar verdadeiro
+e houver equipe alternativa com lista, 0x7CD9D5 pede o índice zero
+dessa lista. O outro ramo chama 0xC62DE0 em 0x7CD9F5. 0x7CDA2D envia
+o NonPlayer a 0x6588D0, que grava a Person profissional em +56 e a
+Person do jogador em +60 do objeto de decisão (0x658A40 e 0x658A53).
+Esses campos não pertencem a PLAYER_INJURY. I+12 continua sendo o
+participante relacionado ao lance.
+
+### Opções internas e rotinas
+
+0x6580B0 copia a opção em +48. No caminho de execução a consulta
+virtual +0x38 distingue os seguintes ramos.
+
+| Opção | Rotina | Modo I+23 no ramo de recálculo |
+| --- | --- | --- |
+| 7 | 0x7CED90 | 2, com desvio para 1 na comparação com 0x1A0D0 |
+| 8 | 0x7D2BD0 | 4 quando chega a 0x7D31D9 |
+| 9 | 0x7D16E0 | 1 |
+| 10 | 0x7D15D0 | 8 |
+
+Em 0x656480 a seleção usa a máscara +211, testa o bit 2 com condições
+adicionais em +232 e +221, depois o bit 8, com alternativa para modo 1.
+Os números das opções não são textos traduzidos. Confirmar em tela os
+nomes e o percurso de decisão específico de cada atendimento.
+
+### Validação
+
+    py -3 -m tools.medical_department --exe "caminho\fm.exe"
+    py -3 -m tools.medical_department --club 323
+    py -3 -m tools.medical_department --archive lesoes_selecao_2007-03-05.json --save departamento_2007-03-05.json
+
+O relatório confronta por ID, data do save e assinatura do episódio,
+revalida os blocos lidos e mantém erros separados. Para cada clube usa
+uma captura do departamento atual. Arredondamentos contam profissionais
+distintos. Compatibilidade indica apenas que o fator do candidato atual
+reproduz ambos os prazos pelo modelo sem ajuste. Atribuição histórica,
+trocas de clube, lista alternativa e preservação de prazos exigem evidência
+adicional. Dos 377 casos do arquivo, 19 são de inicialização e 358 admitem
+comparação. O arquivo não contém as listas médicas. A integração com
+listas reais ainda depende de nova captura no jogo pausado.
