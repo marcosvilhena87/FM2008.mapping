@@ -549,3 +549,24 @@ builds e teste de modo PTR exclusivo adicionados. Suíte local:
 394 coletados, 391 aprovados, 3 ignorados por exigência Windows;
 59 itens válidos. A causa específica do excesso e a eficiência
 real da correção ainda precisam de validação em 52395.
+
+### Reteste real da busca automática PTR (6d87ed7)
+
+Build 52395, 08/01/2007, --kind PTR --full. O relatório
+fifa_busca_ampliada.json confirma conclusão sem exceder limite:
+292937728 bytes, 16 âncoras, 14 sementes (3 aceitas, 7 cobertas,
+4 curtas). Três segmentos PTR: 98 em 0x19e41618..0x19e41f30,
+24 em 0x19e42200..0x19e42428 e 40 em 0x19e42458..0x19e42800.
+162 países, 162 ranks positivos, zero conflitos; cobertura 77,88%
+das 208 posições. 64/64 registros da coleta após recarga mantêm
+rank/pontos; 139/139 IDs comuns ao relatório fora da tela inicial
+mantêm rank/pontos. União histórica 173 países (83,17%), não
+confundir com cobertura de uma única sessão. As quatro sementes
+curtas (5,3,2,2 registros) e seus limites estão todos no mesmo
+alinhamento de 24 bytes dos segmentos aceitos; intervalo total
+observado 0x19e410c0..0x19e42a28, 272 posições candidatas, não
+272 países. A hipótese de uma sequência maior com lacunas requer
+leitura limitada ao intervalo revalidado da sessão, resolução
+explícita dos ponteiros e manutenção das rejeições; não implica
+fonte autoritativa. CI 52134753446 concluído com sucesso.
+A busca ID automática combinada ainda não foi retestada em Windows.
