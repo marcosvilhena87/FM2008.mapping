@@ -1,0 +1,75 @@
+"""Descritor experimental: testes sintéticos, sem homologação de Windows."""
+from struct import pack
+from unittest import TestCase
+from unittest.mock import patch
+
+from test_fifa_probe import RankingMemory
+from test_loader import CASES
+from src.fm2008.loader import LoadError
+from tools.fifa_descriptor_probe import MARKERS, probe
+
+
+def fixture(*, shift=0, bad_rank=False, duplicate=False, bad_capacity=False):
+    mem = RankingMemory(CASES[2])
+    descriptor, vector, records = (x+shift for x in (0x80000, 0x90000, 0xa0000))
+    marker = MARKERS["v8_0_2v1"]
+    header = pack("<4I", marker, vector, 10, 9 if bad_capacity else 400)
+    raw = b"".join(pack("<IHI", mem.index.at("nacao", i).ptr,
+                        i+1 if not (bad_rank and i==4) else 1,
+                        1500-i if i<9 else 0)+bytes(14) for i in range(10))
+    ptrs = [records+i*24 for i in range(10)]
+    if duplicate:
+        ptrs[4] = ptrs[0]
+    mem.put(descriptor, header)
+    mem.put(vector, pack("<10I", *ptrs))
+    mem.put(records, raw)
+    mem.segments.extend(((descriptor, 7), (descriptor+7, 9),
+                         (vector, 40), (records, len(raw))))
+    return mem
+
+
+class DescriptorProbeTests(TestCase):
+    def test_relocated_descriptor_and_zero_points(self):
+        for shift in (0, 0x100000):
+            mem = fixture(shift=shift)
+            result = probe(mem, mem.index)
+            self.assertEqual(result["header_candidates"], 1)
+            d, = result["descriptors"]
+            self.assertEqual(d["descriptor_address"], hex(0x80004+shift))
+            self.assertEqual(d["count"], 10)
+            self.assertEqual(d["capacity_candidate"], 400)
+            self.assertEqual(d["rows"][-1]["points_raw_u32"], 0)
+            self.assertFalse(result["homologated"])
+            self.assertIsNone(result["authoritative_table"])
+
+    def test_wrong_rank_duplicate_and_capacity_rejected(self):
+        for opts in ({"bad_rank": True}, {"duplicate": True}, {"bad_capacity": True}):
+            mem = fixture(**opts)
+            self.assertFalse(probe(mem, mem.index)["descriptors"])
+
+    def test_unsupported_builds_are_not_guessed(self):
+        for case in (CASES[0], CASES[1], CASES[3]):
+            mem = RankingMemory(case)
+            with self.assertRaisesRegex(LoadError, "não comprovado"):
+                probe(mem, mem.index)
+
+    def test_stale_nation_identity_rejected(self):
+        mem = fixture()
+        mem.put(mem.index.at("nacao", 3).ptr+20, pack("<I", 999))
+        self.assertFalse(probe(mem, mem.index)["descriptors"])
+
+    def test_mutation_after_validation_fails_closed(self):
+        mem = fixture()
+        original = mem.read
+        reads = 0
+        def read(addr, size):
+            nonlocal reads
+            data = original(addr, size)
+            if addr == 0xa0000 and size == 10:
+                reads += 1
+                if reads >= 2:
+                    return data[:-1]+b"\xff"
+            return data
+        with patch.object(mem, "read", side_effect=read):
+            with self.assertRaises(LoadError):
+                probe(mem, mem.index)

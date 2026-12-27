@@ -684,3 +684,29 @@ do descritor e ao candidato de objeto imediatamente anterior,
 examinar contexto de memória e relações com index/competição.
 A localização dinâmica entre sessões e a raiz estável continuam
 pendentes; 208/208 leitura observada em 52395, sem permitir escrita.
+
+### Busca negativa de proprietário e sonda de descritor dinâmica
+
+Transcrição de fifa_proprietario.json, build 52395, 08/01/2007:
+zero referências alinhadas a nove endereços entre descritor
+0x0e46f154 e descritor-32. Não prova inexistência de proprietário:
+pode ser estrutura embutida, acesso indireto ou fora dos blocos
+abrangidos. O vetor e descritor validados não foram invalidados.
+
+Nova ferramenta experimental tools.fifa_descriptor_probe procura
+o marcador observado 0x01557c70 apenas em v8_0_2v1, sem fixar
+endereço do descritor, vetor, quantidade ou capacidade. Filtros
+diagnósticos: quantidade mínima 8, até tamanho do vetor Nation,
+capacidade >= quantidade e <=4096, alinhamento e intervalos
+legíveis, máximo 128 cabeçalhos plausíveis. Confere todos os
+slots em ordem rank 1..count, identidade Nation/slot, ausência
+de duplicidade, pontos brutos até 65535 e estabilidade da captura
+e data. Mantém candidatos separados; não seleciona fonte
+verdadeira nem autoriza gravação. As outras três builds são
+recusadas por ausência de marcador comprovado, não testadas
+em partida real. Validação local: 399 coletados, 396 aprovados,
+3 ignorados por exigência Windows; 5 testes específicos, 59
+itens válidos. Próxima coleta real: comando
+py -3 -m tools.fifa_descriptor_probe --full, primeiro na sessão
+atual, depois após recarga sem abrir ranking, para comprovar
+redescoberta do marcador. Não afirmar raiz estável até essa prova.
