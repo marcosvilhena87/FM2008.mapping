@@ -39,6 +39,9 @@ Coleta Windows 8ffda1d de 05/02 a 05/03/2007: 208 IDs comuns, 151
 alterados (68 ambos, 40 só posição, 43 só pontos), 57 iguais. Março:
 e3cd9d4c303e9e03131e0cb4d76ad88f6a40353eae831073da5031353422ba5d.
 Zero cabeçalhos candidatos em março. Sem comparação com painel nessa coleta.
+Reteste 0cb9fe7: 6 marcadores em 318459904 bytes, nenhum cabeçalho.
+Diagnóstico na mesma passagem, sem seguir referências rejeitadas.
+As metades de 16 bits são hipóteses e não alteram os filtros.
 Usar --against com a classificação imediatamente anterior para testar
 a variação. O programa não verifica continuidade da carreira ou do mês.
 
@@ -155,7 +158,78 @@ def variation_check(previous, rows):
                 differences=len(mismatches), examples=mismatches[:5])
 
 
+class HeaderAudit:
+    """Observa blocos da sonda original sem modificar os dados ou a seleção."""
+    def __init__(self, mem, marker, maximum, minimum, capacity_limit):
+        self.mem = mem
+        self.needle = pack("<I", marker)
+        self.minimum, self.maximum = minimum, maximum
+        self.capacity_limit = capacity_limit
+        self.details = []
+
+    def read(self, address, size):
+        return self.mem.read(address, size)
+
+    def blocks(self):
+        carry, end = b"", None
+        for address, block in self.mem.blocks():
+            if block:
+                if address != end:
+                    carry = b""
+                data = carry + bytes(block)
+                base = address - len(carry)
+                pos = data.find(self.needle, max(0, len(carry)-15))
+                while pos >= 0 and pos + 16 <= len(data) and len(self.details) < 32:
+                    if (base + pos) % 4 == 0:
+                        self.record(data, pos, base + pos)
+                    pos = data.find(self.needle, pos + 1)
+                carry = data[-159:]
+                end = address + len(block)
+            yield address, block
+
+    def record(self, data, pos, address):
+        ptr, n, cap = unpack("<III", data[pos+4:pos+16])
+        reasons = []
+        if not self.minimum <= n <= self.maximum:
+            reasons.append("count")
+        if not n <= cap <= self.capacity_limit:
+            reasons.append("capacity")
+        if ptr % 4:
+            reasons.append("alignment")
+        if not 65536 <= ptr <= 2**32 - 4*n:
+            reasons.append("vector_range")
+        tables = ((0, 0x1557cf4), (16, 0x1557ce0), (20, 0x1557cb8), (24, 0x1557cac))
+        matches = None
+        if pos >= 144:
+            matches = sum(data[pos-144+k:pos-140+k] == pack("<I", v) for k, v in tables)
+        self.details.append(dict(marker=hex(address), panel_tables=matches,
+                                 count32=n, capacity32=cap, count16=n & 65535,
+                                 capacity16=cap & 65535, failed=reasons))
+
+
+def test_headers():
+    marker = 0x1557c70
+    raw = bytearray(160)
+    for off, value in [(0, 0x1557cf4), (16, 0x1557ce0), (20, 0x1557cb8), (24, 0x1557cac)]:
+        raw[off:off+4] = pack("<I", value)
+    raw[144:] = pack("<4I", marker, 65536, 208, 250)
+    raw.extend(pack("<4I", marker, 3, 65536+208, 0))
+
+    class Source:
+        def blocks(self):
+            for i in range(0, len(raw), step):
+                yield 65536+i, raw[i:i+step]
+
+    for step in (1, 7, 16, 149, 160, 512):
+        monitor = HeaderAudit(Source(), marker, 230, 8, 4096)
+        list(monitor.blocks())
+        a, b = monitor.details
+        if a["panel_tables"] != 4 or a["failed"] or b["count16"] != 208 or len(b["failed"]) != 4:
+            raise AssertionError(monitor.details)
+
+
 def self_test():
+    test_headers()
     mem = {}
     for i in range(4):
         p = 65536 + i*512
@@ -195,7 +269,7 @@ def self_test():
     test_rows[0]["variation_i16"] = 0
     if variation_check(old, test_rows)["differences"] != 1:
         raise AssertionError("Variação")
-    print("OK: filtros, zero, ordem, divergência e último slot")
+    print("OK: cabeçalhos, filtros, zero, ordem, divergência e último slot")
 
 
 def main():
@@ -242,12 +316,14 @@ def main():
         if args.panel:
             from src.fm2008.entities import build_index
             from src.fm2008.fifa import probe
-            panel = probe(mem, build_index(mem, snap))
+            from src.fm2008.fifa import MARKERS, MIN_COUNT, MAX_CAPACITY
+            audit = HeaderAudit(mem, MARKERS[build], len(snap.nations), MIN_COUNT, MAX_CAPACITY)
+            panel = probe(audit, build_index(mem, snap))
             if panel["header_candidates"] == 1 and len(panel["descriptors"]) == 1:
                 panel_rows = panel["descriptors"][0]["rows"]
                 result.update(compare(first[0], panel_rows))
             else:
-                result.update(panel_unavailable=True, marker_hits=panel["marker_hits"],
+                result.update(panel_unavailable=True, headers=audit.details, marker_hits=panel["marker_hits"],
                               bytes_scanned=panel["bytes_scanned"], rejected=panel["rejected"],
                               candidates=panel["header_candidates"])
         if first != capture():
