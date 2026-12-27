@@ -1,11 +1,11 @@
-"""Sondagem de tabelas candidatas FIFA por ID/slot, somente leitura.
+"""Sondagem de tabelas candidatas FIFA por ID/slot e ponteiro, somente leitura.
 
 Não resolve o proprietário da tabela, não escolhe a cópia autoritativa
 e não autoriza gravação. O layout observado em 52395 é uma hipótese
 nas demais builds.
 """
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from struct import pack, unpack
 import json
 
@@ -15,9 +15,11 @@ from src.fm2008.player_capture import CaptureReads
 from src.fm2008.player_info import read_game_date
 
 STRIDE = 12
+STRIDES = {"ID": 12, "PTR": 24}
 MIN_ROWS = 8
 MAX_SEEDS = 4096
 MAX_ANCHORS = 16
+MAX_REJECTED_EXAMPLES = 24
 
 
 def _catalog(index):
@@ -46,10 +48,42 @@ def _anchors(by_id, by_slot, ids):
     return tuple(rows[i*(len(rows)-1)//(MAX_ANCHORS-1)] for i in range(MAX_ANCHORS))
 
 
-def _scan(source, anchors):
-    patterns = tuple(pack("<HI", e.slot, e.id) for e in anchors)
+def _decode(raw, address, kind, by_id, by_ptr, max_rank):
+    if kind == "ID":
+        slot, key, rank, points = unpack("<HIHI", raw)
+        e = by_id.get(key)
+    else:
+        pointer, rank, points = unpack("<IHI", raw[:10])
+        e = by_ptr.get(pointer)
+        slot = e.slot if e else None
+        key = e.id if e else None
+    if e is None:
+        return None, "id_nao_resolvido" if kind == "ID" else "ponteiro_nao_resolvido"
+    row = {"address": address, "slot": slot, "id": key, "name": e.name,
+           "rank": rank, "points_raw_u32": points}
+    if slot != e.slot:
+        row["expected_slot"] = e.slot
+        return row, "slot_divergente"
+    if rank > max_rank:
+        return row, "ranking_fora_da_faixa"
+    if points > 0xffff:
+        return row, "pontos_fora_da_faixa"
+    row["_raw"] = raw
+    return row, None
+
+
+def _scan(source, anchors, by_ptr, max_rank):
+    patterns = [(kind, pattern) for e in anchors for kind, pattern in (
+        ("ID", pack("<HI", e.slot, e.id)), ("PTR", pack("<I", e.ptr)))]
     seeds, intervals = set(), []
     carry, last_end, scanned = b"", None, 0
+
+    def plausible_ptr(data, pos):
+        if not 0 <= pos <= len(data)-STRIDE:
+            return False
+        pointer, rank, points = unpack("<IHI", data[pos:pos+10])
+        return pointer in by_ptr and 0 <= rank <= max_rank and points <= 0xffff
+
     for address, block in source.blocks():
         block = bytes(block)
         if not block:
@@ -62,15 +96,21 @@ def _scan(source, anchors):
         data = carry + block
         base = address - len(carry)
         scanned += len(block)
-        for pattern in patterns:
+        for kind, pattern in patterns:
             pos = data.find(pattern)
             while pos >= 0:
-                if pos + STRIDE <= len(data):
-                    seeds.add(base + pos)
+                if pos + STRIDE <= len(data) and (
+                    kind == "ID" or (
+                        plausible_ptr(data, pos)
+                        and (plausible_ptr(data, pos-STRIDES["PTR"])
+                             or plausible_ptr(data, pos+STRIDES["PTR"]))
+                    )
+                ):
+                    seeds.add((kind, base + pos))
                     if len(seeds) > MAX_SEEDS:
                         raise LoadError("Excesso de sementes; reduza as âncoras")
                 pos = data.find(pattern, pos+1)
-        carry = data[-(STRIDE-1):]
+        carry = data[-(2*STRIDES["PTR"]+STRIDE):]
         last_end = address + len(block)
     return seeds, intervals, scanned
 
@@ -79,48 +119,51 @@ def probe(source, index, *, anchor_ids=()):
     """Busca segmentos coerentes; mantém cópias e divergências separadas."""
     snap = index.snapshot
     by_id, by_slot = _catalog(index)
+    by_ptr = {e.ptr: e for e in by_slot.values()}
     anchors = _anchors(by_id, by_slot, anchor_ids)
     if len(anchors) < 2:
         raise LoadError("Catálogo insuficiente para validar a assinatura")
     snap.validate(source)
-    seeds, intervals, scanned = _scan(source, anchors)
+    seeds, intervals, scanned = _scan(source, anchors, by_ptr, len(snap.nations))
     capture = CaptureReads(source)
     segments = []
     covered = set()
+    outcomes = Counter()
+    rejected = []
 
-    def read(address):
+    def read(address, kind):
         if not any(a <= address and address+STRIDE <= b for a,b in intervals):
             return None, "fora_dos_blocos"
         try:
             raw = exact(source, address, STRIDE)
         except (OSError, LoadError):
             return None, "ilegivel"
-        slot, key, rank, points = unpack("<HIHI", raw)
-        e = by_id.get(key)
-        if e is None:
-            return None, "id_nao_resolvido"
-        row = {"address": address, "slot": slot, "id": key, "name": e.name,
-               "rank": rank, "points_raw_u32": points}
-        if slot != e.slot:
-            return row, "slot_divergente"
-        if rank > len(snap.nations) or points > 0xffff:
-            return None, "fora_da_faixa_diagnostica"
-        row["_raw"] = raw
-        return row, None
+        return _decode(raw, address, kind, by_id, by_ptr, len(snap.nations))
 
-    for seed in sorted(seeds):
-        if seed in covered:
+    def reject(kind, seed, reason, **detail):
+        outcomes[kind, reason] += 1
+        if len(rejected) < MAX_REJECTED_EXAMPLES:
+            rejected.append({"kind": kind, "seed": seed, "reason": reason, **detail})
+
+    for kind, seed in sorted(seeds):
+        if (kind, seed) in covered:
+            outcomes[kind, "ja_coberto"] += 1
             continue
-        first, reason = read(seed)
+        first, reason = read(seed, kind)
         if reason:
+            reject(kind, seed, reason, observed=first)
             continue
         rows, boundaries = [first], []
+        seen = {first["id"]}
+        stride = STRIDES[kind]
         for direction in (-1, 1):
             prev = first["slot"]
             for i in range(1, len(snap.nations)+1):
-                address = seed + direction*i*STRIDE
-                row, reason = read(address)
-                if not reason and direction*(row["slot"]-prev) <= 0:
+                address = seed + direction*i*stride
+                row, reason = read(address, kind)
+                if not reason and row["id"] in seen:
+                    row, reason = None, "id_repetido"
+                if not reason and kind == "ID" and direction*(row["slot"]-prev) <= 0:
                     row, reason = None, "ordem_de_slot_divergente"
                 if reason:
                     boundary = {"direction": direction, "address": address,
@@ -130,10 +173,13 @@ def probe(source, index, *, anchor_ids=()):
                     boundaries.append(boundary)
                     break
                 rows.append(row)
+                seen.add(row["id"])
                 prev = row["slot"]
         if len(rows) < MIN_ROWS or len({
             (r["rank"], r["points_raw_u32"]) for r in rows if r["rank"]
         }) < 3:
+            reject(kind, seed, "segmento_curto_ou_sem_variacao",
+                   count=len(rows), boundaries=boundaries)
             continue
         rows.sort(key=lambda r: r["address"])
         for row in rows:
@@ -142,8 +188,10 @@ def probe(source, index, *, anchor_ids=()):
                     or word(capture, e.ptr+20) != e.id
                     or exact(capture, row["address"], STRIDE) != row.pop("_raw")):
                 raise LoadError("Registro FIFA ou identidade mudou durante a captura")
-            covered.add(row["address"])
-        segments.append({"start": rows[0]["address"], "end": rows[-1]["address"],
+            covered.add((kind, row["address"]))
+        outcomes[kind, "segmento_aceito"] += 1
+        segments.append({"kind": kind, "stride": stride,
+                         "start": rows[0]["address"], "end": rows[-1]["address"],
                          "count": len(rows), "boundaries": boundaries, "rows": rows})
     snap.validate(capture)
     capture.verify()
@@ -153,10 +201,15 @@ def probe(source, index, *, anchor_ids=()):
             copies[r["id"]].add((r["rank"], r["points_raw_u32"]))
     conflicts = [{"id": key, "values": sorted(values)}
                  for key, values in sorted(copies.items()) if len(values) > 1]
-    return {"build": snap.build.name, "evidence": "tabelas_candidatas_id_slot",
-            "stride_candidate": STRIDE, "anchor_ids": [e.id for e in anchors],
+    ranks = {rank for values in copies.values() for rank, _ in values if rank}
+    return {"build": snap.build.name, "evidence": "tabelas_candidatas_id_slot_ptr",
+            "stride_candidates": STRIDES, "anchor_ids": [e.id for e in anchors],
             "bytes_scanned": scanned, "seed_count": len(seeds),
+            "seed_outcomes": [{"kind": k, "reason": r, "count": n}
+                              for (k,r),n in sorted(outcomes.items())],
+            "rejected_examples": rejected,
             "segments": segments, "conflicts": conflicts,
+            "country_count": len(copies), "positive_rank_count": len(ranks),
             "authoritative_table": None, "homologated": False}
 
 

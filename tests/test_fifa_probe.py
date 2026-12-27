@@ -108,3 +108,36 @@ class FifaProbeTests(TestCase):
         mem = RankingMemory(CASES[2])
         with self.assertRaises(ValueError):
             probe(mem, mem.index, anchor_ids=[9999])
+
+    def test_pointer_table_unsorted_and_copies_all_builds(self):
+        for case in CASES:
+            with self.subTest(build=case[1]):
+                mem = RankingMemory(case)
+                mem.table(0x80000)
+                slots = (11, 0, 3, 1, 4, 10, 5, 8, 6, 7)
+                logical = (0, 1, 3, 4, 5, 6, 7, 8, 10, 11)
+                raw = b""
+                for slot in slots:
+                    i = logical.index(slot)
+                    ptr = mem.index.at("nacao", slot).ptr
+                    raw += pack("<IHI", ptr, i+1, 1200-10*i) + bytes(14)
+                mem.put(0x90000, raw)
+                mem.segments.extend(((0x90000, 31), (0x9001f, len(raw)-31)))
+                result = probe(mem, mem.index)
+                self.assertEqual([(s["kind"], s["stride"], s["count"])
+                                  for s in result["segments"]],
+                                 [("ID", 12, 10), ("PTR", 24, 10)])
+                self.assertEqual(result["country_count"], 10)
+                self.assertEqual(result["positive_rank_count"], 10)
+                self.assertEqual(result["conflicts"], [])
+
+    def test_reports_rejected_seeds_and_rank_limit(self):
+        mem = RankingMemory(CASES[2])
+        raw = pack("<HIHI", 3, 103, 100, 1648)
+        mem.put(0x80000, raw)
+        mem.segments.append((0x80000, len(raw)))
+        result = probe(mem, mem.index, anchor_ids=[103, 104])
+        self.assertEqual(result["seed_outcomes"], [
+            {"kind": "ID", "reason": "ranking_fora_da_faixa", "count": 1}])
+        self.assertEqual(result["rejected_examples"][0]["observed"]["rank"], 100)
+        self.assertEqual(result["segments"], [])

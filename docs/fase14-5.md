@@ -386,3 +386,43 @@ alterado e âncora inexistente. Matriz: 59 itens válidos.
 Rodar a sonda no Windows 52395, com tela FIFA aberta e depois
 fora dela, após recarga e após atualização real do ranking.
 Não promover campos FIFA à API normal ou autorizar escrita.
+
+### Primeira homologação operacional da sonda em Windows (relato do operador)
+
+Tela final FIFA confirma posições até 208; pontos 0 legítimos para
+Aruba (197) a Timor Leste (208). Bhutan 187/24, Comoros 199/0,
+Montenegro 204/0 e Timor Leste 208/0 coincidem com registros
+observados anteriormente. A primeira execução de `fifa_probe`
+(ea1a734) com nove âncoras em 08/01/2007 examinou 292192256 bytes,
+encontrou 20 sementes e aceitou um segmento ID com 118 registros
+distintos de slot 52 a 174, 0x0e42a6a8..0x0e42ac24. Limites:
+ID não resolvido e fora da faixa diagnóstica. Somente três das
+âncoras (Itália, França, Alemanha) estão no segmento; Aruba 197/0
+e Belize 198/0 foram preservados. Não houve conflitos, mas apenas
+uma cópia foi aceita, portanto ausência de conflitos não confirma
+equivalência entre cópias. Rank e pontos ainda não homologados
+para todas as 208 posições. A busca anterior manual observou
+161 registros em outra cópia; não afirmar que ela deixou de
+existir, pois a primeira sonda não detalhava sementes rejeitadas.
+
+### Extensão diagnóstica ID e PTR
+
+A versão seguinte procura candidatos por slot+ID (passo 12) e
+ponteiro de Nation (passo 24, sem exigir ordem crescente de slots
+neste último; exige identidade única). Âncoras PTR exigem registro
+vizinho plausível para reduzir falsos positivos ao buscar palavras
+de ponteiro comuns. Mantém limites conservadores, captura e
+reverifica os dados aceitos e não escolhe fonte autoritativa.
+O relatório acrescenta resultados por tipo de semente, exemplos
+limitados de rejeição (até 24), motivos de limite separados para
+rank e pontos, número de países e posições positivas distintas,
+além de conflitos. Os números são cobertura observacional, não
+validam tabela completa. A sonda continua limitada aos blocos
+legíveis existentes; não segue referências secundárias e não
+promove os campos à API normal. A execução real da nova extensão
+está pendente.
+
+Validação local: 392 testes coletados, 389 aprovados, 3 ignorados
+por exigência de Windows; 7 testes específicos, incluindo cópias
+ID/PTR em ordem distinta nas quatro builds e motivos de rejeição.
+Matriz 59 itens válidos. Nenhuma escrita autorizada.
