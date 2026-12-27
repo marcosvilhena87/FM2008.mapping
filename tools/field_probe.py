@@ -100,6 +100,15 @@ def probe(source, index, kind, key):
         out["relation_offset_5"] = [r.unknown5 for r in shot.player.relations]
         contract = shot.player.contract
         out["goal_bonus_offset_76"] = contract.goal_bonus if contract else None
+        out["controls"] = {
+            "contract_gbp": {"salary": contract.salary, "appearance_bonus": contract.appearance_bonus,
+                             "clean_sheet_bonus": contract.clean_sheet_bonus} if contract else None,
+            "skills_neighbors": {str(off): shot.skills.raw[off-28] for off in (69, 71)}
+                                if shot.skills else None,
+            "relations": [{"type1": rel.type1, "type3": rel.type3, "value": rel.value,
+                           "targets": [{"kind": e.kind, "id": e.id} for e in targets]}
+                          for rel, targets in zip(shot.player.relations, shot.relation_targets)],
+        }
         if shot.identity.entity.role == "jogador-tecnico":
             out["hybrid_medical"] = _hybrid_probe(mem, shot, snapshot)
         else:
@@ -112,12 +121,18 @@ def probe(source, index, kind, key):
             str(off): _optional(lambda: exact(mem, p+off, 1)[0])
             for off in range(244, 270)}
         out["fifa_ranking"] = out["fifa_points"] = None
+        out["controls"] = {k: getattr(shot, k) for k in
+                           ("development", "eu_member", "importance", "league_standard",
+                            "economic_factor", "reputation")}
     elif kind == "club":
         shot = ClubSnapshot.from_id(mem, index, key)
         # A largura de quatro bytes é uma janela diagnóstica, não um tipo.
         raw = _optional(lambda: exact(mem, shot.club.ptr+152, 4))
         out["window_152_155"] = raw.hex() if raw is not None else None
         out["squad_total"] = None
+        out["controls"] = {"teams": [{"id": t.choice.team.id, "type": t.choice.team_type,
+                                      "count": t.choice.count} for t in shot.teams],
+                           "wage_used": shot.finances.wage_used if shot.finances else None}
     else:
         raise ValueError("Tipo de diagnóstico inválido")
     snapshot.validate(mem)

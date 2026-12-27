@@ -2,6 +2,8 @@
 
 Reconstrução modernizada do editor FMRTE 2008 para Football Manager 2008. O objetivo é preservar os comportamentos observáveis por versão e identificar separadamente cada extensão.
 
+**Fase 14.5 · [Coleta dinâmica de campos candidatos](docs/fase14-5.md)** — Registro pareado antes/depois somente leitura; controles e validação de evidências. Aguardando partidas reais.
+
 **Fase 14.4 · [Campos sem endereçamento comprovado](docs/fase14-4.md)** — Inventário CIL de 320 símbolos, correção da consulta de bônus por gol e diagnósticos somente leitura. Nenhum novo campo gravável; confirmação em jogo real pendente.
 
 **Fase 14.3 · [Segurança e integridade de memória](docs/fase14-3.md)** — Propriedade centralizada, validação cruzada individual/coletiva e rechecagem por escrita. Homologação em jogo real pendente.
