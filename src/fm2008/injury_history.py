@@ -1,0 +1,85 @@
+"""Histórico 52395. Fluxos lógicos descompactados, sem cabeçalho."""
+from dataclasses import dataclass
+from datetime import date, timedelta
+from struct import Struct
+
+from .injury import BUILD, _ptr
+from .loader import LoadError, word
+from .medical import read_counts
+from .player import Player, PlayerSnapshot
+from .player_capture import CaptureReads
+from .player_info import decode_date
+
+INDEX = Struct("<ii")
+NODE = Struct("<iBhHhi")
+
+
+@dataclass(frozen=True)
+class InjuryHistoryEntry:
+    catalog_index: int
+    origin_code: int
+    start: date
+    duration_days: int
+
+    @property
+    def projected_end(self):
+        return self.start + timedelta(days=self.duration_days)
+
+
+@dataclass(frozen=True)
+class PlayerInjuryHistorySnapshot:
+    player_id: int
+    history_key: int
+    entries: tuple[InjuryHistoryEntry, ...]
+
+    @staticmethod
+    def locate(source, index, player_id):
+        if not index.snapshot or index.snapshot.build.name != BUILD:
+            raise LoadError("Histórico requer a build 52395")
+        mem = CaptureReads(source)
+        entity = Player._identify(index, player_id)
+        shot = PlayerSnapshot.read(mem, index, entity, detailed=entity.kind == "comissao")
+        read_counts(mem, index, shot, True)
+        block = _ptr(word(mem, shot.identity.sports + 48), 33)
+        aux = _ptr(word(mem, block), 36)
+        key = word(mem, aux + 24)
+        last = word(mem, aux + 32)
+        mem.verify()
+        if key >= 2**31 and key != 0xffffffff:
+            raise LoadError("Chave inválida")
+        return (key if key != 0xffffffff else -1, last if last != 0xffffffff else -1)
+
+    @classmethod
+    def from_id(cls, source, index, player_id, offsets, data):
+        key, _ = cls.locate(source, index, player_id)
+        return cls.from_streams(player_id, key, offsets, data)
+
+    @classmethod
+    def from_streams(cls, player_id, key, offsets, data):
+        """Exige chave do mesmo jogador e fluxos da mesma sessão."""
+        if type(player_id) is not int or not 0 <= player_id < 2**32:
+            raise LoadError("ID inválido")
+        if not isinstance(offsets, bytes) or not isinstance(data, bytes):
+            raise LoadError("Use cópias imutáveis dos fluxos")
+        if len(offsets) % INDEX.size or len(data) % NODE.size:
+            raise LoadError("Fluxo truncado ou encapsulado")
+        if type(key) is not int or not 0 <= key < len(offsets) // INDEX.size:
+            raise LoadError("Chave ausente ou fora do índice")
+        pos, tail = INDEX.unpack_from(offsets, key * INDEX.size)
+        if (pos == -1) != (tail == -1):
+            raise LoadError("Extremos incompatíveis")
+        seen, rows = set(), []
+        while pos != -1:
+            if pos in seen or len(seen) >= 4096 or not 0 <= pos < len(data) or pos % NODE.size:
+                raise LoadError("Cadeia cíclica, excessiva ou deslocamento inválido")
+            seen.add(pos)
+            catalog, origin, day, year, days, nxt = NODE.unpack_from(data, pos)
+            start = decode_date(year, day)
+            if (not start or start == date(1900, 1, 1) or catalog < 0
+                    or not 0 <= days <= (date.max - start).days):
+                raise LoadError("Registro histórico inválido")
+            if (nxt == -1) != (pos == tail):
+                raise LoadError("Cauda divergente")
+            rows.append(InjuryHistoryEntry(catalog, origin, start, days))
+            pos = nxt
+        return cls(player_id, key, tuple(rows))

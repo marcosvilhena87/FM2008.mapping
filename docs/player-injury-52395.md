@@ -1021,3 +1021,82 @@ contagem de remoções nem um diagnóstico de disponibilidade.
 
     py -3 -m tools.recovery_probe --exe "caminho\fm.exe"
     py -3 -m tools.recovery_probe --archive lesoes_selecao_2007-03-07.json --save recuperacao_2007-03-07.json
+
+## Histórico por jogador na 52395
+
+A evidência estática separa três estruturas. O bloco de listas em
+Player+48 contém em +0 um ponteiro auxiliar. A virtual +0x158 das duas
+classes de jogador chega a 0xCB4FE0 e 0xD20750. Essas rotinas podem criar
+os blocos ausentes. O leitor nunca as chama. No auxiliar, 0xD1FEA0 inicia
++24 e +32 em -1. +24 é a chave mutável do histórico e +32 recebe o
+índice de catálogo antes mesmo de confirmar a remoção. Assim, +32 sozinho
+não comprova a gravação. Person identifica o jogador pelo ID em +20.
+Player fica 236 bytes antes de Person no convencional e 292 no híbrido.
+
+0x7D1840 usa 0x5417F0 para construir INJURY_HISTORY de 28 bytes.
+RTTI em 0x129F2AC e 0x129F2A0, vistas +0 e +4. Despachos de destruição
+0x5296D0 e 0x541860. O temporário é descartado se 0xCAED10 falhar ou
+após 0x7D19DB. A lista ativa é reindexada antes da chamada de arquivo.
+
+| Origem em PLAYER_INJURY | Temporário | Fluxo lógico | Campo |
+|---|---|---|---|
+| ponteiro +8, depois +24 | +8 | 0..3 | índice de catálogo, distinto da chave do tipo |
+| +21 | +12 | 4 | origem |
+| +96 | +16, valores +20/+22 | 5..8 | dia anual de base zero e ano |
+| +18 | +24 | 9..10 | duração em dias |
+| gerado pelo armazenamento | ausente | 11..14 | próximo deslocamento ou -1 |
+
+0xD06940 escreve por 0xF451F0, 0xF451A0, virtual +0x24 da data
+(0xF48270) e 0xF451B0. A segunda vista lê por 0xD069A0,
+0xF44D30, 0xF44CE0, virtual +0x28 (0xF48240) e 0xF44CF0.
+0x7D1FF6 cria o objeto, 0x7D2019 usa a segunda vista e 0x7D2038 lê
+o elo. A data final é calculada. Não há campo independente de alta,
+tratamento, Person relacionada ou partida nesse conteúdo.
+
+### Fluxo de 0x007D0C90
+
+INJURY_MANAGER (0x191CCE0, tabela 0x15329A0) recebe em +0x18 o
+armazenamento de 0x84 bytes construído por 0x7D35E0 em 0x7D529D.
+Nome injury_histories, sufixos _id, _dt e _ls, extensão .cmt.
++0x3C recebe 11 em 0x7D37A2. O RTTI FILE_LLIST_OFFSETS
+(0x168AAC0) identifica o par de posições, não o contêiner inteiro.
+0x1021AC0 inicializa +8/+12 em -1 e 0x594420 grava dois inteiros.
+A tabela STEP_ARRAY em +0x40 mantém deslocamentos do índice.
+
+1. Recebe this, endereço da chave, registro, par opcional e opção
+   de manter fluxos abertos. O encerramento passa NULL e 1 nos dois
+   últimos argumentos. Prepara fluxos locais ou reutiliza +0x54/+0x58.
+2. Com par externo pula a leitura e a regravação do índice. Caso
+   contrário, para chave -1 prepara o índice com 0x7CDCF0 e atribui
+   tamanho dividido por oito. Para chave existente lê em chave vezes
+   oito. Quando a cauda é -1 procura e retira esse deslocamento de
+   +0x40. Reposiciona o índice para a atualização.
+3. 0x7D104A confere limite e alinhamento dos dois extremos pelo passo
+   de 15 bytes. Extremos inválidos recebem -1. Marca +0x80 em 1.
+4. Sem extremos, tenta 0x865360 e, se retornar -1, usa o fim do fluxo
+   por 0xFF1700. Define os dois extremos, serializa e termina com -1.
+   Com cabeça e sem cauda, reescreve na cabeça e iguala a cauda.
+5. Com cauda utilizável, reserva um nó, grava conteúdo e -1, volta
+   ao elo da cauda anterior e grava a nova posição em 0x7D1264.
+   Atualiza a cauda em 0x7D1275. O ramo 0x7D127D reinicia os extremos
+   no fim quando a cauda não serve.
+6. 0x7D12FF fecha o fluxo local de dados se necessário e 0x7D132A
+   regrava o índice interno. Falhas de busca ou escrita podem desviar
+   à limpeza sem completar a sequência. Não presumir atomicidade.
+
+### Verificação
+
+Nas coletas de 05, 07 e 08/03/2007 saíram 42 e 39 episódios de 81
+jogadores. Finais projetados nos dias 05 a 08 somam 22, 20, 18 e 21.
+A ausência é observada apenas na coleta seguinte. Para 120517, índice
+41, origem 2, início 07/02 e duração 28, a ausência foi vista em 08/03.
+
+tools.injury_history aceita as três coletas completas em ordem e --live
+para localizar chaves. Salvar em outro slot, repetir após recarregar sem
+avançar, usando --against com a primeira saída. Para testar o conteúdo,
+fornecer --streams ID DT em ambas as execuções, com cópias dos fluxos
+lógicos da respectiva sessão. Não passar um save .fm ou arquivos
+encapsulados. O leitor limita a cadeia a 4096 nós, exige cauda e
+sentinela coerentes e rejeita ciclos. A associação de fluxos à sessão
+é responsabilidade do chamador. A extração do contêiner, a leitura
+real dos nós e a persistência após recarga continuam pendentes.

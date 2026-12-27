@@ -31,9 +31,11 @@ from .settings import Preferences, Language, Settings, ConfigError
 
 from .injury import Injury, PlayerInjurySnapshot
 from .recovery import RecoveryEntry, RecoverySnapshot
+from .injury_history import PlayerInjuryHistorySnapshot, InjuryHistoryEntry
 
 __all__ = [
     "Injury", "PlayerInjurySnapshot", "RecoveryEntry", "RecoverySnapshot",
+    "PlayerInjuryHistorySnapshot", "InjuryHistoryEntry",
     "Preferences", "Language", "Settings", "ConfigError",
     "BatchPlan", "BatchResult", "BatchChange", "BatchRow", "CLONE_GROUPS",
     "EditorSession", "Visit",
