@@ -8,7 +8,7 @@ from .relations import Relation, Relations
 from .personality import PERSONALITY, Personality
 from typing import Optional
 
-from .contracts import Contract, LoanContract, read_contracts
+from .contracts import Contract, LoanContract, LoanEvidence, read_contracts, read_contracts_diagnostic
 from .loader import LoadError, word
 from .player_status import PlayerStatus
 from .search import Entity, Index
@@ -116,7 +116,7 @@ class Player:
         return cls._capture(mem, index, entity, detailed=detailed, include_coach=False).player
 
     @classmethod
-    def _capture(cls, source, index, entity, *, detailed, include_coach=True):
+    def _capture(cls, source, index, entity, *, detailed, include_coach=True, diagnostic_loan=False):
         mem = CaptureReads(source)
         snapshot = index.snapshot
         if snapshot is None or index.at(entity.kind, entity.slot) is not entity:
@@ -152,6 +152,7 @@ class Player:
         skills = None
         relations_ptr = None
         extra = {}
+        loan_evidence = None
         if detailed:
             skills = SkillsSnapshot.read(mem, p + (layout.hybrid_skills if hybrid else layout.skills))
             if skills:
@@ -160,7 +161,10 @@ class Player:
             extra["personality"] = Personality.read(mem, person)
             if hybrid and include_coach:
                 coach = CoachCareer.read_hybrid(mem, person, skills, extra["personality"])
-            extra["contract"], extra["loan"] = read_contracts(mem, p, staff=hybrid)
+            if diagnostic_loan:
+                extra["contract"], extra["loan"], loan_evidence = read_contracts_diagnostic(mem, p, staff=hybrid)
+            else:
+                extra["contract"], extra["loan"] = read_contracts(mem, p, staff=hybrid)
             relations_ptr, extra["relations"] = Relations.read_vector(mem, person)
         validate()
         if read_game_date(mem, build.name) != game_date:
@@ -182,7 +186,7 @@ class Player:
             player.contract.clubs(index) if player.contract else (),
             player.loan.clubs(index) if player.loan else (),
             tuple(r.targets(index) for r in player.relations) if detailed else None,
-            status, coach,
+            status, coach, loan_evidence,
         )
 
 
@@ -200,6 +204,7 @@ class PlayerSnapshot:
 
     status: PlayerStatus
     coach: Optional[CoachCareer] = None
+    loan_evidence: Optional[LoanEvidence] = None
 
     def preview_coach(self, values, scale=20):
         if self.coach is None:
@@ -246,3 +251,9 @@ class PlayerSnapshot:
     @classmethod
     def from_id(cls, mem, index, player_id, *, detailed=True):
         return cls.read(mem, index, Player._identify(index, player_id), detailed=detailed)
+
+    @classmethod
+    def diagnostic_from_id(cls, mem, index, player_id):
+        """Captura diagnóstica; não usar como autorização de gravação."""
+        return Player._capture(mem, index, Player._identify(index, player_id),
+                               detailed=True, diagnostic_loan=True)

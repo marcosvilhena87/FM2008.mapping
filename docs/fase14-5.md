@@ -156,3 +156,51 @@ ignorados por exigência de Windows. Os novos casos verificam exclusão
 de layout desconhecido antes de ler nomes/nacionalidade, preservação
 da outra entidade e manutenção de aviso para referência nacional
 inválida em jogador de tipo conhecido. Nenhuma nova escrita.
+
+## Contratos: observações independentes e falha de sondagem (52395)
+
+Evidência fornecida pelo operador, jogo real em 31/12/2007, Flamengo
+(ID 322). Valores monetários em GBP, conforme as telas fornecidas.
+
+| Jogador | ID | Salário na tela/semana | Prêmio por gol na tela | Salário lido | Candidato +76 |
+| --- | --- | --- | --- | --- | --- |
+| Leonardo Moura | 127913 | 5500 | 140 | 5557 | 138 |
+| Diego Tardelli | 8825510 | 3400 | 325 | não coletado | não coletado |
+
+A proximidade de 138 e 140 é indício, não confirmação do endereço nem
+da regra de arredondamento. A tela de Tardelli registra contrato
+profissional com datas 24/12/2007–31/12/2012 e cláusula de rescisão
+de GBP 16.250.000; a ausência de informação de empréstimo nessa tela
+não demonstra ausência de empréstimo na memória.
+
+A coleta de Tardelli abortou com WinError 299 em
+`LoanContract.read -> word(mem, ptr) -> ReadProcessMemory`.
+A sequência do RID 368 segue o segundo alvo do descritor contratual
+(+4), testa se é nulo e compara a palavra de tipo com 22335388.
+O endereço que falhou não foi fornecido no traceback; não é possível
+determinar se o alvo era obsoleto, outro tipo ou inacessível por outra
+razão. O erro ocorreu antes de a sonda emitir o candidato +76.
+
+Correção restrita à coleta: `loan_diagnostic` distingue
+`ponteiro_nulo`, `ponteiro_invalido`, `marcador_ilegivel`,
+`marcador_divergente`, `presente` e `nao_aplicavel` (híbrido).
+A sondagem opcional do marcador pode falhar com OSError sem descartar
+o contrato principal; não se declara ausência de empréstimo nesse caso.
+A leitura do descritor, do contrato principal e dos dados de um
+empréstimo reconhecido continua estrita. Releitura de vínculos,
+identidades e blocos capturados continua obrigatória. As APIs normais
+de Player/Contract e as proteções de escrita não mudam. Nenhum endereço
+novo comprovado nem escrita autorizada.
+
+Repetir na mesma partida, sem avançar a data, na revisão corrigida:
+
+```powershell
+py -3 -m tools.field_probe player 8825510
+```
+
+Testes locais: 385 coletados, 382 aprovados, 3 ignorados por exigência
+de Windows; 4 novos testes (subcasos das quatro builds) simulam
+OSError 299, classificações de marcador, falhas obrigatórias e mudança
+de vínculo/marcador. Validador: 59 itens; auditoria CIL: 1375 corpos,
+199 candidatos, 262 chamadas de escrita. A confirmação dinâmica da
+correção em Windows permanece pendente.

@@ -1,6 +1,7 @@
 """Captura diagnóstica somente leitura de candidatos, sem promovê-los a campos."""
 import argparse
 import json
+from dataclasses import asdict
 
 from src.fm2008.club import ClubSnapshot
 from src.fm2008.entities import PROFILES, build_index
@@ -94,7 +95,8 @@ def probe(source, index, kind, key):
     game_date = _optional(lambda: read_game_date(mem, snapshot.build.name))
     out["game_date"] = game_date.isoformat() if game_date else None
     if kind == "player":
-        shot = PlayerSnapshot.from_id(mem, index, key)
+        shot = PlayerSnapshot.diagnostic_from_id(mem, index, key)
+        out["loan_diagnostic"] = asdict(shot.loan_evidence)
         out["role"] = shot.player.identity.role
         out["skills_offset_70"] = shot.skills.raw[42] if shot.skills else None
         out["relation_offset_5"] = [r.unknown5 for r in shot.player.relations]

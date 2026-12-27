@@ -211,7 +211,37 @@ class LoanContract(_Terms):
     money_fields = ("salary", "agreed_price")
 
 
-def read_contracts(mem, ptr, *, staff=False):
+@dataclass(frozen=True)
+class LoanEvidence:
+    state: str
+    marker: Optional[int] = None
+
+
+def _diagnose_loan(mem, loan, staff):
+    """Isola apenas a sondagem opcional do marcador (RID 368).
+
+    Não interpreta um ponteiro ilegível como ausência de empréstimo.
+    Falhas no corpo de um empréstimo reconhecido continuam fatais.
+    """
+    if staff:
+        return None, LoanEvidence("nao_aplicavel")
+    if not loan:
+        return None, LoanEvidence("ponteiro_nulo")
+    if not 0x10000 <= loan <= 2**32 - 4:
+        return None, LoanEvidence("ponteiro_invalido")
+    try:
+        marker = word(mem, loan)
+    except OSError:
+        return None, LoanEvidence("marcador_ilegivel")
+    if marker != LOAN_TAG:
+        return None, LoanEvidence("marcador_divergente", marker)
+    contract = LoanContract.read(mem, loan)
+    if contract is None:
+        raise LoadError("Marcador de empréstimo mudou durante a leitura")
+    return contract, LoanEvidence("presente", marker)
+
+
+def _read_contracts(mem, ptr, *, staff, diagnostic):
     address = ptr + (160 if staff else CONTRACT_LINK)
     link = word(mem, address)
 
@@ -221,7 +251,19 @@ def read_contracts(mem, ptr, *, staff=False):
         return word(mem, link), 0 if staff else word(mem, link + 4)
 
     main, loan = targets()
-    result = Contract.read(mem, main), LoanContract.read(mem, loan)
+    contract = Contract.read(mem, main)
+    if diagnostic:
+        borrowed, evidence = _diagnose_loan(mem, loan, staff)
+    else:
+        borrowed, evidence = LoanContract.read(mem, loan), None
     if word(mem, address) != link or targets() != (main, loan):
         raise LoadError("Vínculo contratual mudou durante a leitura")
-    return result
+    return contract, borrowed, evidence
+
+
+def read_contracts(mem, ptr, *, staff=False):
+    return _read_contracts(mem, ptr, staff=staff, diagnostic=False)[:2]
+
+
+def read_contracts_diagnostic(mem, ptr, *, staff=False):
+    return _read_contracts(mem, ptr, staff=staff, diagnostic=True)
