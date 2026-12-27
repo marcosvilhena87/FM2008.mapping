@@ -1028,3 +1028,27 @@ sobrevivam à retirada da tela ou sejam autoritativas.
 Próximo controle na mesma sessão: busca das sete assinaturas
 antes e após sair da tela, comparar endereços ao descritor
 novo. Captura visual de fevereiro ainda pendente.
+
+### Controle pareado de assinaturas na sessão relocada
+
+05/02/2007, 52395: com Rankings Mundiais aberto, 281698304
+bytes, sete resultados PTR, zero ID; 7/7 endereços iguais
+aos do novo descritor (Guiné 0x1abd6598, Níger 0x1abd68b0,
+Congo 0x1abd69a0, Antilhas Holandesas 0x1abd6d48, EUA
+0x1abd6e80, Brasil 0x1abd7588, Timor Leste 0x1abd7708).
+Após abrir perfil de jogador, 283439104 bytes, zero
+candidatos das mesmas assinaturas. Em conjunto com o
+teste após reinicialização relatada (zero antes de ativar),
+e redescoberta relocada dos 208 registros, confirma
+dependência da interface desta representação na sessão
+examinada. A sobrevivência de antigas cópias na primeira
+sessão não demonstrava uma fonte persistente; nenhum
+dos sete registros exatos foi detectado após retirada
+da interface na nova sessão. Não exclui representação
+diferente, codificação ou outra localização. A consulta
+--ranking-fifa fica classificada como leitura real validada
+condicionada à tela em 52395, sem escrita e sem extensão
+automática para Nation ou demais builds. Buscar fonte
+subjacente mediante correlação dos valores conhecidos
+em intervalos já mapeados de Nation/seleção, mantendo
+a consulta existente intacta. Confronto visual pendente.
