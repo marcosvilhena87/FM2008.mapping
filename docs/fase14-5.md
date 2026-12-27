@@ -596,3 +596,33 @@ Próximo passo: localizar as seis posições por ponteiro Nation
 de países ausentes no catálogo observado, confirmar identidade
 e valores e identificar a origem das referências. Nenhuma
 promoção de escrita ou fonte autoritativa.
+
+### Recuperação das seis posições faltantes — 08/01/2007
+
+Build 52395, transcrição de fifa_seis_posicoes.json fornecida pelo
+operador. Busca por ponteiros dos países não incluídos nos 202 IDs,
+limitada aos ranks faltantes, examinou 292724736 bytes e retornou
+seis candidatos, um para cada posição:
+
+| País | ID | Slot | Rank | Pontos | Endereço observado |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Benin | 7 | 2 | 105 | 244 | 0x19e41018 |
+| República Centro Africana | 13 | 8 | 174 | 48 | 0x19e41030 |
+| Chade | 14 | 9 | 130 | 156 | 0x19e41060 |
+| Djibuti | 15 | 10 | 200 | 0 | 0x19e41078 |
+| Egito | 16 | 11 | 24 | 840 | 0x19e41090 |
+| Timor Leste | 5626837 | 224 | 208 | 0 | 0x19e42ad0 |
+
+União com fifa_lacunas.json: 208 IDs distintos, 208 ranks positivos
+únicos, conjunto exato 1..208, mesma build/data/sessão relatada;
+100% de cobertura numérica observacional, não homologação final.
+Egito, Djibuti e Timor Leste correspondem à UI anteriormente
+fornecida. Benin, República Centro Africana e Chade ainda precisam
+de confirmação visual. Os seis endereços obedecem ao mesmo
+alinhamento de 24 bytes: índices -7,-6,-4,-3,-2 e 278 a partir
+de 0x19e410c0. A extensão mínima que contém os 208 candidatos
+é 0x19e41018..0x19e42ad0 inclusive (286 células de 24 bytes,
+6864 bytes). Os 208 não foram relidos em uma única captura
+neste experimento; próximo controle é leitura integral e busca
+de referências de entrada. Nenhuma estrutura autoritativa ou
+permissão de gravação estabelecida.
