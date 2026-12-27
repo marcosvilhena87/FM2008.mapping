@@ -937,3 +937,22 @@ no recorte, ainda não necessariamente fonte autoritativa.
 Próxima busca: referências aos endereços A por múltiplas
 âncoras, validação de possíveis vetores de ponteiros e
 posterior investigação de seus proprietários. Sem gravação.
+
+### Referências diretas ao grupo A: resultado negativo
+
+Operador reportou REFERENCIAS=0, CANDIDATOS=0 na busca de
+ponteiros absolutos de 32 bits para sete âncoras do grupo A
+(ranks 1,22,29,97,147,180,208), após revalidação dos 208
+registros em 52395, 05/02/2007. O JSON completo da busca
+fifa_vetor_persistente.json ainda não foi recebido. Nenhum
+vetor de ponteiros para essas âncoras foi demonstrado nos
+blocos examinados; não exclui endereçamento indireto,
+relativo, via outro campo ou registros residuais. A captura
+completa fora da tela não distingue memória ativa de cópia
+residual criada pela interface. Próximo controle: salvar
+em arquivo separado, encerrar o processo, recarregar a
+mesma data sem abrir Rankings Mundiais e procurar assinaturas
+de valores de fevereiro com ponteiros Nation redeterminados.
+Comparar antes/depois da primeira ativação da tela na nova
+sessão. Nenhuma escrita ou promoção de mapeamento.
+CI 52141500870 aprovado para f8cf6b1.
