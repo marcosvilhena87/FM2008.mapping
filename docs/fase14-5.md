@@ -728,3 +728,24 @@ ou se o único hit representa outro objeto. O relatório não
 expõe contexto do hit filtrado. Próximo controle: abrir ranking
 FIFA na mesma sessão pós-recarga, manter data e repetir a sonda.
 Não promover a leitura normal de Nation, nem autorizar escrita.
+
+### Redescoberta real após abertura da tela FIFA pós-recarga
+
+Relatório fifa_descritor_reativado.json (52395, 08/01/2007):
+292593664 bytes, seis hits do marcador 0x01557c70, um cabeçalho
+aceito, zero rejeições após seleção. Marcador em 0x0e4bf400,
+descritor em 0x0e4bf404, vetor em 0x1a647a48, count=208 e
+capacidade candidata=400. Comparado a fifa_descritor_atual.json:
+208/208 IDs, slots, ranks e pontos idênticos, 0/208 endereços
+de registros iguais. Redescoberta dinâmica após reinicialização
+com abertura da tela FIFA comprovada nessa sessão. Antes da
+abertura, nenhum cabeçalho elegível; depois, um. Forte evidência
+de dependência da ativação da interface, não prova de que esse
+seja o único mecanismo de criação ou de armazenamento persistente.
+O marcador permanece igual entre as duas sessões desta build.
+CI 52137304720 do commit 9c1e53b concluído com sucesso. Próximo
+controle: sair da tela sem avançar e verificar disponibilidade
+pós-ativação; depois capturar atualização real do ranking com
+mudança observada de posição/pontos, mantendo a mesma carreira.
+Apenas leitura diagnóstica; proprietário persistente e escrita
+seguem não comprovados; demais builds sem marcador homologado.
