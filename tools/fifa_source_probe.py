@@ -41,7 +41,10 @@ e3cd9d4c303e9e03131e0cb4d76ad88f6a40353eae831073da5031353422ba5d.
 Zero cabeçalhos candidatos em março. Sem comparação com painel nessa coleta.
 Reteste 0cb9fe7: 6 marcadores em 318459904 bytes, nenhum cabeçalho.
 Diagnóstico na mesma passagem, sem seguir referências rejeitadas.
-As metades de 16 bits são hipóteses e não alteram os filtros.
+Na coleta e9e6f0f apenas o quinto marcador apresentou 208/400 em 16 bits.
+A inserção nativa 0x10db3d0 confirma WORD em +8/+12. Valores de 32 bits
+são mantidos apenas para diagnóstico. A comparação de março ainda depende
+da validação integral das linhas.
 Usar --against com a classificação imediatamente anterior para testar
 a variação. O programa não verifica continuidade da carreira ou do mês.
 
@@ -188,7 +191,8 @@ class HeaderAudit:
             yield address, block
 
     def record(self, data, pos, address):
-        ptr, n, cap = unpack("<III", data[pos+4:pos+16])
+        ptr, n32, cap32 = unpack("<III", data[pos+4:pos+16])
+        n, cap = n32 & 65535, cap32 & 65535
         reasons = []
         if not self.minimum <= n <= self.maximum:
             reasons.append("count")
@@ -203,7 +207,7 @@ class HeaderAudit:
         if pos >= 144:
             matches = sum(data[pos-144+k:pos-140+k] == pack("<I", v) for k, v in tables)
         self.details.append(dict(marker=hex(address), panel_tables=matches,
-                                 count32=n, capacity32=cap, count16=n & 65535,
+                                 count32=n32, capacity32=cap32, count16=n & 65535,
                                  capacity16=cap & 65535, failed=reasons))
 
 
@@ -212,7 +216,7 @@ def test_headers():
     raw = bytearray(160)
     for off, value in [(0, 0x1557cf4), (16, 0x1557ce0), (20, 0x1557cb8), (24, 0x1557cac)]:
         raw[off:off+4] = pack("<I", value)
-    raw[144:] = pack("<4I", marker, 65536, 208, 250)
+    raw[144:] = pack("<4I", marker, 65536, 543490256, 1629487504)
     raw.extend(pack("<4I", marker, 3, 65536+208, 0))
 
     class Source:
@@ -224,7 +228,7 @@ def test_headers():
         monitor = HeaderAudit(Source(), marker, 230, 8, 4096)
         list(monitor.blocks())
         a, b = monitor.details
-        if a["panel_tables"] != 4 or a["failed"] or b["count16"] != 208 or len(b["failed"]) != 4:
+        if a["panel_tables"] != 4 or a["failed"] or b["count16"] != 208 or len(b["failed"]) != 3:
             raise AssertionError(monitor.details)
 
 
