@@ -44,3 +44,20 @@ class GlobalTests(unittest.TestCase):
         self.index.snapshot.build.name = "outra"
         with self.assertRaises(LoadError):
             global_staff(self, self.index)
+
+    def test_secondary(self):
+        from tools.medical_fallback import secondary, STYLE
+        self.assertEqual(len(set(STYLE)), 13)
+        self.assertNotIn(32, STYLE)
+        for rep, ca, world in [(-1, 20, 20), (1049, 20, 20), (1050, 21, 20),
+                               (4150, 83, 41), (9500, 180, 95), (32767, 180, 180)]:
+            model = secondary(rep)
+            self.assertEqual(model["reputations"], [ca, ca, world])
+            self.assertEqual(model["pa"], ca)
+        self.assertEqual(secondary(1000)["factor"], 95)
+
+    def test_conflicts(self):
+        from tools.medical_fallback import conflicts
+        rows = [dict(best=None, club=1, factors=f) for f in ([1, 2], [2, 3], [3])]
+        self.assertEqual(conflicts(rows[:2], "club"), [])
+        self.assertEqual(conflicts(rows, "club"), [1])

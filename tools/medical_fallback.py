@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 from struct import unpack, unpack_from
 
+from src.fm2008.coach import COACH_FIELDS
+from src.fm2008.squad import _teams
 from src.fm2008.entities import build_index
 from src.fm2008.injury import BUILD
 from src.fm2008.injury_modifiers import native_factor, native_skill
@@ -21,6 +23,36 @@ from tools.medical_department import current_club, describe, verify
 
 SLOT = 0x1B1ECD0 + 0x13C
 DEFAULT = native_factor(80, native_skill(50))
+
+
+# Bytes assinados de Nation+156..168, na ordem das escritas de 0xC6FCA0.
+STYLE = (0, 19, 3, 20, 21, 5, 7, 8, 10, 16, 24, 17, 25)
+
+
+def secondary(rep, raw=50):
+    if type(rep) is not int or not -32768 <= rep <= 32767:
+        raise ValueError("Reputação inválida")
+    ca = max(20, min(180, rep // 50))
+    world = max(20, min(180, rep // 100))
+    return dict(rep=rep, ca=ca, pa=ca, reputations=[ca, ca, world],
+                factor=native_factor(ca, native_skill(raw)))
+
+
+def club_model(mem, index, club, raw):
+    choices = _teams(mem, index, club)
+    if not choices:
+        return dict(team=None, **secondary(1500, raw))
+    team = choices[0].team
+    rep, = unpack("<h", exact(mem, team.ptr+112, 2))
+    return dict(team=team.id, **secondary(rep, raw))
+
+
+def conflicts(rows, field):
+    groups = {}
+    for row in rows:
+        if not row["best"]:
+            groups.setdefault(row[field], set(range(1, 100))).intersection_update(row["factors"])
+    return sorted(k for k, v in groups.items() if not v and k is not None)
 
 
 def inspect(image):
@@ -40,6 +72,12 @@ def inspect(image):
                       (0xCE4867, "b928000000b232"), (0xC62E89, "a10ceeb101")]:
         if not image.startswith(bytes.fromhex(value), va-0x400000):
             raise ValueError(hex(va))
+    for site in (0xC6252D, 0xCA7F50):
+        if image[site-0x400000] != 232 or site+5+unpack_from("<i", image, site-0x400000+1)[0] != 0xC6FCA0:
+            raise ValueError("Chamada secundária divergente")
+    if [u(0x15B09CC+i) for i in range(204, 224, 4)] != [
+            0xCD3FD0, 0xCD4000, 0xCD4030, 0xA18870, 0xCD4060]:
+        raise ValueError("Setters divergentes")
     return dict(sha256=result["sha256"], native_class="ACTUAL_NON_PLAYER",
                 data="NON_PLAYING_DATA", ca=80, pa=200, raw=50, factor=DEFAULT)
 
@@ -65,7 +103,13 @@ def global_staff(mem, index):
     if not 0 <= ca <= 200:
         raise LoadError("CA inválida")
     hits = index.resolve(p+52, "comissao")
-    return dict(ca=ca, pa=pa, raw=attrs[32], skill=skill, factor=native_factor(ca, skill),
+    reps = list(unpack("<hhh", exact(mem, p+8, 6)))
+    changed = {name: attrs[i] for i, name in enumerate(COACH_FIELDS) if attrs[i] != 50}
+    return dict(reputations=reps, changed=changed,
+                outside_style=[k for i, k in enumerate(COACH_FIELDS) if i not in STYLE and k in changed],
+                secondary_signature=(ca == pa and 20 <= ca <= 180 and reps[:2] == [ca, ca]
+                                     and (reps[2] == max(20, ca//2) if ca < 180 else 90 <= reps[2] <= 180)),
+                ca=ca, pa=pa, raw=attrs[32], skill=skill, factor=native_factor(ca, skill),
                 all_50=attrs == bytes([50])*40, staff_hits=len(hits),
                 staff_id=_member(mem, index, p).staff_id if hits else None)
 
@@ -126,7 +170,8 @@ def compare(data, dep):
         rows.append(dict(**c, start=r["start"], mode=r["mode_23"], factors=fs,
                          default_match=DEFAULT in fs, best=best,
                          alternatives=[m for m in members if m["factor"] in fs]))
-    return dict(counts=counts, default_factor=DEFAULT, default_matches=coverage[DEFAULT],
+    return dict(club_conflicts=conflicts(rows, "club"), date_conflicts=conflicts(rows, "start"),
+                counts=counts, default_factor=DEFAULT, default_matches=coverage[DEFAULT],
                 coverage=coverage, rows=rows)
 
 
@@ -137,6 +182,7 @@ def live(source, index, data, dep, result):
     g = result["global"] = global_staff(mem, index)
     players = {p["player_id"]: p for p in data["players"]}
     clubs = {d["club_id"]: d for d in dep["departments"]}
+    models, cross = {}, Counter()
     seen, contracts, states = set(), {}, Counter()
     for row in result["rows"]:
         key, club = row["player_id"], row["club"]
@@ -147,6 +193,12 @@ def live(source, index, data, dep, result):
             if json.loads(json.dumps(describe(d))) != clubs[club]:
                 raise LoadError("Departamento mudou")
             seen.add(club)
+            models[club] = club_model(mem, index, club, g["raw"])
+        if not row["best"] and club in models:
+            row["club_model"] = model = models[club]
+            saved = g["factor"] in row["factors"]
+            predicted = model["factor"] in row["factors"]
+            cross[("global" if saved else "sem_global") + ("_com_clube" if predicted else "_sem_clube")] += 1
         if row["best"]:
             for t in clubs[club]["teams"]:
                 for m in t["members"]:
@@ -163,7 +215,8 @@ def live(source, index, data, dep, result):
         if a.get("factor") is not None:
             a["compatible"] = a["factor"] in row["factors"]
     mem.verify()
-    result.update(contracts=contracts, alternate_states=states,
+    result.update(club_cross=cross, alternative_matches=sum(
+        r["alternate"].get("compatible") is True for r in result["rows"]), contracts=contracts, alternate_states=states,
                   live_matches=result["coverage"][g["factor"]])
 
 

@@ -816,3 +816,44 @@ Com --live, pausar o mesmo save. A leitura revalida clubes, episódios
 e departamentos dos 141 casos, confronta o global e registra contratos
 atuais dos profissionais dos clubes divergentes. O arquivo de saída
 precisa ser novo. As demais builds continuam fora desta sonda.
+
+### Atualização compartilhada em 0xC6FCA0 (52395)
+
+A captura de 05/03/2007 mostrou CA e PA 20, Physio bruto 50,
+fator 95, atributos heterogêneos e zero correspondências no índice Staff.
+O inicializador 0xCE47E0 não descreve todo o ciclo de vida.
+
+0xC6252D (após testar +256) e 0xCA7F50 (após consultar a primeira
+equipe, quando presente) chamam 0xC6FCA0. Essa rotina lê o mesmo
+ponteiro global em 0xC6FCA4, sem alocar um profissional por clube.
+Se faltam o objeto ou o contexto necessário, retorna zero. A rotina
+chama Person virtual +0x1D0, zera NonPlayer+18..21 e passa a primeira
+equipe ou zero a +0x2D8 ou +0x2D0. Retorna via Person virtual +0x2B0.
+
+No ramo de clube, +0x6C virtual fornece o contexto e 0xC61060 lê
+Team[0]+112, com 1500 na ausência da primeira equipe. No outro ramo
+usa +268 do próprio contexto. A entrada R é Int16. Entre 0xC6FD70
+e 0xC6FE4A são aplicados os limites 20..180 após divisão inteira.
+Os métodos +0xCC, +0xD0, +0xD8 e +0xDC recebem R/50 (CA, PA,
++10 e +8). +0xD4 recebe R/100 (+12). Assim, R até 1049 produz
+20/20. A alternativa 1500 produz 30/30. A captura não identifica R.
+
+Entre 0xC6FE50 e 0xC7006E os bytes assinados +156..168 do contexto
+são limitados a 1..100 e copiados, em ordem, nos índices de base zero
+0, 19, 3, 20, 21, 5, 7, 8, 10, 16, 24, 17 e 25 de NON_PLAYING_DATA+28.
+O índice 32 (Physio) fica fora das escritas diretas. A seleção médica
+0xC62DE0 usa o estado disponível em 0xC62E89 sem chamar diretamente
+0xC6FCA0. O último contexto pode diferir do clube do lesionado.
+
+Nos 138 episódios, 73 aceitam 95. Dos 20 clubes com episódios repetidos,
+13 não admitem fator constante. O mesmo ocorre em 8 das 29 datas
+repetidas. A data de início não garante a data de recálculo. Os nove
+primeiros membros alternativos representam sete profissionais, nenhum
+compatível. Os três casos divergentes locais não têm vínculo alternativo
+na captura e todos os contratos examinados começam antes das lesões.
+
+Repetir a coleta anterior com --save contexto_2007-03-05.json.
+club_cross compara dois cenários atuais, sem inferir o responsável
+histórico. secondary_signature testa coerência numérica das cinco palavras.
+outside_style aponta desvios de 50 fora dos treze campos. Os cenários
+usam o Physio global observado, sem executar métodos do jogo.
