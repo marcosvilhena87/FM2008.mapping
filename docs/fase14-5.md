@@ -1073,3 +1073,25 @@ dos slots 187..196, dez países sul-americanos, com larguras
 2/4 e strides diagnósticos, antes de abrir Rankings
 Mundiais. Eventuais candidatos devem ser validados contra
 todo o catálogo, não confundidos com a estrutura da UI.
+
+### Busca por pontos em ordem dos slots: negativa
+
+52395, 05/02/2007, 283734016 bytes examinados, zero
+sequências candidatas para dez slots Nation consecutivos
+187..196 (Argentina..Venezuela), valores de pontos LE
+de 2/4 bytes, strides entre largura e 64. Resultado
+negativo para as representações específicas pesquisadas,
+não prova ausência de dados persistentes. Em conjunto
+com a correlação Nation direta e o ciclo de vida da UI,
+recomenda-se interromper as buscas puramente correlacionais.
+Preservar consulta --ranking-fifa condicionada à interface.
+Próxima investigação proposta: identificar o executável
+nativo fm.exe correspondente a 52395 (SHA-256, arquitetura
+PE, base/RVAs, seções), localizar referências ao marcador
+0x01557c70 após confirmar seu vínculo ao módulo, e rastrear
+as rotinas de criação/preenchimento do vetor FIFA e
+origens dos valores. Não confundir o PE nativo do jogo
+com FMRTE.exe (.NET) nem tratar marcador absoluto como
+RVA comprovada. Não incluir executável proprietário no
+repositório, não realizar escrita/process patch.
+Depende de disponibilização do binário local pelo operador.
