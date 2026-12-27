@@ -292,3 +292,97 @@ O byte +70 continua sem nome. Estados médicos null não equivalem
   propriedade; repetir controle em outras builds e em novas
   transições independentes conforme matriz de coleta.
 - PR #18 permanece em rascunho.
+
+
+## Ranking mundial FIFA — investigação real 52395 (08/01/2007)
+
+Fonte: transcrições e tela do ranking mundial do FM 2008 fornecidas
+pelo operador; PR #18, discussão. A competição 1301385 resolve como
+Campeonato do Mundo; sua cadeia de standings (RID 305) não retorna
+classificação vinculada. Não confundir standings e ranking FIFA.
+
+### Nation e resultados negativos
+
+A janela Nation+244..269 dos cinco países confirma os seis
+indicadores já mapeados, porém +260=3 e +264=4 em todos, apesar
+de ranks distintos. +252 é compartilhado, +256 varia. A leitura
+limitada e validada de +256 mostra três referências com diferenças
+de 12 e quarta nula; os 15 intervalos referenciados repetem
+0x0166a398 em +0 e 0x0166a38c em +4, com +8 variável. Hipótese
+de vetor 3/4, finalidade não demonstrada nem associada ao ranking.
+Busca por nove pontos consecutivos em LE16/LE32, stride até 256,
+examinou 291717120 bytes dos blocos legíveis e não achou candidato.
+Não exclui estruturas não ordenadas, indiretas ou não abrangidas.
+
+### Estruturas candidatas encontradas
+
+Busca por ID/ponteiro e pontos em +6, sem divisor, confirmou cinco
+países; ampliação confirmou os nove abaixo e 34 ocorrências
+impressas (25 ID, 9 PTR). Em todas, +4 LE16 coincide com a posição,
++6 LE16 com os pontos; +8 LE16=0, portanto LE32 em +6 também
+coincide. Não confundir estas larguras sobrepostas.
+
+| País | ID | Rank UI e lido | Pontos UI e lidos |
+| --- | ---: | ---: | ---: |
+| Brasil | 1651 | 1 | 1648 |
+| Itália | 776 | 2 | 1550 |
+| Argentina | 1649 | 3 | 1478 |
+| França | 769 | 4 | 1462 |
+| Inglaterra | 765 | 5 | 1434 |
+| Holanda | 784 | 6 | 1322 |
+| Espanha | 796 | 7 | 1308 |
+| Portugal | 788 | 8 | 1300 |
+| Alemanha | 771 | 9 | 1228 |
+
+PTR: segmento reconhecido de 66 registros (passos de 24) entre
+0x1bcb2958 e 0x1bcb2f70; há outras ocorrências fora desse segmento.
+ID: três grupos de ocorrências (passos de 12), um segmento de 161
+registros entre IDs em 0x0db2cf6e e 0x0db2d6ee. Os endereços são
+observações da sessão, não constantes de implementação.
+
+Brasil em ID−2 decodifica <HIHI> = (189,1651,1,1648).
+Hipótese de registro de 12 bytes: slot u16 +0, ID u32 +2,
+rank u16 +6, pontos brutos u32 +8. A extensão por prefixos
+consecutivos cobre 72 registros (126..197) e interrompe em lacunas;
+não implica fronteira de tabela. Não extrapolar base pelo ordinal.
+
+**Validação com vetor Nation:** 160 dos 161 registros ID têm
+prefixo igual ao slot indexado e ponteiro do vetor correspondente.
+Exceção: Uganda ID 52, prefixo 10, slot 47, rank 99, pontos 270;
+não corrigir automaticamente, descartar como registro elegível
+na sonda estrita e manter divergência explícita. Semântica de
+ranking e pontos tem forte corroboração transversal em 52395,
+mas proprietário, limites definitivos, autenticidade das cópias,
+largura efetiva, atualização temporal e persistência FIFA não
+foram homologados.
+
+### Ferramenta experimental reutilizável
+
+```powershell
+py -3 -m tools.fifa_probe --anchor 1651 --anchor 776 --anchor 1649 --anchor 769 --anchor 771
+```
+
+A ferramenta busca assinaturas dinâmicas de slot/ID obtidas do
+vetor atual (até 16 âncoras; sem pontos, ranks ou endereços fixos),
+em blocos legíveis já abrangidos pelo carregador. Agrupa registros
+ID com incremento estrito de slot (permite lacunas), mínimo 8,
+variedade de posições/pontos, rank dentro do catálogo e pontos
+brutos u32 <=65535 como filtro conservador desta sonda, não limite
+funcional comprovado. Revalida registros, IDs, ponteiros do vetor
+e data, relata limites e discrepâncias reconhecíveis, mantém
+cópias independentes e sinaliza conflitos. Não segue ponteiros
+candidatos e não escolhe uma tabela autoritativa. `--full` mostra
+todos os registros aceitos; sem a opção, são exibidos os 15
+melhores em cada segmento. O algoritmo não garante cobertura
+integral de tabelas com lacunas, formatos diferentes, segmentos
+curtos ou regiões fora da faixa do scanner. O formato PTR não é
+resolvido por esta ferramenta.
+
+Validação local: 390 testes coletados, 387 aprovados, 3 ignorados
+por exigirem Windows; 5 novos testes (incluindo subcasos das
+quatro builds) cobrem cópias divergentes, prefixo incompatível,
+fronteira de blocos, falso positivo curto, vetor/registro
+alterado e âncora inexistente. Matriz: 59 itens válidos.
+Rodar a sonda no Windows 52395, com tela FIFA aberta e depois
+fora dela, após recarga e após atualização real do ranking.
+Não promover campos FIFA à API normal ou autorizar escrita.
