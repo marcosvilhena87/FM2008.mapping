@@ -895,3 +895,24 @@ de cada grupo, cruzamento de cada identidade, rank, pontos e
 variação com os 208 registros de fevereiro, revalidação de leitura
 e data. Não promover campos Nation ou habilitar gravação.
 CI 52140696182 aprovado para ce7df05.
+
+### Expansão dos grupos fora da tela (resultado relatado)
+
+Operador executou a expansão limitada (461 posições potenciais
+por âncora, stride 24, build 52395/data 05/02/2007). Grupo A:
+208 registros, 208 países e posições distintos, zero duplicados,
+nenhuma posição faltante; Grupo B: 15 registros, 15 países e
+posições distintos, zero duplicados, 193 posições faltantes.
+A busca exige correspondência de ID resolvido, rank, pontos e
+variação com a captura fevereiro, revalida identidade Nation,
+slot, bytes e data. A cobertura de B é apenas para a janela
+pesquisada, não demonstra que a representação anterior seja
+incompleta globalmente. O resumo do console comprova recuperação
+relatada de todos os países fora de Rankings Mundiais nesta
+sessão; não comprova contiguidade física, limites, propriedade,
+persistência após recarga, atualização longitudinal independente
+ou autorização de escrita. Arquivo fifa_estrutura_persistente.json
+gerado no Windows; inspeção integral ainda pendente de envio.
+Próximo passo: auditar endereços, lacunas, ordem e possíveis
+referências ao grupo A sem assumir endereço absoluto constante.
+CI 52141132062 aprovado para 9baf95d.
