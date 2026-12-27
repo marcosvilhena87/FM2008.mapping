@@ -33,6 +33,9 @@ MIN_COUNT = 8
 MAX_CAPACITY = 4096
 MAX_HEADERS = 128
 HEADER_SIZE = 16
+# 52395: 0x10db3d5/0x10db3d9 comparam WORDs e 0x10db401 incrementa
+# somente +8. Preservar os 16 bytes integrais nas releituras de estabilidade.
+HEADER_FORMAT = "<IIH2xH2x"
 
 
 def _scan(source, marker, max_count):
@@ -58,7 +61,7 @@ def _scan(source, marker, max_count):
                 # Carry mantém só 15 bytes; header completo não se repete.
                 hits += 1
                 raw = data[pos:pos+HEADER_SIZE]
-                _, ptr, count, capacity = unpack("<4I", raw)
+                _, ptr, count, capacity = unpack(HEADER_FORMAT, raw)
                 if (MIN_COUNT <= count <= max_count
                         and count <= capacity <= MAX_CAPACITY
                         and ptr % 4 == 0
@@ -93,7 +96,7 @@ def probe(source, index, *, diagnose=False):
     def inspect_rejected(address, header, strict_reason):
         # Captura separada, explicitamente diagnóstica; nunca promove o candidato.
         capture = CaptureReads(source)
-        _, vector, count, capacity = unpack("<4I", header)
+        _, vector, count, capacity = unpack(HEADER_FORMAT, header)
         report = {"descriptor_address": hex(address+4), "vector": hex(vector),
                   "count": count, "capacity_candidate": capacity,
                   "strict_rejection": strict_reason, "rows": []}
@@ -166,7 +169,7 @@ def probe(source, index, *, diagnose=False):
 
     for address, header in sorted(headers.items()):
         capture = CaptureReads(source)
-        _, vector, count, capacity = unpack("<4I", header)
+        _, vector, count, capacity = unpack(HEADER_FORMAT, header)
         rows, seen_ids, seen_records, seen_previous = [], set(), set(), set()
         last_points = None
         try:
