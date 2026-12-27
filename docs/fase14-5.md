@@ -991,3 +991,17 @@ abrir Rankings Mundiais, executar CLI e repetir exatamente
 a busca das sete assinaturas. Se recuperadas, sair da tela
 e repetir para distinguir ciclo de vida das cópias e do
 descritor. Sem escrita e sem inferência às outras builds.
+
+### Reativação da consulta após recarga relatada
+
+Após o teste negativo de assinaturas (279347200 bytes, zero
+candidatos), operador abriu Rankings Mundiais e executou
+--ranking-fifa na mesma data 05/02/2007. Console voltou a
+mostrar 208 países (posições 1..208; Brasil 1648/+0,
+Guiné 810/-7, Níger 113/+22, Timor Leste 0/+0), com as
+mesmas nove ocorrências de jogadores não mapeados.
+A recuperação da consulta condicionada está demonstrada
+no retorno relatado; ainda falta executar a mesma busca
+de sete assinaturas após ativação e obter relatório do
+descritor para distinguir cópias, comparar endereços e
+verificar seu ciclo de vida. Não prova fonte persistente.
