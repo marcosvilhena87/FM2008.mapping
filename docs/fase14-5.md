@@ -831,3 +831,28 @@ pendente, demais três builds sem marcador comprovado. Os quatro
 novos testes sintéticos cobrem captura imutável, falta de descritor,
 data alterada, ambiguidade e integração CLI; a matriz conserva
 os 59 itens.
+
+### Validação real da consulta CLI (05/02/2007)
+
+Execução de `--ranking-fifa` no Windows, build 52395, duas chamadas
+(terminal e redirecionamento para arquivo). Evidência recebida:
+fifa_cli_fevereiro.txt, SHA-256
+a7dd6c8e0764518645567cac1b0f212f9fdc0b5f1ba56c3fac2035881baca873
+(arquivo original CP1252). Comparação automatizada com
+fifa_fevereiro_corrigido.json, SHA-256
+c46230794a6ca573456c72f5f2ae9ab1c8ed7c62133eb38567b38732ac0cc49d:
+208/208 linhas idênticas em posição, ID, nome, pontos e variação.
+208 IDs e posições distintos, pontuação não crescente e posições
+anteriores formando permutação 1..208. Variação: 41 subidas,
+79 descidas, 88 sem mudança; limites -7 e +22.
+Confirma a integração CLI em partida real, condicionada à tela,
+na build 52395; a sonda e a CLI compartilham o decodificador,
+portanto a igualdade não substitui confronto visual independente.
+A seleção de 9 jogadores de tipo não mapeado permanece reportada
+pelo índice; nenhum layout alternativo foi interpretado e não
+impediu a consulta FIFA. Não representa índice integral homologado.
+GitHub Actions 52139871969 aprovado para d448433.
+Próximos controles: captura da UI de fevereiro com posições,
+pontos e variações; saída da tela e reabertura sem avançar data
+para confirmar comportamento da CLI. Sem escrita, sem promoção
+automática de campos em Nation, sem extrapolação às outras builds.
