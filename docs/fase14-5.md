@@ -1052,3 +1052,24 @@ automática para Nation ou demais builds. Buscar fonte
 subjacente mediante correlação dos valores conhecidos
 em intervalos já mapeados de Nation/seleção, mantendo
 a consulta existente intacta. Confronto visual pendente.
+
+### Correlação direta no prefixo Nation
+
+Operador reportou 52395, 05/02/2007, 208 países, janela
+Nation +0..269, comparação de valores inteiros LE de
+larguras 1/2/4 conforme o campo, excluídos zeros. Máximos:
+pontos 3/196 (1,53%) em +208, rank 3/208 (1,44%),
+rank anterior 4/208 (1,92%) em +20, variação 24/120
+(20%) em vários offsets. +20 é ID já conhecido; não
+reinterpretar como rank. A referência fevereiro contém
+exatamente 24 ocorrências de variação +1 (e 39 de -1,
+24 de -2), portanto coincidências com bytes/sentinelas
+comuns não demonstram significado. Sem candidato coerente
+para campos diretos no prefixo examinado; resultado não
+exclui outra codificação, dados indiretos ou estrutura fora
+do prefixo. Nenhuma alteração no layout Nation.
+Próximo teste: busca de sequência de pontos na ordem
+dos slots 187..196, dez países sul-americanos, com larguras
+2/4 e strides diagnósticos, antes de abrir Rankings
+Mundiais. Eventuais candidatos devem ser validados contra
+todo o catálogo, não confundidos com a estrutura da UI.
