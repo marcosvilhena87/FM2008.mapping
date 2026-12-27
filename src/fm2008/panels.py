@@ -20,6 +20,8 @@ class Panel:
     base: int
     layout: dict
     values: object
+    owner: int
+    block: str
 
     def get(self, key):
         if key not in self.layout:
@@ -60,39 +62,39 @@ def resolve(mem, index, panel, key, slot):
                 or sum(r.team_ptr == row.team_ptr for r in league.standings) != 1):
             raise LoadError("Equipe da linha ausente, repetida ou incompatível")
         tag = identity(league.league) + identity(row.team) + identity(row.owner)
-        return Panel(tag, row.pointer, STANDING, row)
+        return Panel(tag, row.pointer, STANDING, row, league.league.ptr, "classificacao")
     if slot is not None:
         raise ValueError("Somente a classificação aceita linha")
     if panel == "nacao":
         n = NationSnapshot.from_id(mem, index, key)
-        return Panel(identity(n.nation), n.nation.ptr, INDICATORS, n)
+        return Panel(identity(n.nation), n.nation.ptr, INDICATORS, n, n.nation.ptr, "nacao")
     if panel == "equipe":
         club = ClubSnapshot.from_team_id(mem, index, key)
         team = club.team(key)
         e = team.choice.team
-        return Panel(identity(club.club) + identity(e), e.ptr, TEAM, team)
+        return Panel(identity(club.club) + identity(e), e.ptr, TEAM, team, e.ptr, "equipe")
     if panel in ("clube", "financas"):
         c = ClubSnapshot.from_id(mem, index, key)
         if panel == "clube":
-            return Panel(identity(c.club), c.club.ptr, CLUB, c)
+            return Panel(identity(c.club), c.club.ptr, CLUB, c, c.club.ptr, "clube")
         if c.finances is None:
             raise LoadError("Finanças ausentes ou de outra build")
-        return Panel(identity(c.club), c.finances.ptr, BUDGET, c.finances)
+        return Panel(identity(c.club), c.finances.ptr, BUDGET, c.finances, c.club.ptr, "financas")
     if panel == "comissao":
         s = StaffSnapshot.from_id(mem, index, key)
         attrs = s.career.attributes
         if attrs is None:
             raise LoadError("Bloco técnico ausente")
         return Panel(identity(s.identity), s.career.pointer, COACH_RAW,
-                     {k: attrs[k] for k in COACH_RAW})
+                     {k: attrs[k] for k in COACH_RAW}, s.identity.ptr, "atributos técnicos")
     if panel in ("jogador", "posicoes", "atributos"):
         shot = PlayerSnapshot.from_id(mem, index, key)
         tag = identity(shot.player.identity)
         if panel == "jogador":
-            return Panel(tag, shot.identity.sports, SPORT, shot.player.info)
+            return Panel(tag, shot.identity.sports, SPORT, shot.player.info, shot.player.identity.ptr, "")
         if not shot.skills:
             raise LoadError("Habilidades ausentes")
         if panel == "posicoes":
-            return Panel(tag, shot.skills.pointer, POSITIONS_RAW, dict(shot.skills.positions))
-        return Panel(tag, shot.skills.pointer, ATTRIBUTES_RAW, dict(shot.skills.attributes))
+            return Panel(tag, shot.skills.pointer, POSITIONS_RAW, dict(shot.skills.positions), shot.player.identity.ptr, "skills")
+        return Panel(tag, shot.skills.pointer, ATTRIBUTES_RAW, dict(shot.skills.attributes), shot.player.identity.ptr, "skills")
     raise ValueError("Painel não disponível para edição")

@@ -13,6 +13,7 @@ from src.fm2008 import ClubLink, ClubSnapshot, SquadSnapshot
 from src.fm2008.__main__ import main
 from src.fm2008.entities import build_index
 from src.fm2008.loader import LoadError
+from src.fm2008.player import LAYOUTS
 
 C, T, B = 0x61000, 0x53000, 0x55000
 F, S, A = 0xD3000, 0xD4000, 0xD5000
@@ -22,6 +23,13 @@ D, U = 0xD6000, 0xD7000
 class ClubFixture:
     def prepare(self, case=CASES[-1]):
         m = self.m = StaffMatch(case)
+        # Blocos independentes para as carreiras, e ausência explícita nos
+        # campos do segundo jogador que a proteção global consulta.
+        layout = LAYOUTS[m.snapshot().build.name]
+        m.put(0x42000+layout.hybrid_skills, 0xC3000)
+        m.write(0xC3000+28, "80B", *range(28, 108))
+        for off in (48, layout.skills, 396, 440, 444):
+            m.put(0x51000+off, 0)
         m.put(C + 104, 0xD0000)
         m.put(0xD0000, B, T)
         m.write(C + 108, "B", 2)
@@ -41,6 +49,8 @@ class ClubFixture:
             m.write(team + 112, "h", rep)
             m.write(team + 96, "B", 3)
             m.put(team + 108, stadium)
+        m.put(B + 180, 0xD8000)
+        m.put(0xD8000, 0x50000)
         m.put(T + 180, 0xD1000)
         m.put(0xD1000, 0x50000)
         m.put(S + 36, m.name("Estádio do Norte", False))
@@ -55,10 +65,13 @@ class ClubFixture:
         m.put(U + 84, 0)
         m.write(U + 60, "B", 0)
         m.write(U + 184, "B", 0)
+        m.put(U + 108, 0)
         m.put(D + 20, 78)
         m.put(D + 40, m.name("Clube de Futebol do Nordeste", False))
         m.put(D + 56, m.name("CFNE", False))
         m.put(D + 220, 0x60000)
+        m.put(D + 284, 0)
+        m.write(D + 312, "B", 0)
         m.put(D + 104, 0xD9000)
         m.write(D + 108, "B", 1)
         m.put(0xD9000, U)
