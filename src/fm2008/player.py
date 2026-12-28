@@ -188,7 +188,8 @@ class Player:
                 extra["contract"], extra["loan"], loan_evidence = read_contracts_diagnostic(mem, p, staff=hybrid, build=build.name)
             else:
                 extra["contract"], extra["loan"] = read_contracts(mem, p, staff=hybrid, build=build.name)
-            if not hybrid and build.name == "v8_0_2v1" and not extra["loan"]:
+            if (not hybrid and build.name == "v8_0_2v1" and not extra["loan"]
+                    and (not diagnostic_loan or loan_evidence.state == "marcador_divergente")):
                 secondary = second_full(mem, p, extra["contract"])
                 if secondary and diagnostic_loan:
                     loan_evidence = LoanEvidence("segundo_contrato_completo")
