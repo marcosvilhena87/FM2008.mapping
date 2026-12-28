@@ -29,6 +29,41 @@ class BanDecision:
     active: Optional[bool]
     blocked: Optional[bool]
 
+    @property
+    def status_mask(self):
+        """Contribuição isolada em A72497, sem precedência entre registros."""
+        if self.blocked is None:
+            return None
+        if not self.blocked:
+            return 0
+        return 0x4000 if self.ban.scope_code == 26 else 0x8000
+
+    def cleanup_if_visited(self, slot, *, manager, competition_gate=None,
+                           sequence=False, remove=False):
+        """Somente sobre o original, supondo que o percurso alcance este item.
+
+        competition_gate=None representa chamada sem competição. Para +F4
+        o teste independe do gate. Não executa nem solicita a remoção.
+        """
+        if slot not in (0xEC, 0xF4):
+            raise ValueError("Slot disciplinar inválido")
+        if type(manager) is not bool or type(sequence) is not bool or type(remove) is not bool:
+            raise TypeError("Indicadores booleanos obrigatórios")
+        if competition_gate is not None and type(competition_gate) is not bool:
+            raise TypeError("Gate inválido")
+        if slot == 0xF4 and (sequence or remove):
+            raise ValueError("Sequência e opção de remoção pertencem a +EC")
+        if not manager or self.ban.days < 0:
+            return False
+        if slot == 0xEC:
+            if sequence or not remove or competition_gate is False:
+                return False
+        elif self.ban.scope_code != 26:
+            return False
+        if self.state == "indeterminado":
+            return None
+        return self.state == "expirada"
+
 
 def _any(values):
     values = tuple(values)
@@ -45,22 +80,37 @@ class PlayerDisciplineAvailability:
     blocked: Optional[bool]
     decisions: tuple[BanDecision, ...]
 
+    @property
+    def expired_count(self):
+        return sum(d.state == "expirada" for d in self.decisions)
+
     @classmethod
     def from_id(cls, source, index, player_id, **context):
         return cls.from_snapshot(PlayerSuspensionSnapshot.from_id(source, index, player_id),
                                  **context)
 
     @classmethod
-    def from_snapshot(cls, snapshot, *, competition_id=None, gate=None, facts=None):
-        """gate é COMP.virtual+68(1). facts recebe cada suspensão e retorna FixtureFacts."""
-        if competition_id is None and (gate is not None or facts is not None):
+    def from_snapshot(cls, snapshot, *, competition_id=None, gate=None, facts=None,
+                      fixture_gate=None):
+        """gate representa +68(1). fixture_gate representa +68(0) em DB4E90.
+
+        Omitir fixture_gate consulta os métodos individuais, sem o filtro externo.
+        facts recebe cada suspensão e retorna FixtureFacts para a mesma partida.
+        """
+        if fixture_gate is not None and type(fixture_gate) is not bool:
+            raise TypeError("Filtro de partida inválido")
+        if gate is not None and type(gate) is not bool:
+            raise TypeError("Gate inválido")
+        if competition_id is None and (gate is not None or facts is not None or fixture_gate is not None):
             raise ValueError("Informe a competição consultada")
         rows = []
         for b in snapshot.suspensions:
             state, active = status(b, snapshot.date)
             blocked = None
-            eligible = (b.days >= 0 if competition_id is not None else None) if b.scope_code == 26 else gate
-            if active is False or eligible is False:
+            eligible = gate
+            if b.scope_code == 26:
+                eligible = b.days >= 0 if competition_id is not None else None
+            if active is False or eligible is False or fixture_gate is False:
                 blocked = False
             elif active and eligible is True and facts and b.scope_code in SCOPES:
                 f = facts(b)

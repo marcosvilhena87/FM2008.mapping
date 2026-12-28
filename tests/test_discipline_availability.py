@@ -61,3 +61,67 @@ class Availability(unittest.TestCase):
                          ((-128, -1),))
         self.assertEqual(project_merge([B], replace(B, matches=0), lambda *_: True),
                          (((1, -1), (0, -1)), (), False))
+
+
+class Cleanup(unittest.TestCase):
+    def test_jevric(self):
+        j = replace(R, days=303, calculated_end=date(2007, 5, 31), scope_code=26)
+        before = check(j, day=j.calculated_end)
+        after = check(j, day=date(2007, 6, 1))
+        self.assertFalse(before.decisions[0].cleanup_if_visited(0xf4, manager=True))
+        self.assertEqual((after.present, after.active, after.blocked, after.expired_count),
+                         (True, False, False, 1))
+        test = after.decisions[0].cleanup_if_visited
+        self.assertTrue(test(0xf4, manager=True, competition_gate=False))
+        self.assertFalse(test(0xf4, manager=False))
+        self.assertFalse(test(0xec, manager=True))
+        self.assertTrue(test(0xec, manager=True, remove=True))
+        self.assertFalse(test(0xec, manager=True, remove=True, sequence=True))
+        self.assertFalse(test(0xec, manager=True, remove=True, competition_gate=False))
+        with self.assertRaises(ValueError):
+            test(0xf4, manager=True, remove=True)
+        self.assertEqual(after.expired_count, 1)
+        expired = check(R, day=date(2007, 6, 1)).decisions[0]
+        self.assertFalse(expired.cleanup_if_visited(0xf4, manager=True))
+
+    def test_masks(self):
+        for scope, mask in [(25, 0x8000), (26, 0x4000)]:
+            b = replace(R, scope_code=scope)
+            self.assertIsNone(check(b).decisions[0].status_mask)
+            r = check(b, competition_id=1, gate=True,
+                      facts=lambda _: FixtureFacts(END, True, team_present=True, team_64=0))
+            self.assertEqual(r.decisions[0].status_mask, mask)
+
+    def test_monitor(self):
+        from io import StringIO
+        import json
+        from contextlib import redirect_stdout
+        from tools.ban_timeline import monitor, LoadError
+        t = [0]
+        def wait(delta):
+            t[0] += delta
+        shots = iter([check(R), LoadError("falha"), check(R), check()])
+        def read():
+            x = next(shots)
+            if isinstance(x, LoadError):
+                raise x
+            return x
+        out = StringIO()
+        with redirect_stdout(StringIO()):
+            result = monitor(read, out, 1, 250, lambda: t[0], wait)
+        self.assertEqual(result, dict(accepted=3, rejected=1, events=2))
+        first, error, last = map(json.loads, out.getvalue().splitlines())
+        self.assertTrue(first["present"])
+        self.assertNotIn("present", error)
+        self.assertEqual(last["previous_valid_s"], .5)
+        self.assertFalse(last["present"])
+
+    def test_outer_gate(self):
+        b = replace(R, scope_code=26)
+        for outer in (False, True):
+            r = check(b, competition_id=1, gate=False, fixture_gate=outer,
+                      facts=lambda _: FixtureFacts(END, True, team_present=True, team_64=0))
+            self.assertEqual(r.blocked, outer)
+            self.assertTrue(r.active)
+        with self.assertRaises(TypeError):
+            check(b, competition_id=1, fixture_gate=1)
