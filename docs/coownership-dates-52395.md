@@ -6,7 +6,7 @@ Endereços e deslocamentos prefixados por 0x em hexadecimal. Os demais deslocame
 
 ## Fluxo nativo
 
-0x008E73C5 é uma chamada virtual dentro de 0x008E7180. O inicializador chama 0x008E6F00 em 0x00909730 e 0x008E7180 em 0x0090973A. A ordem importa para definir o que é a data original na entrada deste bloco.
+0x008E73C5 é uma chamada virtual dentro de 0x008E7180. O inicializador chama 0x008E6F00 em 0x00909733 e 0x008E7180 em 0x0090973A. A ordem importa para definir o que é a data original na entrada deste bloco.
 
 1. A base 0x01B1ECD0 fornece a contagem via 0x00C21B10 e cada Person via 0x00C21650. 0x0045DD80 consulta o byte da base 0x01911140 deslocado de 0x219. Em ACTUAL_PLAYER, tabela 0x015AB12C, +0x2A4 passa por 0x00CBAD10 e 0x00CBAD20 para obter Player em Person−236. +0x2A0 passa por 0x00CBAD00 e 0x00C889C0 para obter a base Person+36. +0x29C retorna zero via 0x00433B50.
 2. Com Player e indicador global habilitado, Player +0xCC chama 0x00CB2DF0. A consulta virtual +0x68 de FULL_CONTRACT testa o bit 0 do byte +60 via 0x0058B8F0. O clube em +64 é confrontado com o proprietário de Team obtido por Player+348, Team+56 e Team+64 igual a zero em 0x00C7C7A0. Isso separa o clube atual do outro participante.
