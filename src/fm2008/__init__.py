@@ -32,11 +32,13 @@ from .settings import Preferences, Language, Settings, ConfigError
 from .injury import Injury, PlayerInjurySnapshot
 from .suspension import PlayerSuspensionSnapshot, Suspension
 from .discipline_snapshot import PlayerDisciplineSnapshot
+from .discipline_availability import PlayerDisciplineAvailability
 from .recovery import RecoveryEntry, RecoverySnapshot
 from .injury_history import PlayerInjuryHistorySnapshot, InjuryHistoryEntry
 
 __all__ = [
     "PlayerDisciplineSnapshot",
+    "PlayerDisciplineAvailability",
     "PlayerSuspensionSnapshot", "Suspension",
     "Injury", "PlayerInjurySnapshot", "RecoveryEntry", "RecoverySnapshot",
     "PlayerInjuryHistorySnapshot", "InjuryHistoryEntry",
