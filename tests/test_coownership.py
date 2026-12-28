@@ -78,3 +78,64 @@ class CoOwnershipTests(unittest.TestCase):
             result = probe(self.m, idx, [830300])
         self.assertEqual(result["second_plus_52_weeks"], 1)
         self.assertEqual(result["same_pairs"], 1)
+
+    def test_auction(self):
+        from src.fm2008.coownership import capped_half, select_bid
+        self.assertEqual(capped_half(11, 10), 5)
+        self.assertEqual(capped_half(-11, 10), -5)
+        self.assertEqual(capped_half(11, 3), 3)
+        self.assertEqual(select_bid([(1, 7), (2, 7)], 2), 1)
+        self.assertEqual(select_bid([(1, 7), (2, 7)], None), 0)
+        self.assertEqual(select_bid([(1, 7), (2, 6)], 2), 0)
+        self.assertIsNone(select_bid([], None))
+
+    def test_offers(self):
+        from src.fm2008.coownership import _offers
+        m, person = self.m, 0x50000+236
+        m.put(person-4, 0, 0x15ab12c)
+        m.write(MANAGER+8, "4I", 0x154ebe0, 0xd5000, 1, 1)
+        m.put(person+216, 0xd6000)
+        m.write(0xd6000, "II", 0xd7000, 0)
+        m.put(0xd7000, 0)
+        m.put(0xd5000, 0xd8000)
+        m.put(0xd8000, 0x12a924c, person, 0, 0, 0, 450)
+        m.write(0xd8000+36, "B", 23)
+        m.write(0xd8000+100, "ib", -1, 2)
+        idx = build_index(m, m.snapshot())
+        row, = _offers(m, idx, person)
+        self.assertEqual((row.amount_raw, row.option_raw, row.periods), (450, -1, 2))
+        m.write(0xd6004, "I", 0xd6000)
+        self.assertRaises(LoadError, _offers, m, idx, person)
+        m.write(0xd6004, "I", 0)
+        m.put(0xd8004, person+4)
+        self.assertRaises(LoadError, _offers, m, idx, person)
+
+    def test_calendar_and_exit(self):
+        from tools.coownership_probe import schedule, compare
+        case = dict(player_id=1, game_date="2007-06-01", contracts=[],
+                    info=dict(slot=1, reference_date="2009-06-30"))
+        a = dict(build="v8_0_2v1", cases=[case])
+        self.assertEqual(schedule(a), {"2008-07-01": [1], "2009-06-30": [1]})
+        b = dict(a, cases=[dict(case, info=dict(case["info"], slot=0))])
+        self.assertEqual(compare(a, b)["changed"], 0)
+        b["cases"][0]["info"] = None
+        self.assertEqual(compare(a, b)["changed"], 1)
+        self.assertRaises(ValueError, compare, a, dict(a, cases=[]))
+
+    def test_offer_comparison(self):
+        from tools.coownership_probe import compare
+        case = dict(player_id=42, game_date="2008-07-01", info=None, contracts=[])
+        a = dict(build="v8_0_2v1", cases=[case])
+        b = dict(a, cases=[dict(case, offers=[dict(slot=1, amount_raw=120)])])
+        self.assertEqual(compare(a, b)["offer_checks"], 0)
+        case["offers"] = []
+        self.assertEqual(compare(a, b)["changed"], 1)
+
+    def test_callback_and_status(self):
+        from src.fm2008.coownership import ContractSide
+        self.m.write(0xd2000+24, "I", 0x50000)
+        row, = _records(self.m, "v8_0_2v1")[1]
+        sides = tuple(ContractSide(i, "", None, None, 1, ()) for i in (1, 2))
+        shot = PlayerCoOwnershipSnapshot(11, "", None, 0, 0, row, sides, 42, 1, (), 2)
+        self.assertEqual(shot.callback_slots, ((24, None),))
+        self.assertEqual(shot.status, "registro_e_par_confirmados")

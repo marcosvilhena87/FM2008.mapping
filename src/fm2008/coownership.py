@@ -1,6 +1,6 @@
 """Cruzamento somente leitura do TRANSFER_MANAGER com Person e Player."""
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from struct import unpack
 from typing import Optional
 
@@ -107,6 +107,91 @@ def _team(mem, index, player, contracts):
 
 
 @dataclass(frozen=True)
+class OfferEvidence:
+    slot: int
+    tag: str
+    state: int
+    amount_raw: int
+    bidder_team: Optional[int]
+    bidder_club: Optional[int]
+    cached_team: Optional[int]
+    cached_club: Optional[int]
+    option_raw: Optional[int]
+    periods: Optional[int]
+
+
+def _owner(mem, index, ptr):
+    team_id = _team_id(mem, index, ptr)
+    if team_id is None:
+        return None, None
+    team, = index.resolve(ptr, "equipe")
+    if team.role != "clube" or exact(mem, ptr+64, 1)[0]:
+        return team_id, None
+    clubs = index.resolve(team.owner, "clube")
+    if (len(clubs) != 1 or word(mem, ptr+56) != team.owner
+            or word(mem, team.owner+20) != clubs[0].id):
+        raise LoadError("Clube da proposta divergente")
+    return team_id, clubs[0].id
+
+
+def _offers(mem, index, person):
+    # Person virtual +0x1A8 → CBA9B0 → C885F0. Preservar o cursor nativo.
+    if word(mem, person) != 0x15AB12C or word(mem, person-4) != 0:
+        raise LoadError("Subobjeto Person não validado para propostas")
+    tag, data, n, cap = unpack("<4I", exact(mem, MANAGER+8, 16))
+    if (tag != 0x154EBE0 or not n <= cap <= 1000000
+            or (cap and not 65536 <= data <= 2**32-4*cap)):
+        raise LoadError("Vetor de propostas inválido")
+    node = word(mem, person+0xD8)
+    seen, slots, offers = set(), set(), []
+    while node:
+        if node in seen or len(seen) >= 4096 or not 65536 <= node <= 2**32-8:
+            raise LoadError("Lista de propostas inválida")
+        seen.add(node)
+        ref, node = unpack("<II", exact(mem, node, 8))
+        if not 65536 <= ref <= 2**32-4:
+            raise LoadError("Índice de proposta inválido")
+        slot = word(mem, ref)
+        if slot >= n or slot in slots:
+            raise LoadError("Slot de proposta ausente ou repetido")
+        slots.add(slot)
+        p = word(mem, data+4*slot)
+        if not 65536 <= p <= 2**32-108 or word(mem, p+4) != person:
+            raise LoadError("Proposta não pertence à pessoa")
+        vt = word(mem, p)
+        state = exact(mem, p+36, 1)[0]
+        if vt != 0x12A924C and state != 0x17:
+            continue
+        if vt not in (0x1578FD4, 0x12A924C):
+            raise LoadError(f"Classe de lance desconhecida {vt:#x}")
+        bidder = _owner(mem, index, word(mem, p+8))
+        cached = _owner(mem, index, word(mem, p+12))
+        option, periods = (unpack("<ib", exact(mem, p+100, 5))
+                           if vt == 0x12A924C else (None, None))
+        offers.append(OfferEvidence(slot, hex(vt), state, unpack("<i", exact(mem, p+20, 4))[0],
+                                    *bidder, *cached, option, periods))
+    return tuple(offers)
+
+
+def select_bid(bids, current_club):
+    """Pares (clube, valor já normalizado), elegíveis, na ordem da lista."""
+    best, high = None, None
+    for i, (club, value) in enumerate(bids):
+        if type(club) is not int or type(value) is not int or not -2**31 <= value < 2**31:
+            raise ValueError("Lance inválido")
+        if best is None or value > high or (value == high and club == current_club):
+            best, high = i, value
+    return best
+
+
+def capped_half(value, limit):
+    """Ramo 00904439, com truncamento para zero."""
+    if any(type(x) is not int or not -2**31 <= x < 2**31 for x in (value, limit)):
+        raise ValueError("Valor fora de i32")
+    return min(limit, value // 2 if value >= 0 else -((-value) // 2))
+
+
+@dataclass(frozen=True)
 class PlayerCoOwnershipSnapshot:
     player_id: int
     name: str
@@ -118,12 +203,41 @@ class PlayerCoOwnershipSnapshot:
     team_id: Optional[int]
     roster_contract_index: Optional[int]
 
+    offers: Optional[tuple[OfferEvidence, ...]] = None
+    current_club: Optional[int] = None
+
+    @property
+    def callback_slots(self):
+        """Presença de referências sem inferir o sentido da decisão."""
+        if not self.info:
+            return ()
+        r = self.info
+        return tuple((offset, team) for offset, present, team in
+                     ((24, r.has_ref24, r.team24), (28, r.has_ref28, r.team28)) if present)
+
+    @property
+    def status(self):
+        if not self.info:
+            return "par_sem_registro" if self.contracts else "sem_registro"
+        if (len(self.contracts) != 2 or len({c.club_id for c in self.contracts}) != 2
+                or not all(c.flag60 & 1 for c in self.contracts)
+                or self.roster_contract_index not in (0, 1)
+                or self.current_club != self.contracts[self.roster_contract_index].club_id):
+            return "registro_sem_confirmacao_completa"
+        return "registro_e_par_confirmados"
+
+    @property
+    def decision_dates(self):
+        if not self.info or not self.info.reference_date:
+            return ()
+        return decision_dates(self.info.reference_date)
+
     @classmethod
-    def from_id(cls, source, index, player_id):
-        return capture(source, index, (player_id,))[2][0]
+    def from_id(cls, source, index, player_id, *, economics=False):
+        return capture(source, index, (player_id,), economics=economics)[2][0]
 
 
-def _player(mem, index, pid, rows):
+def _player(mem, index, pid, rows, economics):
     s = index.snapshot
     shot = PlayerSnapshot.from_id(mem, index, pid)
     e = shot.player.identity
@@ -146,20 +260,27 @@ def _player(mem, index, pid, rows):
             raise LoadError("Par de contratos inválido")
     sides = tuple(_side(mem, index, person, c) for c in contracts)
     team, side = _team(mem, index, e.ptr, contracts)
+    offers = _offers(mem, index, person) if economics else None
+    club = _owner(mem, index, word(mem, e.ptr+348))[1] if team is not None else None
     return PlayerCoOwnershipSnapshot(pid, e.name, shot.player.game_date, slot, key,
-                                    found[0] if found else None, sides, team, side)
+                                    found[0] if found else None, sides, team, side, offers, club)
 
 
-def capture(source, index, ids):
+def capture(source, index, ids, *, economics=False):
     mem = CaptureReads(source)
     s = index.snapshot
     if s is None:
         raise LoadError("Índice sem captura")
     cap, rows = _records(mem, s.build.name, index)
     s.validate(mem)
-    shots = tuple(_player(mem, index, pid, rows) for pid in ids)
+    shots = tuple(_player(mem, index, pid, rows, economics) for pid in ids)
     if len({p.person_key for p in shots}) != len(shots):
         raise LoadError("Chaves Person repetidas")
     mem.verify()
     s.validate(source)
     return cap, rows, shots
+
+
+def decision_dates(ref):
+    """Datas de busca em 00906B20, sem garantia de execução da decisão."""
+    return (ref-timedelta(weeks=52), ref) if ref.toordinal() > 364 else (ref,)

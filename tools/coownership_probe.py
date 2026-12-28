@@ -3,8 +3,9 @@ import argparse
 from dataclasses import asdict
 import json
 from pathlib import Path
+from datetime import date
 
-from src.fm2008.coownership import capture
+from src.fm2008.coownership import capture, decision_dates
 from src.fm2008.entities import build_index
 from src.fm2008.loader import load, LoadError
 
@@ -13,12 +14,69 @@ BASE = {104104: (1156, 2194), 830300: (1132, 1099), 830573: (1100, 1141),
         8152564: (1132, 1129), 14000182: (1170, 1132)}
 
 
-def probe(mem, index, ids):
-    cap, rows, shots = capture(mem, index, ids)
+def _by_id(report):
+    if report.get("build") != "v8_0_2v1":
+        raise ValueError("Build incompatível")
+    cases = report["cases"]
+    table = {c["player_id"]: c for c in cases}
+    if len(table) != len(cases) or not cases or len({c["game_date"] for c in cases}) != 1:
+        raise ValueError("Casos duplicados, vazios ou com datas diferentes")
+    return table
+
+
+def _club(case):
+    i = case.get("roster_contract_index")
+    if "current_club" in case:
+        return case["current_club"]
+    if i in (0, 1) and len(case["contracts"]) == 2:
+        return case["contracts"][i]["club_id"]
+
+
+def compare(before, after):
+    a, b = _by_id(before), _by_id(after)
+    if set(a) != set(b):
+        raise ValueError("Compare o mesmo conjunto de jogadores")
+    changes = []
+    offer_checks = 0
+    for pid, old in a.items():
+        new = b[pid]
+        if date.fromisoformat(old["game_date"]) > date.fromisoformat(new["game_date"]):
+            raise ValueError("Datas invertidas")
+        def signature(c):
+            info = c["info"]
+            return dict(club=_club(c), contracts=[(x["club_id"], x["start"], x["end"],
+                                                   x["flag60"]) for x in c["contracts"]],
+                        info=None if info is None else {k: v for k, v in info.items()
+                                                       if k not in ("slot", "person_key")})
+        left, right = signature(old), signature(new)
+        if old.get("offers") is not None and new.get("offers") is not None:
+            offer_checks += 1
+            for out, case in ((left, old), (right, new)):
+                out["offers"] = [{k: v for k, v in offer.items() if k != "slot"}
+                                 for offer in case["offers"]]
+        if left != right:
+            changes.append(dict(player_id=pid, before=left, after=right))
+    return dict(checked=len(a), offer_checks=offer_checks, changed=len(changes), changes=changes)
+
+
+def schedule(report):
+    result = {}
+    for pid, case in _by_id(report).items():
+        ref = (case["info"] or {}).get("reference_date")
+        if ref:
+            for d in decision_dates(date.fromisoformat(ref)):
+                result.setdefault(d.isoformat(), []).append(pid)
+    return result
+
+
+def probe(mem, index, ids, economics=False):
+    cap, rows, shots = capture(mem, index, ids, economics=economics)
     keys = {p.person_key for p in shots}
     cases = [dict(asdict(p), same_pair=tuple(c.club_id for c in p.contracts) == BASE[p.player_id]
                   if p.player_id in BASE else None) for p in shots]
     for case, shot in zip(cases, shots):
+        case["status"] = shot.status
+        case["callback_slots"] = shot.callback_slots
         ref = shot.info.reference_date if shot.info else None
         case["end_minus_reference_days"] = [
             (c.end-ref).days if ref and c.end else None for c in shot.contracts]
@@ -37,17 +95,32 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ids", nargs="+", type=int, default=list(BASE))
     parser.add_argument("--save", type=Path)
+    parser.add_argument("--economics", action="store_true")
+    parser.add_argument("--against", type=Path)
+    parser.add_argument("--archive", type=Path)
     args = parser.parse_args()
-    from src.fm2008.windows import game
+    def read(path):
+        return json.loads(path.read_text(encoding="utf-8-sig"))
     try:
-        with game() as (mem, version, private):
-            result = probe(mem, build_index(mem, load(mem, version, private)), args.ids)
+        if args.archive:
+            if args.economics:
+                parser.error("--economics exige coleta ao vivo")
+            result = read(args.archive)
+        else:
+            from src.fm2008.windows import game
+            with game() as (mem, version, private):
+                index = build_index(mem, load(mem, version, private))
+                result = probe(mem, index, args.ids, args.economics)
+            result = json.loads(json.dumps(result, default=str))
+        result["decision_calendar"] = schedule(result)
+        if args.against:
+            result["comparison"] = compare(read(args.against), result)
         text = json.dumps(result, ensure_ascii=False, indent=2, default=str)
         if args.save:
             with args.save.open("x", encoding="utf-8") as stream:
                 stream.write(text)
         print(text)
-    except (LoadError, OSError) as exc:
+    except (LoadError, OSError, ValueError, KeyError, TypeError) as exc:
         parser.exit(1, f"Falha na coleta de copropriedades — {exc}\n")
 
 
