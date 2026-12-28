@@ -67,6 +67,26 @@ def _records(mem, build, index=None):
     return cap, tuple(rows)
 
 
+def contract_label(code):
+    return {0: "parcial", 1: "integral", 2: "amador", 3: "juvenil",
+            4: "indeterminado", 5: "sem_rotulo", 6: "non_contract",
+            7: "developmental", 8: "senior"}.get(code, "outro")
+
+
+def italian_youth_wage(age, club_status, national_value=0):
+    """52395, regra italiana carregada. Idade de A60B70, sem Player usa 18."""
+    if age is None:
+        age = 18
+    if type(age) is not int or not 0 <= age <= 127:
+        raise ValueError("Idade inválida")
+    if club_status == 3:
+        return 0
+    amount = 55 if 15 <= age <= 18 else 90
+    if national_value > 0:
+        amount = min(amount, national_value // 2)
+    return amount if club_status in (None, 1) else amount // 2
+
+
 @dataclass(frozen=True)
 class ContractSide:
     club_id: int
@@ -76,6 +96,12 @@ class ContractSide:
     flag60: int
     raw_68_71: tuple[int, ...]
     percentage: Optional[int] = None
+    type58: Optional[int] = None
+    wage: Optional[int] = None
+
+    @property
+    def classification(self):
+        return None if self.type58 is None else contract_label(self.type58)
 
 
 def _side(mem, index, person, contract):
@@ -86,7 +112,8 @@ def _side(mem, index, person, contract):
             or word(mem, contract.club+20) != clubs[0].id):
         raise LoadError("Contrato ou clube divergente")
     return ContractSide(clubs[0].id, clubs[0].name, contract.start, contract.end,
-                        exact(mem, p+60, 1)[0], tuple(exact(mem, p+68, 4)))
+                        exact(mem, p+60, 1)[0], tuple(exact(mem, p+68, 4)),
+                        type58=exact(mem, p+58, 1)[0], wage=contract.salary)
 
 
 def _team(mem, index, player, contracts):

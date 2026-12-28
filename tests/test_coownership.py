@@ -14,6 +14,16 @@ class CoOwnershipTests(unittest.TestCase):
         m.write(0xd1000, "I", 0xd2000)
         m.write(0xd2000, "ib3xIhhiB3xII", 0, 2, 0x154E4C0, 180, 2009, -1, 0, 0, 0)
 
+    def test_italian_rule(self):
+        from src.fm2008.coownership import italian_youth_wage as wage, contract_label
+        self.assertEqual([wage(a, 1) for a in (14, 15, 18, 19)], [90, 55, 55, 90])
+        self.assertEqual(wage(None, None), 55)
+        self.assertEqual(wage(17, 2), 27)
+        self.assertEqual(wage(17, 3), 0)
+        self.assertEqual(wage(17, 2, 99), 24)
+        self.assertEqual(contract_label(255), "outro")
+        self.assertRaises(ValueError, wage, -1, 1)
+
     def test_bounds(self):
         for case in CASES:
             if case[1] != 52395:
@@ -48,10 +58,15 @@ class CoOwnershipTests(unittest.TestCase):
         m.put(0xd3000, 0x50000)
         m.write(0x53000+184, "B", 1)
         m.write(0xd2000+24, "I", 0x53000)
+        m.write(0xb5000+58, "B", 1)
+        m.write(0xb6000+58, "B", 3)
+        m.write(0xb5000+16, "i", 188)
+        m.write(0xb6000+16, "i", 55)
         idx = build_index(m, m.snapshot())
         shot = PlayerCoOwnershipSnapshot.from_id(m, idx, 11)
         self.assertEqual(str(shot.info.reference_date), "2009-06-30")
-        self.assertEqual(len(shot.contracts), 2)
+        self.assertEqual([(c.type58, c.classification, c.wage) for c in shot.contracts],
+                         [(1, "integral", 188), (3, "juvenil", 55)])
         self.assertEqual(shot.info.team24, 501)
         from tools.coownership_probe import inventory
         m.put(0x51000+260, 1)
