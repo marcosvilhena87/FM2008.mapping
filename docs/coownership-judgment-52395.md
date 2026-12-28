@@ -27,3 +27,18 @@ D = diferença absoluta entre IDs Person (+20, virtual +0x10). Peso padrão = li
     py -3 -m tools.coownership_judgment valores64_italia.json datas_italia.json --live --save julgamento_pa_italia.json
 
 Sem --live o teste compara limite 40 com ausência de redução, fixando o clube do elenco como referência para ambos os lados. Dos 127 jogadores, 86 tinham menos de 25 anos e 60 mudam de resultado. Davide Carcuro varia de 65 a 102. Nenhum dos 254 registros arquivados identifica o avaliador. A saída live estima o componente individual quando o profissional foi resolvido e a PA está na escala. Não representa captura do retorno do motor.
+
+## Segunda coleta dos avaliadores alternativos
+
+A primeira versão limitava a busca à equipe principal. No arquivo italiano de 13/07/2007 há 242 vínculos diretos, todos com código 16, e 12 pendentes em nove clubes. Os códigos são observações de função em Person, sem tradução presumida de cargo. A nova versão segue o caminho de CLUB 015996C4 e LEAGUE_BODY_CLUB 015EB544, com primeira equipe convencional e argumento 1.
+
+1. C62410 chama C9DE00(1) na primeira equipe. C9DE29 desvia para C9DE8D quando a equipe coincide com a primeira. Team+116 precede a lista +192, cujo vetor fica em +196 e a contagem assinada em +200. C8C000 testa o bit 128. As rotas de equipes não principais passam por verificações de competição e categoria, podem delegar à primeira e chamar CD9040 via +0x2AC. O leitor não simula essa delegação fora do caminho primário.
+2. C9DFA0 usa Person +0x114 (CBA7A0, C884E0, byte +116) quando Team+64 é zero. Caso contrário usa +0x100 (CBA750, C88450, byte +100). C8C010 aceita 20, 21, 148 e 149. O teste de 21 após máscara 126 é inalcançável. C9DD70 localiza a equipe pela identidade no vetor Club+100 e devolve a seguinte. Para no fim sem retornar ao início. Assim uma função compatível em equipe posterior precede a seleção por reputação na primeira.
+3. C62487–C62557 usa NonPlayer +0x10, CDB3F0, Int16 em +10. Escolhe na primeira lista com candidato a maior reputação atual, mantendo o primeiro empate. Não seleciona pela maior capacidade de julgamento.
+4. C6251C lê Club+256 como referência direta NonPlayer. C61F2B também ajusta essa referência para Person via tabela de bases. O campo não demonstra um cargo nem que exista um profissional exclusivo do clube. Registrar a igualdade com o ponteiro global separadamente. Leituras inválidas interrompem a resolução daquele clube.
+5. C6252D chama C6FCA0. ESI recebe [01B1EE0C]. +0x6C resolve Club+220 via D670C0. Sem global ou contexto o retorno é nulo. Com ambos, atribui o contexto via +0x1D0, limpa estado, atribui a primeira equipe via +0x2D8 e define CA, PA e duas reputações com R div 50, a terceira com R div 100, limitando a 20..180. R vem da primeira equipe +112. O outro ramo usa +268 e +0x2D0. C6FE50–C7006E copia os bytes 156..168 para índices 0,19,3,20,21,5,7,8,10,16,24,17,25, limitados a 1..100. Não cobre 28 e 29. Retorna a vista NonPlayer em C7007F. O leitor usa o ID assinado da vista Person e os atributos atuais do global. Não executa a preparação nem presume o valor padrão 50. A categoria global_projetado é condicional, sem prova do profissional histórico.
+6. Se todas as buscas falharem com referências nulas, C61F53 usa metade da PA ajustada mais reputação atual div 100. Um erro de leitura não habilita essa alternativa.
+
+    py -3 -m tools.coownership_judgment valores64_italia.json datas_italia.json --live --against julgamento_pa_italia.json --save julgamento_pa_alternativas.json
+
+Conferir comparison.pending e changed_direct, as fontes e os membros em clubs. O teste exige os mesmos pares, dados de PA e datas. A projeção atual não recupera o valor monetário histórico nem observa o retorno de A36D90.

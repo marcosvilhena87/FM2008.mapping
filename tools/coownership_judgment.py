@@ -51,26 +51,87 @@ def professional(mem, index, ptr):
     raise LoadError('NonPlayer desconhecido')
 
 
-def club_view(mem,index,cid):
+def select(teams):
+    """Equipes em ordem nativa, com listas já validadas."""
+    for c in teams[0] if teams else ():
+        if c['job'] & 128:
+            return 'lista_128',c
+    for team in teams:
+        for c in team:
+            if c['job'] & 126 == 20:
+                return 'lista_20',c
+    for team in teams:
+        if team:
+            return 'reputacao_atual',max(team,key=lambda c:c['rep'])
+    return None,None
+
+
+def global_view(mem,index,ptr):
+    if not 65536 <= ptr <= 2**32-316 or (
+            word(mem,ptr),word(mem,ptr+4),word(mem,ptr+52)) != (0x15B09CC,0x15B0ADC,0x15B06E4):
+        raise LoadError('Global não confirmado')
+    q = word(mem,ptr+44)
+    if not 65536 <= q <= 2**32-68 or word(mem,q)!=0x1510144:
+        raise LoadError('Atributos globais inválidos')
+    ca,pa = exact(mem,q+56,2)
+    return dict(id=unpack('<i',exact(mem,ptr+72,4))[0],name=None,role='global',
+                staff_hits=len(index.resolve(ptr+52,'comissao')),raw_ca=ca,raw_pa=pa,
+                judging_ca=native(ca),judging_pa=native(pa))
+
+
+def club_view(mem,index,cid,trace=None):
     from src.fm2008.squad import _teams,_vector
     choices = _teams(mem,index,cid)
-    if not choices or choices[0].team_type != 0:
+    if not choices or choices[0].team_type != 0 or len(choices)>127:
         raise LoadError('Sem primeira equipe convencional')
+    club = choices[0].club.ptr
     t = choices[0].team.ptr
-    if word(mem,t+56)!=choices[0].club.ptr or exact(mem,t+64,1)!=b'\0':
+    if word(mem,t+56)!=club or exact(mem,t+64,1)!=b'\0':
         raise LoadError('Proprietário ou categoria divergente')
     direct = word(mem,t+116)
+    alt = word(mem,club+256)
+    shared = word(mem,0x1b1ee0c)
+    if trace is None:
+        trace = {}
+    trace.update(first_team=choices[0].team.id,direct=bool(direct),
+                 club256=bool(alt),same_global=bool(alt and alt==shared),teams=[])
     if direct:
         return 'direto',professional(mem,index,direct)
-    count = exact(mem,t+200,1)[0]
-    if count>127:
-        raise LoadError('Contagem inválida')
-    candidates = [professional(mem,index,p) for p in _vector(mem,word(mem,t+196),count) if p]
-    for flag in (128,20):
-        for c in candidates:
-            if (c['job'] & (128 if flag==128 else 126)) == flag:
-                return 'lista_'+str(flag),c
-    return 'alternativa_indeterminada',None
+    teams=[]
+    for choice in choices:
+        t=choice.team.ptr
+        group=exact(mem,t+64,1)[0]
+        count=exact(mem,t+200,1)[0]
+        if count>127 or word(mem,t+56)!=club:
+            raise LoadError('Equipe ou contagem inválida')
+        team=[]
+        for ptr in _vector(mem,word(mem,t+196),count):
+            if not ptr:
+                raise LoadError('NonPlayer nulo na lista')
+            candidate=professional(mem,index,ptr)
+            candidate.update(team_id=choice.team.id,rep=unpack('<h',exact(mem,ptr+10,2))[0])
+            if group:
+                from src.fm2008.medical_department import LAYOUT
+                person=ptr+LAYOUT[candidate['role']][0]
+                candidate['job']=exact(mem,person+100,1)[0]
+            team.append(candidate)
+        teams.append(team)
+        trace['teams'].append(dict(team_id=choice.team.id,group=group,members=team))
+    state,member=select(teams)
+    if member:
+        return state,member
+    if alt:
+        return 'club_256',global_view(mem,index,alt) if alt==shared else professional(mem,index,alt)
+    if word(mem,club) not in (0x15996c4,0x15eb544):
+        raise LoadError('Contexto de clube desconhecido')
+    nation=word(mem,club+220)
+    if not shared or not nation:
+        return 'sem_avaliador',None
+    if index.snapshot.nations.count(nation)!=1:
+        raise LoadError('Nação do contexto não confirmada')
+    rep=unpack('<h',exact(mem,choices[0].team.ptr+112,2))[0]
+    trace.update(nation=word(mem,nation+20),team_rep=rep,projected_ca_pa=max(20,min(180,rep//50)))
+    return 'global_projetado',global_view(mem,index,shared)
 
 
 def live(source,index,rows):
@@ -80,12 +141,12 @@ def live(source,index,rows):
     mem = CaptureReads(source)
     if index.snapshot.build.name!='v8_0_2v1':
         raise LoadError('Requer 52395')
-    persons, clubs = {},{}
+    persons, clubs, traces = {},{},{}
     for r in rows:
         pid,cid = r['player_id'],r['club_id']
         if cid not in clubs:
             try:
-                clubs[cid] = club_view(mem,index,cid)
+                clubs[cid] = club_view(mem,index,cid,traces.setdefault(cid,{}))
             except (LoadError,OSError,ValueError) as exc:
                 clubs[cid] = (str(exc),None)
         if not r['roster_side']:
@@ -119,7 +180,7 @@ def live(source,index,rows):
         persons[pid] = dict(pa=info.pa,limit=limit,birth=str(info.birthday))
     mem.verify()
     index.snapshot.validate(source)
-    return persons,clubs
+    return persons,clubs,traces
 
 
 def analyze(rows,clock,observed=None):
@@ -150,16 +211,45 @@ def analyze(rows,clock,observed=None):
             a = adjusted(*args,data['limit'])
             item.update(data,source=state,staff=staff,adjusted=a,
                         cache_arg=cache_argument(a,r['world_rep'],r['ca']))
+            if state=='sem_avaliador':
+                estimate=a//2+r['current_rep']//100
+                item.update(estimate=estimate,delta=estimate-data['pa'])
             if staff and 1<=data['pa']<=200:
                 estimate = contextual_argument(data['pa'],a,staff['judging_pa'],i,staff['id'])
                 item.update(estimate=estimate,delta=estimate-data['pa'],
                             youth=youth_component(estimate,(day-date.fromisoformat(b)).days/365))
         result.append(item)
-    return dict(summary=dict(players=len(people),contracts=len(rows),
+    return dict(clubs=observed[2] if observed and len(observed)>2 else {},summary=dict(players=len(people),contracts=len(rows),
                 sources=Counter(x['source'] for x in result),
                 estimated=sum('estimate' in x for x in result),
                 sensitive_players=sum(x['index']==0 and x['pa40']!=x['pa_uncapped'] for x in result)),
                 rows=result)
+
+
+def compare(report,previous):
+    def keyed(data):
+        rows=data['rows']
+        table={(x['player_id'],x['club_id'],x['index']):x for x in rows}
+        if len(table)!=len(rows):
+            raise ValueError('Chave duplicada')
+        return table
+    old,new=keyed(previous),keyed(report)
+    if old.keys()!=new.keys():
+        raise ValueError('Censos diferentes')
+    changes=[]
+    pending=[]
+    resolved=Counter()
+    for k,x in old.items():
+        y=new[k]
+        if any(x[f]!=y[f] for f in ('raw64','birth','pa','limit','adjusted')):
+            raise ValueError(f'Dados alterados em {k}')
+        if x['source']=='direto' and any(x.get(f)!=y.get(f) for f in ('source','staff','estimate')):
+            changes.append(k)
+        if 'estimate' not in y:
+            pending.append(k)
+        elif 'estimate' not in x:
+            resolved[y['source']]+=1
+    return dict(changed_direct=changes,new_estimates=resolved,pending=pending)
 
 
 if __name__=='__main__':
@@ -168,7 +258,10 @@ if __name__=='__main__':
     parser.add_argument('clock',type=Path)
     parser.add_argument('--live',action='store_true')
     parser.add_argument('--save',type=Path,required=True)
+    parser.add_argument('--against',type=Path)
     args=parser.parse_args()
+    if args.against and not args.live:
+        parser.error('--against requer --live')
     rows=json.loads(args.amount.read_text(encoding='utf-8-sig'))['rows']
     clock=json.loads(args.clock.read_text(encoding='utf-8-sig'))
     report=analyze(rows,clock)
@@ -179,6 +272,8 @@ if __name__=='__main__':
         with game() as (source,version,private):
             index=build_index(source,load(source,version,private,include_nations=True))
             report=analyze(rows,clock,live(source,index,rows))
+    if args.against:
+        report['summary']['comparison']=compare(report,json.loads(args.against.read_text(encoding='utf-8-sig')))
     with args.save.open('x',encoding='utf-8') as out:
         json.dump(report,out,ensure_ascii=False,indent=2)
     print(json.dumps(report['summary'],indent=2))
