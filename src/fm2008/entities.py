@@ -166,18 +166,18 @@ def build_index(mem, snapshot):
             Entity(kind, word(mem, ptr + 20), ptr, slot, text(word(mem, ptr + field)))
         )
 
-    for i, p in enumerate(snapshot.players[:-1]):
+    for i, p in enumerate(snapshot.players):
         if p:
             attempt("jogador", i, player, i, p)
     for i in snapshot.staff_indices:
         attempt("comissao", i, staff, i, snapshot.persons[i])
-    for i, p in enumerate(snapshot.teams[:-1]):
+    for i, p in enumerate(snapshot.teams):
         if p:
             attempt("equipe", i, team, i, p)
-    for i, p in enumerate(snapshot.leagues[:-1]):
+    for i, p in enumerate(snapshot.leagues):
         if p:
             attempt("liga", i, simple, "liga", i, p, 60)
-    for i, p in enumerate(snapshot.nations[:-1]):
+    for i, p in enumerate(snapshot.nations):
         # RID 515 devolve a primeira ocorrência. Uma referência indireta
         # ainda sem posição deve ceder lugar ao primeiro slot do vetor.
         if p and nations.get(p) is None:

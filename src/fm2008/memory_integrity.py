@@ -5,7 +5,7 @@ from struct import pack, unpack
 
 from .coach import CAREER_LAYOUT
 from .entities import PROFILES, read_text
-from .loader import CONTRACT_LINK, LoadError, exact, word
+from .loader import occupied, CONTRACT_LINK, LoadError, exact, word
 from .player import LAYOUTS
 from .player_capture import CaptureReads
 from .player_info import GAME_DATES
@@ -98,7 +98,7 @@ def audit_ownership(source, snapshot, spans):
         check(vector, 4*len(entries), kind="vetor global")
 
     layout = LAYOUTS[snapshot.build.name]
-    nations = set(snapshot.nations[:-1])
+    nations = set(snapshot.nations)
     clubs = set()
 
     seen_refs, seen_names = set(), set()
@@ -137,7 +137,7 @@ def audit_ownership(source, snapshot, spans):
                 raise LoadError("Vetor de relações inválido")
             check(ptr, count * 8, kind="relações")
 
-    for p in sorted(set(snapshot.players[:-1]) - {0}):
+    for p in sorted(set(snapshot.players) - {0}):
         if word(mem, p) != layout.player_tag:
             raise LoadError("Tipo de jogador mudou")
         check(p, 448, p, "")
@@ -150,7 +150,7 @@ def audit_ownership(source, snapshot, spans):
         relations(p+236)
 
     indices = []
-    for i, p in enumerate(snapshot.persons[:-1]):
+    for i, p in occupied(snapshot.persons):
         if p:
             tag = word(mem, p)
             if tag in snapshot.build.staff_types:
@@ -192,7 +192,7 @@ def audit_ownership(source, snapshot, spans):
         return 0, 0
 
     club_tag, nation_tag, _ = PROFILES[snapshot.build.name]
-    for p in sorted(set(snapshot.teams[:-1]) - {0}):
+    for p in sorted(set(snapshot.teams) - {0}):
         check(p, 185, p, "equipe")
         tag, owner = word(mem, p), word(mem, p+56)
         if tag == club_tag and owner:
@@ -223,7 +223,7 @@ def audit_ownership(source, snapshot, spans):
         text_ref(word(mem, p+40))
         vector_at(p, 104, 108, "seleções nacionais")
 
-    for p in sorted(set(snapshot.leagues[:-1]) - {0}):
+    for p in sorted(set(snapshot.leagues) - {0}):
         check(p, 212, kind="liga")
         text_ref(word(mem, p+60))
         link = word(mem, p+208)

@@ -7,7 +7,7 @@ from pathlib import Path
 from src.fm2008 import PlayerSuspensionSnapshot
 from src.fm2008.entities import build_index
 from src.fm2008.injury import BUILD, _team
-from src.fm2008.loader import LoadError, load, word, exact
+from src.fm2008.loader import occupied, LoadError, load, word, exact
 from src.fm2008.player_capture import CaptureReads
 from src.fm2008.player_info import read_game_date
 from src.fm2008.squad import _vector
@@ -63,7 +63,7 @@ def report(source, index, ids=None):
     players += [link.staff.id for link in index.hybrid_players.values()]
     keys = players if ids is None else list(dict.fromkeys(ids))
     rows, errors, targets, pairs = [], [], {}, Counter()
-    slots = {p: i for i, p in enumerate(snap.persons[:-1]) if p}
+    slots = {p: i for i, p in occupied(snap.persons) if p}
     for key in keys:
         try:
             shot = PlayerSuspensionSnapshot.from_id(source, index, key)

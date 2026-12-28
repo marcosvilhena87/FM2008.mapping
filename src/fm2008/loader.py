@@ -139,7 +139,16 @@ def header(mem, addr):
     return ptr, count
 
 
-def locate(mem, build, include_nations=False):
+def occupied(values):
+    """Primeira posição de cada ponteiro, sem compactar os índices."""
+    seen = set()
+    for slot, ptr in enumerate(values):
+        if ptr and ptr not in seen:
+            seen.add(ptr)
+            yield slot, ptr
+
+
+def locate(mem, build, include_nations=False, *, include_clubs=False):
     signatures = {
         pack("<I", marker): (name, tag)
         for name, (marker, tag) in (
@@ -148,6 +157,9 @@ def locate(mem, build, include_nations=False):
             ("persons", build.persons),
         )
     }
+    if include_clubs:
+        # RID 969. Catálogo independente dos proprietários de Team.
+        signatures[pack("<I", build.teams[0] - 16)] = ("clubs", build.teams[1] - 60)
     if include_nations:
         # RID 505. Nas quatro builds a assinatura fica 56 após a das ligas.
         signatures[pack("<I", build.leagues[0] + 56)] = (
@@ -204,9 +216,8 @@ def load(
             raise LoadError(f"Lista sem entidades: {name}")
         groups[name] = values
         if name == "persons":
-            # RID 1176 exclui a última posição.
-            for i, p in enumerate(values[:-1]):
-                if p and word(mem, p) in build.staff_types:
+            for i, p in occupied(values):
+                if word(mem, p) in build.staff_types:
                     staff.append(i)
         if step < 4:
             progress(step, name)

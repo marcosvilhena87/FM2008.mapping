@@ -274,7 +274,7 @@ class NationFifaSnapshot:
         mem = CaptureReads(source)
         snap.validate(mem)
         p = n.ptr
-        if (not snap.nations_vector or not 0 <= n.slot < len(snap.nations)-1
+        if (not snap.nations_vector or not 0 <= n.slot < len(snap.nations)
                 or snap.nations[n.slot] != p or not 65536 <= p <= 2**32-393
                 or word(mem, snap.nations_vector + n.slot*4) != p
                 or word(mem, p+20) != nation_id):

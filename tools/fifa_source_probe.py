@@ -349,7 +349,7 @@ def main():
                 raise LoadError("Vetor Nation mudou")
             # Mesmo limite de entities.build_index. Registrar a cauda para auditoria.
             hist = {} if args.history else None
-            return collect(read, current[:-1], hist), hist
+            return collect(read, current, hist), hist
 
         first, history = capture()
         result = report(first)

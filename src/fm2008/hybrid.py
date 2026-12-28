@@ -23,10 +23,10 @@ class HybridLink:
         s, e, p = index.snapshot, self.staff, self.base
         if (not s or s.build.name != "v8_0_2v1" or not s.players_vector or not s.persons_vector
                 or p % 4 or not 65536 <= p <= 2**32-556
-                or not 0 <= self.slot < len(s.players)-1 or s.players[self.slot] != p
-                or s.players[:-1].count(p) != 1 or e.ptr != p+292
-                or not 0 <= e.slot < len(s.persons)-1 or s.persons[e.slot] != e.ptr
-                or s.persons[:-1].count(e.ptr) != 1 or e.slot not in s.staff_indices
+                or not 0 <= self.slot < len(s.players) or s.players[self.slot] != p
+                or s.players.count(p) != 1 or e.ptr != p+292
+                or not 0 <= e.slot < len(s.persons) or s.persons[e.slot] != e.ptr
+                or s.persons.count(e.ptr) != 1 or e.slot not in s.staff_indices
                 or e.kind != "comissao" or e.role != "jogador-tecnico"
                 or index.at("comissao", e.slot) is not e or not e.id
                 or len(index.search(e.id, "comissao")) != 1 or index.search(e.id, "jogador")

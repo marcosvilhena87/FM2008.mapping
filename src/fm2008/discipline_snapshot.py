@@ -94,7 +94,7 @@ class PlayerDisciplineSnapshot:
         person = entity.ptr if hybrid else base+236
         key = word(mem, person+24)
         snap = index.snapshot
-        if (key >= len(snap.persons)-1 or snap.persons[key] != person
+        if (not 0 <= key < len(snap.persons) or snap.persons[key] != person
                 or word(mem, snap.persons_vector+4*key) != person
                 or word(mem, person+20) != player_id):
             raise LoadError("Chave de Person não confirmada")

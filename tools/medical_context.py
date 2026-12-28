@@ -42,7 +42,7 @@ def report(source, index):
                   nation=link(mem, index, nation, "nacao"), style_matches=[], checked=0)
     snap = index.snapshot
     snap.validate(mem)
-    for slot, ptr in enumerate(snap.nations[:-1]):
+    for slot, ptr in enumerate(snap.nations):
         if not ptr:
             continue
         if not snap.nations_vector or word(mem, snap.nations_vector+4*slot) != ptr:

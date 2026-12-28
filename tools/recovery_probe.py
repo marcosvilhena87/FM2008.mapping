@@ -62,7 +62,7 @@ def report(source, index, archive):
         person = entity.ptr if entity.kind == "comissao" else entity.ptr+236
         slot = word(mem, person+24)
         snap = index.snapshot
-        if not (snap.persons_vector and slot < len(snap.persons)-1 and snap.persons[slot] == person
+        if not (snap.persons_vector and 0 <= slot < len(snap.persons) and snap.persons[slot] == person
                 and word(mem, snap.persons_vector+4*slot) == person and word(mem, person+20) == key):
             raise LoadError(f"Person não confirmado para {key}")
         current = PlayerInjurySnapshot.from_id(mem, index, key)

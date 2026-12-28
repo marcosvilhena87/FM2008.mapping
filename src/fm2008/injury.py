@@ -144,7 +144,7 @@ class PersonReference:
 
 def _person_reference(mem, index, ref):
     snap = index.snapshot
-    if not snap.persons_vector or snap.persons.count(ref) != 1 or ref not in snap.persons[:-1]:
+    if not snap.persons_vector or snap.persons.count(ref) != 1:
         return None
     slot = snap.persons.index(ref)
     if word(mem, snap.persons_vector+4*slot) != ref:
@@ -257,12 +257,13 @@ def _candidates(mem, index, ref):
     snap = index.snapshot
     for label, values, vector in (("Person", snap.persons, snap.persons_vector),
                                   ("Player", snap.players, snap.players_vector)):
-        if vector and ref in values[:-1]:
-            for slot, ptr in enumerate(values[:-1]):
+        if vector and ref in values:
+            for slot, ptr in enumerate(values):
                 if ptr == ref:
                     if word(mem, vector+4*slot) != ptr:
                         raise LoadError("Slot de referência da lesão mudou")
                     candidates.append(f"{label}[{slot}]")
+                    break  # Primeira referência. A resolução exige unicidade.
     return tuple(candidates)
 
 

@@ -65,7 +65,7 @@ def _check_id(value):
 def _check_team(mem, source, club, team):
     ptr = team.ptr
     if (team.kind != "equipe" or team.role != "clube" or team.owner != club.ptr
-            or not 0 <= team.slot < source.size - 1
+            or not 0 <= team.slot < source.size
             or word(mem, source.vector + 4*team.slot) != ptr
             or word(mem, ptr) != source.tag
             or word(mem, ptr+56) != club.ptr or word(mem, ptr+20) != team.id):

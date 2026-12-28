@@ -10,7 +10,7 @@ from src.fm2008.entities import build_index
 from src.fm2008.injury import BUILD
 from src.fm2008.injury_catalog import read_catalog
 from src.fm2008.injury_history import history_link, read_cmt_pair, verify_marker
-from src.fm2008.loader import LoadError, load, word
+from src.fm2008.loader import occupied, LoadError, load, word
 from src.fm2008.player_info import read_game_date
 from tools.injury_cmt import audit
 
@@ -50,7 +50,7 @@ def collect(source, index, result):
     chains = result["chains"]
     candidates = defaultdict(list)
     states, errors, hybrids = Counter(), [], []
-    slots = {ptr: i for i, ptr in enumerate(s.persons[:-1]) if ptr}
+    slots = {ptr: i for i, ptr in occupied(s.persons) if ptr}
     players = [e for e in index.entities if e.kind == "jogador"]
     players.extend(link.staff for link in index.hybrid_players.values())
     ids = Counter(e.id for e in players)
@@ -107,7 +107,7 @@ def collect(source, index, result):
         raise LoadError("Data mudou")
     result.update(errors=errors, conflicts=conflicts, hybrids=hybrids,
                   catalog=[asdict(item) for item in catalog.values()])
-    result["summary"].update(players=len(players), expected_players=len(s.players)-1,
+    result["summary"].update(players=len(players), expected_players=len(set(s.players) - {0}),
                              hybrids=len(hybrids), states=dict(states), resolved=resolved,
                              unresolved=len(conflicts), errors=len(errors), index_issues=len(index.issues),
                              catalog_count=len(catalog), **annotate(chains, catalog))
