@@ -40,3 +40,31 @@ igual a 1. Logo dependem da igualdade de Nation e de v88 ou v90.
 O arquivo de suspensões não documenta esses retornos para as próximas
 partidas. Das 33 partidas de origem, 24 têm a equipe atual no lado +52
 e as nove restantes têm coincidência de proprietário segundo a sonda.
+
+## Métodos virtuais e coleta de 14/03
+
+ACTUAL_COMP (015F6D4C), CHILD_COMP (01610AC4), RESERVE_CHILD_COMP
+(0161117C), UNDER_X_COMP (015FC5D4), BRA_NAT_FIRST (0163210C),
+BRA_NAT_SECOND (016324DC), BRA_NAT_THIRD (016328AC), BRA_CUP (01632C7C)
+e BRA_STATE_LEAGUE (0163304C) compartilham os métodos abaixo na 52395.
+A sonda confere entradas da tabela antes de interpretar campos. COMP
+(01598194) não autoriza aplicar o layout de ACTUAL_COMP.
+
+| Virtual | VA | Condição ou retorno |
+|---|---|---|
+| +0x88 | D6D140 | Nation em +100 e byte +233 em 0, 1, 14 |
+| +0x8C | D6D170 | Nation em +100 e byte +233 em 2, 3, 4, 5 |
+| +0x90 | D6D120 | Nation em +100 e byte +233 igual a 5 |
+| +0xCC | D6D3E0 | byte +233 em 8, 23 |
+| +0x2F8 | D670C0 | ponteiro em +220 |
+
+D6D1A0 testa 26. O tipo 5 satisfaz v8c e v90 simultaneamente.
+Para os 51 registros nacionais observados, o filtro de tipo aceita 0, 1,
+5 e 14 com a mesma Nation. A liga atual em Team+84 pode diferir da
+competição do jogo em análise. scope6_type não prova cumprimento.
+
+As 33 partidas de origem têm equipes de categorias iguais entre lados.
+Na regra 13 são 4 do tipo 0, 11 do tipo 1 e 12 do tipo 18. Na regra 15
+são 6 do tipo 0. Nos nove casos sem correspondência direta o lado +52
+é tipo 1 e a equipe atual tipo 0 do mesmo clube. A amostra não comprova
+a categoria na data do cumprimento.
