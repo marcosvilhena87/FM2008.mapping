@@ -9,13 +9,13 @@ from src.fm2008.player_info import decode_date
 from tools.coownership_dates import audit
 
 
-def decode_pair(blob, version, *, order):
+def decode_list(blob, version, *, order, count):
     """Trecho lógico desde a contagem. Referências ainda não resolvidas."""
-    if order not in ("<", ">") or not 0x10e <= version <= 0xffff or blob[:1] != b"\x02":
+    if order not in ("<", ">") or not 0x10e <= version <= 0xffff or count not in (1, 2) or blob[:1] != bytes([count]):
         raise ValueError("Formato, versão ou contagem incompatível")
     pos = 1
     pair = []
-    for _ in range(2):
+    for _ in range(count):
         if pos >= len(blob) or blob[pos] not in (0, 5):
             raise ValueError("Esperado FULL_CONTRACT")
         kind = blob[pos]
@@ -38,9 +38,13 @@ def decode_pair(blob, version, *, order):
                          owner_ref=owner, flag60=blob[count_pos-1],
                          end=day_at(13), start=day_at(27 + (version >= 0x410))))
         pos = base + size
-    if pos != len(blob) or pair[0]["person_ref"] != pair[1]["person_ref"]:
+    if pos != len(blob) or pair[0]["person_ref"] != pair[-1]["person_ref"]:
         raise ValueError("Limites ou pessoa inconsistentes")
     return pair
+
+
+def decode_pair(blob, version, *, order):
+    return decode_list(blob, version, order=order, count=2)
 
 
 def compare(data, other):
