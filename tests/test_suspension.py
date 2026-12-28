@@ -107,3 +107,16 @@ class BanTests(TestCase):
             result = report(None, index)
         self.assertTrue(result["summary"]["baseline_match"])
         self.assertEqual(len(result["players"]), 59)
+
+    def test_nation_scope(self):
+        from tools.suspension_context import nation
+        self.assertEqual(decode_ban(sample(-1, 0, 20, -1)).reason, "nao_especificado")
+        m = Memory({k: pack("<I", v) for k, v in [
+            (0x1b1ed00, 0x20000), (0x20004, 0x30000), (0x20018, 0),
+            (0x30008, 229), (0x30004, 0x40000), (0x40000+4*189, 0x50000),
+            (0x50014, 123), (0x50018, 189)]})
+        idx = SimpleNamespace(resolve=lambda p, k: (SimpleNamespace(id=123, name="A"),))
+        self.assertEqual(nation(m, idx, 189)["id"], 123)
+        m[0x50018] = bytes(4)
+        with self.assertRaises(LoadError):
+            nation(m, idx, 189)

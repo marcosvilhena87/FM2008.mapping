@@ -12,7 +12,7 @@ from .player_capture import CaptureReads
 from .player_info import decode_date
 
 TAGS = (0x15CAF08, 0x15CAEFC)
-REASONS = {0: "cartoes_amarelos", 1: "pontos", 2: "expulsao",
+REASONS = {-1: "nao_especificado", 0: "cartoes_amarelos", 1: "pontos", 2: "expulsao",
            3: "tres_advertencias_em_dez_jogos", 4: "indisciplina"}
 SCOPES = {1: "competicao", 5: "copa_nacional", 6: "liga_nacional", 10: "nacional",
           15: "continental", 20: "internacional", 25: "global", 26: "futebol_de_clubes"}

@@ -88,3 +88,31 @@ nesse arquivo. baseline_match compara totais e esses dois IDs. Não comprova
 a identidade dos outros 57, a regra de uma competição ou o cumprimento.
 A nova leitura dos 59 e uma segunda captura após partida elegível são
 pendentes. A API exige v8_0_2v1. Não foram portados endereços a outras builds.
+
+## Resultado da primeira coleta dinâmica de 08/03/2007
+
+O arquivo completo confirmou os quatro totais, 59 IDs suspensos distintos,
+59 registros na vista primária, nenhum híbrido suspenso e zero erros nas
+5193 equipes. Os três controles individuais coincidiram com a execução completa.
+Os 14 registros por prazo apresentam motivo -1, valor 0 e nenhuma partida
+associada. O ramo 0xDED3A3 grava -1. A API conserva o código e exibe
+nao_especificado. Não há evidência do motivo concreto nesses casos.
+
+As 13 punições de amarelos usam valor 3, uma partida e data padrão.
+As 32 expulsões incluem 29 nacionais com SHORT_FIXTURE e três internacionais
+sem essa referência. Todos os 45 saldos por partidas têm cumpridas zero.
+A amostra não testa o incremento nem a remoção futura.
+
+O índice +8 tem valores 13 (20), 15 (22) e 0 (17). +33 vale 255 em todos.
++40 vale 0 em 23 expulsões com partida e 3 nas outras seis. Vale 255
+nos 30 registros sem partida. Em 0xDECC62..0xDECC7A o byte local positivo
+gera 3, caso contrário 0. 0xDEB75E também grava 3 diretamente. Esses
+dados não discriminam segundo amarelo de vermelho direto.
+
+Nenhum escopo 1. Os 42 escopos 6 usam índice 189. 0xD03050 copia o
+campo +24 da referência e 0xD03100 chama 0xC21810. Consultar a nação
+pela tabela global +48 e conferir índice e ID. Nas 29 partidas a data
+coincide com o início. Em 22 casos o jogador aparece na equipe +52 e
+em sete há apenas coincidência nominal com outra equipe. Conferir os
+proprietários por ID com python -m tools.suspension_context
+suspensoes_2007-03-08.json --save contexto_suspensoes.json na mesma data.
