@@ -110,9 +110,11 @@ class Cleanup(unittest.TestCase):
         with redirect_stdout(StringIO()):
             result = monitor(read, out, 1, 250, lambda: t[0], wait)
         self.assertEqual(result, dict(accepted=3, rejected=1, events=2))
-        first, error, last = map(json.loads, out.getvalue().splitlines())
+        first, error, recovered, last = map(json.loads, out.getvalue().splitlines())
         self.assertTrue(first["present"])
         self.assertNotIn("present", error)
+        self.assertTrue(recovered["present"])
+        self.assertEqual(recovered["recovered_after"], 1)
         self.assertEqual(last["previous_valid_s"], .5)
         self.assertFalse(last["present"])
 
