@@ -331,7 +331,7 @@ def display_player(
                     else "indisponível"
                 ),
             )
-        uncertain = loan_evidence and loan_evidence.state not in ("presente", "ponteiro_nulo", "sem_segundo_slot")
+        uncertain = loan_evidence and loan_evidence.state not in ("presente", "ponteiro_nulo", "sem_segundo_slot", "segundo_contrato_completo")
         if uncertain and loan_evidence.state != "nao_aplicavel":
             print("Diagnóstico do empréstimo |", loan_evidence.state)
         print(
@@ -709,6 +709,10 @@ def main(argv=None):
                     counts=counts,
                     loan_evidence=shot.loan_evidence,
                 )
+                if shot.secondary_contract:
+                    c = shot.secondary_contract
+                    label = shot.secondary_clubs[0].name if len(shot.secondary_clubs) == 1 else "clube não resolvido"
+                    print(f"Segundo contrato completo | {label} | Início {c.start} | Fim {c.end}")
                 if shot.coach:
                     coach = shot.coach
                     print(f"Carreira técnica | CA {coach.ca} | PA {coach.pa}")

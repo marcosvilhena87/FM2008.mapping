@@ -129,7 +129,11 @@ def audit_ownership(source, snapshot, spans):
             check(link, 8, kind="link")
             check(word(mem, link), 84, owner, "contract")
             if loan:
-                check(word(mem, link+4), 60, kind="loan")
+                second = word(mem, link+4)
+                if snapshot.build.name == "v8_0_2v1" and second and word(mem, second) == 0x12A7F74:
+                    check(second, 84, kind="segundo contrato")
+                else:
+                    check(second, 60, kind="loan")
 
     def relations(person):
         desc = word(mem, person + 208)

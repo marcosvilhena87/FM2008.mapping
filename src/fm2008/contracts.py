@@ -8,6 +8,7 @@ from .loader import CONTRACT, CONTRACT_LINK, LoadError, exact, word
 from .entities import read_staff_component
 from .player_info import convert, decode_date, encode_date
 
+FULL_TAG = 0x012A7F74
 LOAN_TAG = 22335388
 TRANSFER = {
     1: "Listado",
@@ -249,6 +250,22 @@ def contract_count(mem, address, link):
     if count > 2 or bool(link) != bool(count):
         raise LoadError(f"Contagem de contratos não suportada ou incoerente: {count}")
     return count
+
+
+def second_full(mem, ptr, primary):
+    """Somente para ACTUAL_PLAYER 52395 dentro de CaptureReads."""
+    address = ptr + CONTRACT_LINK
+    link = word(mem, address)
+    if contract_count(mem, address, link) != 2:
+        return None
+    other = word(mem, link+4)
+    if not 65536 <= other <= 2**32-4 or word(mem, other) != FULL_TAG:
+        return None
+    if (not primary or primary.pointer == other or primary.pointer != word(mem, link)
+            or word(mem, primary.pointer) != FULL_TAG or primary.player != ptr+236
+            or word(mem, other+4) != ptr+236):
+        raise LoadError("Par FULL_CONTRACT incoerente")
+    return Contract.read(mem, other)
 
 
 def _read_contracts(mem, ptr, *, staff, diagnostic, build):

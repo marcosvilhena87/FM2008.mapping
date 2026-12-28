@@ -113,3 +113,18 @@ compara os dois elementos e detalha os oito casos por identidade, clube,
 igualdade dos ponteiros e intervalo de datas inclusivo para diagnóstico.
 A fase descreve somente a posição da data da partida no intervalo.
 Pérez Rojo voltou a exibir a ficha completa com um único contrato.
+
+## Pares na coleta 52dc8b7
+
+Em 01/06/2007 foram observados 861 FULL_CONTRACT/LOAN_CONTRACT e oito
+FULL_CONTRACT/FULL_CONTRACT. Nos oito casos os endereços diferem, ambos
+apontam à mesma Person, os clubes diferem e os dois intervalos incluem a
+data de coleta. Todos os segundos registros terminam em 29/06/2010.
+IDs 104104, 830300, 830573, 1400714, 1408487, 6100081, 8152564 e 14000182.
+A ordem segue a lista nativa. A consulta detalhada de ACTUAL_PLAYER na
+52395 expõe secondary_contract e secondary_clubs em PlayerSnapshot, sem
+destino de edição adicional. O contrato principal permanece em player.contract.
+A hipótese de copropriedade exige evidência independente. O construtor
+0058B88F inicializa o byte +70 em 100, 0058B930 o retorna e 00D09EAF
+o envia à serialização. Comparar raw_70 dos pares com single_full_70.
+Mesmo uma soma 100 não identifica isoladamente o significado do campo.

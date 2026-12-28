@@ -4,7 +4,7 @@ from collections import Counter
 import json
 from src.fm2008.contracts import contract_count, LOAN_TAG
 from src.fm2008.entities import build_index
-from src.fm2008.loader import CONTRACT_LINK, LoadError, load, word
+from src.fm2008.loader import exact, CONTRACT_LINK, LoadError, load, word
 from src.fm2008.player import PlayerSnapshot, LAYOUTS
 from src.fm2008.player_capture import CaptureReads
 
@@ -21,6 +21,8 @@ def describe(mem, index, e, ptr, day):
     result = dict(native=CLASSES.get(tag, hex(tag)))
     if tag not in CLASSES:
         return result
+    if tag == FULL:
+        result["raw_70"] = exact(mem, ptr+70, 1)[0]
     owner, club = word(mem, ptr+4), word(mem, ptr+8)
     clubs = index.resolve(club, "clube") if club else ()
     def date_at(offset):
@@ -96,6 +98,7 @@ def probe(source, index, key, census=False):
             result["detail_error"] = str(exc)
     if census:
         groups, errors, adjacent, low = Counter(), [], Counter(), Counter()
+        controls = Counter()
         tags, pairs, cases = Counter(), Counter(), []
         for other in index.entities:
             if other.kind != "jogador":
@@ -104,6 +107,10 @@ def probe(source, index, key, census=False):
                 fields = inspect(mem, s, other)
                 if "count" in fields:
                     adjacent[str(fields["count"])+"/"+fields.get("second","-")] += 1
+                if fields.get("count") == 1:
+                    primary = word(mem, word(mem, other.ptr+CONTRACT_LINK))
+                    if primary and word(mem, primary) == FULL:
+                        controls[exact(mem, primary+70, 1)[0]] += 1
                 if fields.get("count") == 2:
                     if fields["main"] == fields["second"] == "candidato":
                         link = word(mem, other.ptr+CONTRACT_LINK)
@@ -120,7 +127,7 @@ def probe(source, index, key, census=False):
                 groups["/".join(fields.get(k, "-") for k in ("link","main","second"))] += 1
             except (LoadError, OSError):
                 errors.append(other.id)
-        result.update(pairs=pairs, full_cases=cases, second_tags=tags, loan_tag=hex(LOAN_TAG), byte_164_by_second=adjacent, low_values=low.most_common(12))
+        result.update(single_full_70=controls, pairs=pairs, full_cases=cases, second_tags=tags, loan_tag=hex(LOAN_TAG), byte_164_by_second=adjacent, low_values=low.most_common(12))
         result.update(conventional_checked=sum(groups.values()), groups=groups,
                       errors=len(errors), examples=errors[:5], index_issues=len(index.issues))
     mem.verify()

@@ -67,10 +67,22 @@ class ProbeTests(unittest.TestCase):
         m = PlayerMatch(CASES[2])
         m.put(0xb5000, FULL)
         m.put(0xb6000, FULL)
+        for p in (0xb5000, 0xb6000):
+            m.put(p+4, 0x50000+236)
+            m.write(p+70, "B", 50)
+        for n in (37,39,48,49):
+            m.write(0xb6000+n, "B", 1)
+        m.write(0xb6000+40, "Q", 0)
+        m.write(0xb6000+72, "iii", 0,0,0)
         idx = build_index(m, m.snapshot())
         r = probe(m, idx, 11, True)
         self.assertEqual(r["pairs"]["FULL_CONTRACT/FULL_CONTRACT"], 1)
         case, = r["full_cases"]
         self.assertFalse(case["same_pointer"])
-        self.assertEqual(case["second"]["owner"], "Player")
+        self.assertEqual(case["second"]["owner"], "Person")
+        shot = PlayerSnapshot.diagnostic_from_id(m, idx, 11)
+        self.assertEqual(shot.secondary_contract.pointer, 0xb6000)
+        self.assertIsNone(shot.player.loan)
+        m.put(0xb6004, 0x51000+236)
+        self.assertRaises(LoadError, PlayerSnapshot.from_id, m, idx, 11)
         self.assertEqual(case["second"]["club"], 77)

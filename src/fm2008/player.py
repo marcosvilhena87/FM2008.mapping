@@ -8,7 +8,7 @@ from .relations import Relation, Relations
 from .personality import PERSONALITY, Personality
 from typing import Optional
 
-from .contracts import Contract, LoanContract, LoanEvidence, read_contracts, read_contracts_diagnostic
+from .contracts import second_full, Contract, LoanContract, LoanEvidence, read_contracts, read_contracts_diagnostic
 from .hybrid import validate_identity
 from .loader import LoadError, word
 from .player_status import PlayerStatus
@@ -174,6 +174,7 @@ class Player:
         skills = None
         relations_ptr = None
         extra = {}
+        secondary = None
         loan_evidence = None
         if detailed:
             skills = SkillsSnapshot.read(mem, p + (layout.hybrid_skills if hybrid else layout.skills))
@@ -187,6 +188,10 @@ class Player:
                 extra["contract"], extra["loan"], loan_evidence = read_contracts_diagnostic(mem, p, staff=hybrid, build=build.name)
             else:
                 extra["contract"], extra["loan"] = read_contracts(mem, p, staff=hybrid, build=build.name)
+            if not hybrid and build.name == "v8_0_2v1" and not extra["loan"]:
+                secondary = second_full(mem, p, extra["contract"])
+                if secondary and diagnostic_loan:
+                    loan_evidence = LoanEvidence("segundo_contrato_completo")
             relations_ptr, extra["relations"] = Relations.read_vector(mem, person)
         validate()
         if read_game_date(mem, build.name) != game_date:
@@ -208,7 +213,8 @@ class Player:
             player.contract.clubs(index) if player.contract else (),
             player.loan.clubs(index) if player.loan else (),
             tuple(r.targets(index) for r in player.relations) if detailed else None,
-            status, coach, loan_evidence,
+            status, coach, loan_evidence, secondary,
+            secondary.clubs(index) if secondary else (),
         )
 
 
@@ -227,6 +233,8 @@ class PlayerSnapshot:
     status: PlayerStatus
     coach: Optional[CoachCareer] = None
     loan_evidence: Optional[LoanEvidence] = None
+    secondary_contract: Optional[Contract] = None
+    secondary_clubs: tuple[Entity, ...] = ()
 
     def injury_history(self, source, index, folder):
         """Consulta opcional do par CMT da mesma partida."""
