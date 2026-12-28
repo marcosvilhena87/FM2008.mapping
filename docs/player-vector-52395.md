@@ -66,3 +66,17 @@ comprova contrato. tools.player_contract_probe --all separa o vínculo em
 Player+396 decimal, a palavra principal e a segunda palavra candidata a
 empréstimo. O censo compara jogadores convencionais por faixa numérica,
 sem declarar que um endereço candidato representa um contrato válido.
+
+## Segunda palavra contratual em 01/06/2007
+
+O censo de 77fd48c abrangeu 7218 convencionais. Houve 864 vínculos nulos,
+5114 segundos valores nulos em vínculos presentes, 1142 valores na faixa
+de endereços candidatos e 98 fora dela. Os candidatos não foram validados
+como empréstimos. Para 2000001614 o contrato principal foi lido e resolve
+o clube 1450. A segunda palavra vale 2005, insuficiente para inferir um ano
+ou uma referência. O RTTI de 0154CF9C confirma LOAN_CONTRACT na imagem.
+A consulta simples --player usa a captura diagnóstica e explicita incerteza.
+O caminho estrito de edição continua independente. A coleta estendida compara
+o byte Person+164 decimal com o estado da segunda palavra. Não há contagem
+homologada nesse deslocamento. O censo antigo leu link+4 mesmo sem comprovar
+a existência de um segundo elemento lógico.

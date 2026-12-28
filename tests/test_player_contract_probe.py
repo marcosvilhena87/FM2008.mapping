@@ -24,3 +24,25 @@ class ProbeTests(unittest.TestCase):
 
     def test_valid(self):
         self.assertEqual(probe(self.m, self.i, 11)["loan_diagnostic"], "presente")
+
+    def test_cli_keeps_main(self):
+        from contextlib import nullcontext, redirect_stdout
+        from io import StringIO
+        from unittest.mock import patch
+        from src.fm2008.__main__ import main
+        self.m.put(0xb3004, 2005)
+        out = StringIO()
+        with patch("src.fm2008.__main__.game", return_value=nullcontext(
+                (self.m, self.m.version, self.m.private))), redirect_stdout(out):
+            main(["--player", "11"])
+        self.assertIn("Contrato sim | Empréstimo indeterminado", out.getvalue())
+        self.assertIn("ponteiro_invalido", out.getvalue())
+
+    def test_adjacent_byte_52395(self):
+        from test_search import CASES
+        m = PlayerMatch(CASES[2])
+        m.put(0x50000+400, 0x04030201)
+        m.put(0xb3004, 2005)
+        result = probe(m, build_index(m, m.snapshot()), 11, True)
+        self.assertEqual(result["fields"]["raw_person_164"], [1,2,3,4])
+        self.assertGreaterEqual(result["byte_164_by_second"]["1/invalido"], 1)

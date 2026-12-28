@@ -25,6 +25,8 @@ def inspect(mem, snap, e):
         raise LoadError("Identidade Player divergente")
     link = word(mem, p+CONTRACT_LINK)
     row = {"link": state(link)}
+    if snap.build.name == "v8_0_2v1":
+        row["raw_person_164"] = list(word(mem, p+400).to_bytes(4, "little"))
     if not link or state(link) != "candidato" or link > 0xfffffff8:
         if link:
             row.update(link="invalido", raw_link=link)
@@ -58,15 +60,20 @@ def probe(source, index, key, census=False):
         except (LoadError, OSError) as exc:
             result["detail_error"] = str(exc)
     if census:
-        groups, errors = Counter(), []
+        groups, errors, adjacent, low = Counter(), [], Counter(), Counter()
         for other in index.entities:
             if other.kind != "jogador":
                 continue
             try:
                 fields = inspect(mem, s, other)
+                if "raw_person_164" in fields:
+                    adjacent[str(fields["raw_person_164"][0])+"/"+fields.get("second","-")] += 1
+                if "raw_second" in fields:
+                    low[fields["raw_second"]] += 1
                 groups["/".join(fields.get(k, "-") for k in ("link","main","second"))] += 1
             except (LoadError, OSError):
                 errors.append(other.id)
+        result.update(byte_164_by_second=adjacent, low_values=low.most_common(12))
         result.update(conventional_checked=sum(groups.values()), groups=groups,
                       errors=len(errors), examples=errors[:5], index_issues=len(index.issues))
     mem.verify()

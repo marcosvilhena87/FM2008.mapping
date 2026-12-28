@@ -220,6 +220,7 @@ def display_player(
     index=None,
     move_actions=(),
     counts=None,
+    loan_evidence=None,
 ):
     display(player.identity)
     info = player.info
@@ -330,11 +331,14 @@ def display_player(
                     else "indisponível"
                 ),
             )
+        uncertain = loan_evidence and loan_evidence.state not in ("presente", "ponteiro_nulo")
+        if uncertain and loan_evidence.state != "nao_aplicavel":
+            print("Diagnóstico do empréstimo |", loan_evidence.state)
         print(
             "Contrato",
             states[player.contract is not None],
             "| Empréstimo",
-            "indeterminado" if player.identity.role == "jogador-tecnico" else states[player.loan is not None],
+            "indeterminado" if uncertain or player.identity.role == "jogador-tecnico" else states[player.loan is not None],
             "| Relações",
             len(player.relations),
         )
@@ -662,7 +666,15 @@ def main(argv=None):
                 display_staff(shot, args)
             if args.player is not None:
                 capture = CaptureReads(mem)
-                shot = PlayerSnapshot.from_id(capture, index, args.player, detailed=not args.resumido)
+                preview_requested = (donors or args.remover_lesao or args.remover_suspensao
+                                     or args.atributo_tecnico or args.perfil or args.ajuste
+                                     or args.posicao or args.funcao_livre is not None
+                                     or args.simular_gravacao_original or args.personalidade
+                                     or args.movimento)
+                if not args.resumido and not preview_requested and not args.historico_lesoes:
+                    shot = PlayerSnapshot.diagnostic_from_id(capture, index, args.player)
+                else:
+                    shot = PlayerSnapshot.from_id(capture, index, args.player, detailed=not args.resumido)
                 if args.historico_lesoes:
                     from .injury_catalog import read_catalog
                     history = shot.injury_history(capture, index, args.historico_lesoes)
@@ -695,6 +707,7 @@ def main(argv=None):
                     index,
                     args.movimento,
                     counts=counts,
+                    loan_evidence=shot.loan_evidence,
                 )
                 if shot.coach:
                     coach = shot.coach
