@@ -1,5 +1,7 @@
 """Experimento de leitura do elenco e dos painéis da 52395."""
 import argparse
+from collections import Counter
+from src.fm2008.injury import PERSON_TABLES, _ptr
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -76,6 +78,43 @@ def panels(blocks):
     return seen, size
 
 
+def classify(mem, index, ptr, team):
+    if not ptr:
+        return "null", None
+    tag = word(mem, _ptr(ptr, 4))
+    link = index.hybrid_players.get(ptr)
+    if link:
+        return "hybrid", link.checked(mem, index).id
+    hits = index.resolve(ptr, "jogador")
+    if tag == 0x15AB414 and len(hits) == 1:
+        e = hits[0]
+        if (word(mem, index.snapshot.players_vector+4*e.slot) != ptr or
+                word(mem, _ptr(ptr, 260)+256) != e.id):
+            raise LoadError("Player divergente")
+        return "indexed", e.id
+    if tag in (0x15B0E64, 0x15B0B7C):
+        base = _ptr(ptr if tag == 0x15B0E64 else ptr-44, 76)
+        ref = base+44
+        snap = index.snapshot
+        tables = tuple(word(mem, ref+i) for i in range(0, 20, 4))
+        if (word(mem, base) == 0x15B0E64 and word(mem, base+4) == 0x15B10B0
+                and PERSON_TABLES.get(tables) == "VIRTUAL_PLAYER"
+                and word(mem, base+12) == team and snap.persons.count(ref) == 1):
+            slot = snap.persons.index(ref)
+            key = word(mem, ref+20)
+            if (slot < len(snap.persons)-1 and key not in (0, 0xffffffff)
+                    and word(mem, snap.persons_vector+4*slot) == ref):
+                return "virtual", key
+    return "unresolved_"+hex(tag), None
+
+
+def delta(before, after):
+    def counts(r):
+        return Counter((x["kind"], x["id"]) for x in r["members"] if x["id"] is not None)
+    a, b = counts(before), counts(after)
+    return {k: list(v.elements()) for k, v in (("added", b-a), ("gone", a-b))}
+
+
 def roster(reader, club, team):
     mem = CaptureReads(reader.src)
     index = reader.index
@@ -86,10 +125,19 @@ def roster(reader, club, team):
         raise SessionChanged("Equipe ausente ou ambígua")
     c = choices[0]
     members = _vector(mem, word(mem, c.team.ptr+180), c.count)
+    rows = []
+    for slot, ptr in enumerate(members):
+        if ptr and members.count(ptr) > 1:
+            kind, key = "duplicate", None
+        else:
+            kind, key = classify(mem, index, ptr, c.team.ptr)
+        rows.append(dict(slot=slot, kind=kind, id=key))
+    index.snapshot.validate(mem)
     mem.verify()
     if members.count(target) != 1:
         raise SessionChanged("Jogador sem vínculo único no elenco")
-    return dict(club=club, team=team, team_type=c.team_type, size=c.count, slot=members.index(target))
+    return dict(club=club, team=team, team_type=c.team_type, size=c.count, slot=members.index(target),
+                classes=Counter(x["kind"] for x in rows), members=rows)
 
 
 def baseline(s):
@@ -107,6 +155,9 @@ def run(reader, steps, seconds, out):
     def read():
         t = monotonic()-start
         shot = sample(reader())
+        if isinstance(getattr(reader, "pending", None), list) and reader.pending:
+            emit(phase=phase, header_changes=reader.pending, rebuilds=reader.rebuilds)
+            reader.pending = []
         return t, shot
     last_panels = None
     for phase in steps:
@@ -147,8 +198,9 @@ def run(reader, steps, seconds, out):
         emit(phase=phase, point="fim", reads=reads, errors=errors, state=state)
         now, size = panels(reader.src.blocks())
         end, after = read()
+        final_link = roster(reader, 1097, 1097)
         emit(phase=phase, point="apos_varredura", scanned=size, state=after,
-             roster=roster(reader,1097,1097), rebuilds=reader.rebuilds,
+             roster=final_link, roster_delta=delta(link, final_link), rebuilds=reader.rebuilds,
              changes={k:dict(added=len(v-last_panels[k]), gone=len(last_panels[k]-v))
                       for k,v in now.items() if v != last_panels[k]})
         if after != state:

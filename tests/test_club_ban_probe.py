@@ -32,7 +32,7 @@ class ClubBan(unittest.TestCase):
         out = io.StringIO()
         def advance(_):
             clock[0] += .251924
-        with patch.object(p, "sample", lambda x:x), patch.object(p, "roster", return_value={}), \
+        with patch.object(p, "sample", lambda x:x), patch.object(p, "roster", return_value={"members":[]}), \
              patch.object(p, "monotonic", lambda:clock[0]), patch.object(p, "sleep", advance), \
              patch("builtins.input", return_value=""), redirect_stdout(io.StringIO()):
             p.run(reader, ["clube", "elenco"], .4, out)
@@ -43,3 +43,23 @@ class ClubBan(unittest.TestCase):
         self.assertFalse(changes[0]["state"]["present"])
         self.assertEqual(events[-1]["point"], "apos_varredura")
         self.assertFalse(p.baseline(after))
+
+    def test_virtual(self):
+        base, team = 0x20000, 0x30000
+        index = Mock(hybrid_players={}, snapshot=Mock(persons=(base+44, 0), persons_vector=0x40000))
+        data = {base:0x15B0E64, base+4:0x15B10B0, base+12:team, base+64:123, 0x40000:base+44}
+        for i, tag in enumerate(next(k for k,v in p.PERSON_TABLES.items() if v=="VIRTUAL_PLAYER")):
+            data[base+44+4*i] = tag
+        with patch.object(p, "word", side_effect=lambda _, addr:data[addr]):
+            for ptr in [base, base+44]:
+                self.assertEqual(p.classify(None,index,ptr,team), ("virtual",123))
+            self.assertIsNone(p.classify(None,index,base,team+4)[1])
+            data[0x40000] = 0
+            self.assertIsNone(p.classify(None,index,base,team)[1])
+
+    def test_delta(self):
+        first = [dict(kind="indexed", id=i) for i in range(3)]
+        extra = [dict(kind="virtual", id=i) for i in range(3,23)]
+        d = p.delta(dict(members=first), dict(members=extra+first[::-1]))
+        self.assertEqual(len(d["added"]),20)
+        self.assertFalse(d["gone"])
