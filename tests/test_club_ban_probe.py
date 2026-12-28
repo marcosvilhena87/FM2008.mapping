@@ -54,6 +54,19 @@ class ClubBan(unittest.TestCase):
             for ptr in [base, base+44]:
                 self.assertEqual(p.classify(None,index,ptr,team), ("virtual",123))
             self.assertIsNone(p.classify(None,index,base,team+4)[1])
+            index.snapshot.persons = (0, base+44)
+            data[0x40004] = base+44
+            diag = {}
+            self.assertEqual(p.classify(None,index,base,team,diag), ("virtual_tail",123))
+            self.assertTrue(diag["is_tail"])
+            self.assertEqual(diag["failed"], [])
+            data[0x40004] = 0
+            self.assertIsNone(p.classify(None,index,base,team,diag)[1])
+            self.assertEqual(diag["failed"], ["live_slot"])
+            index.snapshot.persons = (base+44, base+44)
+            self.assertIsNone(p.classify(None,index,base,team,diag)[1])
+            self.assertEqual(diag["failed"], ["unique_person"])
+            index.snapshot.persons = (base+44, 0)
             data[0x40000] = 0
             self.assertIsNone(p.classify(None,index,base,team)[1])
 

@@ -78,7 +78,7 @@ def panels(blocks):
     return seen, size
 
 
-def classify(mem, index, ptr, team):
+def classify(mem, index, ptr, team, diagnostic=None):
     if not ptr:
         return "null", None
     tag = word(mem, _ptr(ptr, 4))
@@ -97,14 +97,26 @@ def classify(mem, index, ptr, team):
         ref = base+44
         snap = index.snapshot
         tables = tuple(word(mem, ref+i) for i in range(0, 20, 4))
-        if (word(mem, base) == 0x15B0E64 and word(mem, base+4) == 0x15B10B0
-                and PERSON_TABLES.get(tables) == "VIRTUAL_PLAYER"
-                and word(mem, base+12) == team and snap.persons.count(ref) == 1):
-            slot = snap.persons.index(ref)
+        count = snap.persons.count(ref)
+        slot = snap.persons.index(ref) if count == 1 else None
+        checks = dict(base_tag=word(mem, base) == 0x15B0E64,
+                      vbtable=word(mem, base+4) == 0x15B10B0,
+                      person_tables=PERSON_TABLES.get(tables) == "VIRTUAL_PLAYER",
+                      team_match=word(mem, base+12) == team,
+                      unique_person=count == 1)
+        key = None
+        if checks["base_tag"] and checks["vbtable"] and checks["person_tables"]:
             key = word(mem, ref+20)
-            if (slot < len(snap.persons)-1 and key not in (0, 0xffffffff)
-                    and word(mem, snap.persons_vector+4*slot) == ref):
-                return "virtual", key
+            checks["valid_id"] = key not in (0, 0xffffffff)
+        if slot is not None:
+            checks["live_slot"] = word(mem, _ptr(snap.persons_vector, 4*len(snap.persons))+4*slot) == ref
+        failed = [k for k, ok in checks.items() if not ok]
+        tail = slot is not None and slot == len(snap.persons)-1
+        if diagnostic is not None:
+            diagnostic.update(person_slot=slot, person_count=len(snap.persons),
+                              occurrences=count, is_tail=tail, raw_id=key, failed=failed)
+        if not failed:
+            return ("virtual_tail" if tail else "virtual"), key
     return "unresolved_"+hex(tag), None
 
 
@@ -127,11 +139,15 @@ def roster(reader, club, team):
     members = _vector(mem, word(mem, c.team.ptr+180), c.count)
     rows = []
     for slot, ptr in enumerate(members):
+        diagnostic = {}
         if ptr and members.count(ptr) > 1:
             kind, key = "duplicate", None
         else:
-            kind, key = classify(mem, index, ptr, c.team.ptr)
-        rows.append(dict(slot=slot, kind=kind, id=key))
+            kind, key = classify(mem, index, ptr, c.team.ptr, diagnostic)
+        row = dict(slot=slot, kind=kind, id=key)
+        if diagnostic and kind != "virtual":
+            row["diagnostic"] = diagnostic
+        rows.append(row)
     index.snapshot.validate(mem)
     mem.verify()
     if members.count(target) != 1:
@@ -212,6 +228,7 @@ def run(reader, steps, seconds, out):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--roster-only", action="store_true")
     parser.add_argument("--exe", type=Path)
     parser.add_argument("--steps", nargs="+", choices=STEPS, default=list(STEPS))
     parser.add_argument("--seconds", type=int, default=25)
@@ -225,7 +242,18 @@ if __name__ == "__main__":
         from src.fm2008.windows import game
         with game() as (src, version, private), args.save.open("x", encoding="utf-8") as out:
             try:
-                run(Reader(src, version, private, 7200117), args.steps, args.seconds, out)
+                reader = Reader(src, version, private, 7200117)
+                if args.roster_only:
+                    data = roster(reader, 1097, 1097)
+                    reader.check_day()
+                    data.update(date=str(reader.day), virtual_total=sum(
+                        data["classes"][k] for k in ("virtual", "virtual_tail")))
+                    print(json.dumps(data), file=out)
+                    data["members"] = [m for m in data["members"] if m["slot"] == 22
+                                       or "diagnostic" in m]
+                    print(json.dumps(data, indent=2))
+                else:
+                    run(reader, args.steps, args.seconds, out)
             except (SessionChanged, LoadError, OSError, KeyboardInterrupt) as exc:
                 print(json.dumps(dict(stopped=str(exc) or "interrompido")), file=out)
                 raise SystemExit(str(exc) or "Interrompido")
