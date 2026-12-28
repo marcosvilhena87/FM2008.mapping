@@ -22,3 +22,14 @@ class DatabaseTest(unittest.TestCase):
                            ("2009-06-30", "ajuste_compativel"), ("2010-06-30", "divergente"),
                            ("2010-06-29", "preservacao_compativel")]:
             self.assertEqual(classify(end, r, f), label)
+
+    def test_versions(self):
+        from types import SimpleNamespace
+        from tools.coownership_db800 import version_of, FILES, FILES802
+        for version, files in [(0x475, FILES), (0x477, FILES802)]:
+            sizes = {k+"_db.dat": v[0] for k,v in files.items()}
+            z = SimpleNamespace(namelist=lambda:list(sizes),
+                                getinfo=lambda name:SimpleNamespace(file_size=sizes[name]))
+            self.assertEqual(version_of(z), version)
+            sizes["people_db.dat"] = 0
+            self.assertRaises(ValueError, version_of, z)

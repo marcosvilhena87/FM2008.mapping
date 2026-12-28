@@ -1,4 +1,4 @@
-"""Confronto offline com a amostra 800 conhecida, sem extrair arquivos."""
+"""Confronto offline com as amostras 800 e 802, sem extrair arquivos."""
 import argparse
 from collections import Counter
 from functools import lru_cache
@@ -20,8 +20,24 @@ FILES = {
 }
 
 
+FILES802 = {
+    "people": (26924863, "92dbbde01b0541a31fb7d9a6a479362c608492fe42c8014f626064aabab83625"),
+    "server": (9552505, "929d24a728ccebe68d3b5b694accd31b43f8071231ea1398e97655d7e4830c19"),
+    "client": (5062006, "8b833755a2143aecf905042d24636eaffab869359453af04ba1c3fa1041ece8b"),
+}
+
+
+def version_of(z):
+    names = z.namelist()
+    for version, files in ((0x475, FILES), (0x477, FILES802)):
+        if all(names.count(k+"_db.dat")==1 and z.getinfo(k+"_db.dat").file_size==size
+               for k,(size,_) in files.items()):
+            return version
+    raise ValueError("Base incompleta, mista, duplicada ou desconhecida")
+
+
 def read_db(z, key):
-    size, digest = FILES[key]
+    size, digest = (FILES802 if version_of(z)==0x477 else FILES)[key]
     entry = z.getinfo(key + "_db.dat")
     if entry.file_size != size:
         raise ValueError("Tamanho inesperado em " + key)
@@ -31,7 +47,7 @@ def read_db(z, key):
     return zlib.decompress(raw[9:])
 
 
-def locate(p, pid):
+def locate(p, pid, version=0x475):
     # Janela empírica do censo. O ID também aparece nas tabelas auxiliares.
     token = struct.pack("<I", pid)
     j = p.find(token, 4)
@@ -50,7 +66,7 @@ def locate(p, pid):
                 if stop > j-4:
                     continue
                 try:
-                    records = decode_list(p[start:stop], 0x475, order="<", count=n)
+                    records = decode_list(p[start:stop], version, order="<", count=n)
                 except ValueError:
                     continue
                 if all(r["owner_type"] == 0 and r["flag60"] == n-1 for r in records):
@@ -75,6 +91,8 @@ def classify(end, ref, observed):
 def compare_db(data, archive):
     result = audit(data)
     with zipfile.ZipFile(archive) as z:
+        version = version_of(z)
+        result["summary"]["database"] = 802 if version == 0x477 else 800
         p, server, client = (read_db(z, key) for key in FILES)
 
     @lru_cache(None)
@@ -86,7 +104,7 @@ def compare_db(data, archive):
     sources = {}
     for case in data["cases"]:
         pid = case["player_id"]
-        start, j, records = locate(p, pid)
+        start, j, records = locate(p, pid, version)
         sizes[len(records)] += 1
         sources[pid] = dict(offset=start, id_offset=j, contracts=records)
         for r in records:

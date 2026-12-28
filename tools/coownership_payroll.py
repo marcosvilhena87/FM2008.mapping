@@ -10,12 +10,14 @@ from tools.coownership_clock import model, bounds, unlinked
 
 def originals(database, sources):
     from tools.coownership_classification import fields, read_db
+    from tools.coownership_db800 import version_of
     with zipfile.ZipFile(database) as z:
+        version = version_of(z)
         blob = read_db(z, 'people')
     wages = {}
     for pid, source in sources.items():
         contracts = source['contracts']
-        for info, c in zip(fields(blob, source['offset'], contracts), contracts):
+        for info, c in zip(fields(blob, source['offset'], contracts, version), contracts):
             if c['matched_club'] is None:
                 continue
             key = int(pid), c['matched_club']
@@ -149,8 +151,11 @@ if __name__=='__main__':
     wages={}
     if args.database:
         from tools.coownership_db800 import compare_db
-        wages=originals(args.database,compare_db(read(args.archive),args.database)['sources'])
+        db=compare_db(read(args.archive),args.database)
+        wages=originals(args.database,db["sources"])
     report=audit(rows,read(args.clock),read(args.market),wages,collect(rows) if args.live else None)
+    if args.database:
+        report["summary"]["database"]=db["summary"]["database"]
     with args.save.open('x',encoding='utf8') as f:
         json.dump(report,f,indent=2)
     print(json.dumps(report['summary'],indent=2))

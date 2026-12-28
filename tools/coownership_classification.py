@@ -15,7 +15,7 @@ LABELS = {0: "parcial", 1: "integral", 2: "amador", 3: "juvenil",
           4: "indeterminado", 5: "sem_rotulo", 6: "non_contract", 7: "developmental"}
 
 
-def fields(blob, offset, contracts):
+def fields(blob, offset, contracts, version=0x475):
     if not contracts:
         return []
     if offset is None or offset < 0:
@@ -32,7 +32,7 @@ def fields(blob, offset, contracts):
         out.append(dict(tag_offset=pos, type58=code, label=LABELS.get(code, "outro"),
                         raw59=blob[pos+2], wage_raw=struct.unpack_from("<i", blob, base+9)[0]))
         pos = base + 39
-    check = decode_list(blob[offset:pos], 0x475, order="<", count=len(contracts))
+    check = decode_list(blob[offset:pos], version, order="<", count=len(contracts))
     if any(any(c[k] != v for k, v in d.items()) for c, d in zip(contracts, check)):
         raise ValueError("Segmento inconsistente")
     return out
@@ -45,10 +45,11 @@ def juvenile(age, wage, end, limit):
 
 
 def classify(report, people, limit=125):
+    version = 0x477 if report["summary"].get("database")==802 else 0x475
     states, types = Counter(), Counter()
     for source in report["sources"].values():
         contracts = source["contracts"]
-        for c, extra in zip(contracts, fields(people, source["offset"], contracts)):
+        for c, extra in zip(contracts, fields(people, source["offset"], contracts, version)):
             c.update(extra)
             types[extra["type58"]] += 1
     for row in report["rows"]:
