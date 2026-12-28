@@ -422,6 +422,7 @@ def main(argv=None):
     if argv and argv[0] == "opcoes":
         return options_cli(argv[1:])
     parser = ArgumentParser(description="FM 2008 — consulta somente leitura")
+    parser.add_argument("--historico-lesoes", metavar="PASTA_CMT")
     parser.add_argument(
         "--buscar",
         action="append",
@@ -516,6 +517,8 @@ def main(argv=None):
     parser.add_argument("--historico-fifa", action="store_true",
                         help="Inclui histórico FIFA com --nacao ou --selecao (52395)")
     args = parser.parse_args(argv)
+    if args.historico_lesoes and args.player is None:
+        parser.error("--historico-lesoes exige --player")
     if args.historico_fifa and args.nacao is None and args.selecao is None:
         parser.error("--historico-fifa exige --nacao ou --selecao")
     league_query = args.liga is not None or args.liga_da_equipe is not None
@@ -660,6 +663,17 @@ def main(argv=None):
             if args.player is not None:
                 capture = CaptureReads(mem)
                 shot = PlayerSnapshot.from_id(capture, index, args.player, detailed=not args.resumido)
+                if args.historico_lesoes:
+                    from .injury_catalog import read_catalog
+                    history = shot.injury_history(capture, index, args.historico_lesoes)
+                    catalog = read_catalog(capture, shot.player.build)
+                    capture.verify()
+                    print(f"Histórico de lesões | {shot.player.identity.name} | chave {history.history_key}")
+                    for entry in history.entries:
+                        kind = catalog.get(entry.catalog_index)
+                        label = (kind.name if kind else None) or f"Índice {entry.catalog_index}"
+                        print(f"{entry.start} | {label} | {entry.duration_days} dias | "
+                              f"fim calculado {entry.projected_end} | origem {entry.origin_code}")
                 counts = None
                 if shot.player.build == "v8_0_2v1" and not args.resumido:
                     try:

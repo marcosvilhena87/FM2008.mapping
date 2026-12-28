@@ -57,6 +57,22 @@ class Player:
 
     game_date: Optional[date] = None
 
+    def injury_history(self, source, index, folder):
+        """Consulta opcional do par CMT da mesma partida."""
+        from .injury_history import PlayerInjuryHistorySnapshot, history_link, read_cmt_pair
+        player = self
+        if player.build != "v8_0_2v1" or player.game_date != read_game_date(source, player.build):
+            raise LoadError("Build ou data divergente")
+        key, last, state = history_link(source, index, player.identity)
+        if key < 0:
+            raise LoadError(state)
+        history = PlayerInjuryHistorySnapshot.from_cmt(
+            player.identity.id, key, *read_cmt_pair(folder))
+        if (not history.entries or history.entries[-1].catalog_index != last
+                or not player.game_date or any(e.projected_end > player.game_date for e in history.entries)):
+            raise LoadError("Histórico incompatível com o jogador ou a data")
+        return history
+
     def preview_moves(self, *actions):
         moves = self.info.moves.apply(*actions)
         return replace(self, info=replace(self.info, preferred_moves=moves.mask))
@@ -208,6 +224,10 @@ class PlayerSnapshot:
     status: PlayerStatus
     coach: Optional[CoachCareer] = None
     loan_evidence: Optional[LoanEvidence] = None
+
+    def injury_history(self, source, index, folder):
+        """Consulta opcional do par CMT da mesma partida."""
+        return self.player.injury_history(source, index, folder)
 
     def preview_coach(self, values, scale=20):
         if self.coach is None:

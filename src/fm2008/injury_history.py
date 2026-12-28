@@ -4,7 +4,7 @@ from datetime import date, timedelta
 from struct import Struct
 
 from .injury import BUILD, _ptr
-from .loader import LoadError, word
+from .loader import LoadError, word, exact
 from .medical import read_counts
 from .player import Player, PlayerSnapshot
 from .player_capture import CaptureReads
@@ -105,3 +105,49 @@ def cmt_streams(id_cmt, dt_cmt):
     if len(offsets) % INDEX.size or len(data) % NODE.size:
         raise LoadError("CMT truncado")
     return offsets, data
+
+
+def history_link(source, index, entity):
+    """Ausência de bloco ou auxiliar difere de erro de leitura."""
+    mem = CaptureReads(source)
+    s = index.snapshot
+    if not s or s.build.name != BUILD or index.at(entity.kind, entity.slot) is not entity:
+        raise LoadError("Identidade ou build incompatível")
+    if entity.kind == "jogador":
+        base = entity.ptr
+        person = base + 236
+        if (word(mem, s.players_vector + 4*entity.slot) != base
+                or word(mem, base) != 0x15AB414 or word(mem, person) != 0x15AB12C):
+            raise LoadError("Assinatura de jogador divergente")
+    else:
+        person = entity.ptr
+        base = person - 292
+        link = index.hybrid_players.get(base)
+        if not link or link.checked(mem, index) is not entity:
+            raise LoadError("Híbrido sem vínculo")
+    if word(mem, person + 20) != entity.id:
+        raise LoadError("ID de Person divergente")
+    block = word(mem, base + 48)
+    key, last = -1, -1
+    state = "sem_bloco"
+    if block:
+        _ptr(block, 33)
+        if (word(mem, block+12), word(mem, block+24)) != (0x15E9848, 0x15E9884):
+            raise LoadError("Bloco médico divergente")
+        aux = word(mem, block)
+        state = "sem_auxiliar"
+        if aux:
+            _ptr(aux, 36)
+            key, last = (int.from_bytes(exact(mem, aux+i, 4), "little", signed=True)
+                         for i in (24, 32))
+            if key < -1:
+                raise LoadError("Chave histórica inválida")
+            state = "sem_chave" if key == -1 else "com_chave"
+    mem.verify()
+    return key, last, state
+
+
+def read_cmt_pair(folder):
+    from pathlib import Path
+    paths = [Path(folder) / f"injury_histories_{suffix}.cmt" for suffix in ("id", "dt")]
+    return tuple(path.read_bytes() for path in paths)

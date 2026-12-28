@@ -1121,3 +1121,35 @@ Usar python -m tools.injury_cmt historico_cmt historico_depois.json --save resul
 sobre cópias da mesma partida. PlayerInjuryHistorySnapshot.from_cmt recebe ID,
 chave, bytes do índice e bytes dos dados. A assinatura aceita é a observada
 na 52395. Para fluxos sem cabeçalho continua disponível from_streams.
+
+### Catálogo global e proprietários (52395)
+
+0x7C9B5B e 0x7C9B81 carregam ECX com 0x01B1ECD0. A contagem em
+0xC21B40 segue [global+0x20], depois [tabela+4] e [array+8].
+0xC21710 testa o índice contra tabela+24. Abaixo desse limite usa
+o array embutido em tabela+16, nos demais casos o principal. A virtual
++0x2C recebe o índice original. A interpretação do vetor em array+4
+exige confirmação ao vivo pelas cinco tabelas de INJURY e pelo campo
++24 igual ao índice. O ID +20 é independente. As duas formas do nome
+vêm de +28 e +44. A filtragem de geração em 0x7C9B95 não se aplica
+à consulta de ocorrências antigas.
+
+Executar python -m tools.injury_owners historico_cmt historico_depois.json
+--save proprietarios.json na mesma partida pausada. O relatório cruza o
+slot Person e o ID, valida a base esportiva convencional ou HybridLink,
+a chave histórica, o tipo da cauda, as datas e as identidades de referência.
+Conflitos ficam separados. Data e tipo iguais não garantem que arquivos de
+outra partida sejam compatíveis. Não misturar saves. A leitura não chama
+construtores do jogo. Sem bloco ou auxiliar, a ferramenta informa o estado
+observado. O relatório inclui as chaves com dono indeterminado.
+
+Player e PlayerSnapshot oferecem injury_history(source, index, folder).
+A CLI aceita --player 120517 --historico-lesoes historico_cmt. Caminho
+opcional e restrito à 52395. Os demais perfis mantêm a leitura anterior.
+
+No par de 08/03, há cinco repetições do mesmo índice nas chaves 42, 74,
+97, 536 e 581. Intervalos de 52, 19, 2, 10 e 5 dias desde o fim calculado
+anterior do mesmo tipo. A chave 42 tem uma outra lesão no intervalo.
+Não há indicador explícito de reincidência no nó. A identificação das
+912 chaves adicionais e dos índices 20, 46, 47, 56, 73 e 74 depende da
+leitura dinâmica. Não extrapolar os testes sintéticos a outras builds.
