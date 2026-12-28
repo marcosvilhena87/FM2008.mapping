@@ -241,14 +241,27 @@ def _diagnose_loan(mem, loan, staff):
     return contract, LoanEvidence("presente", marker)
 
 
-def _read_contracts(mem, ptr, *, staff, diagnostic):
+def contract_count(mem, address, link):
+    """52395. address aponta ao campo de dados de DEL_ARRAY<CONTRACT*, char>."""
+    if word(mem, address-4) != 0x159CC44:
+        raise LoadError("Descritor de contratos divergente")
+    count = word(mem, address+4) & 0xff
+    if count > 2 or bool(link) != bool(count):
+        raise LoadError(f"Contagem de contratos não suportada ou incoerente: {count}")
+    return count
+
+
+def _read_contracts(mem, ptr, *, staff, diagnostic, build):
     address = ptr + (160 if staff else CONTRACT_LINK)
     link = word(mem, address)
+
+    bounded = build == "v8_0_2v1" and not staff
+    count = contract_count(mem, address, link) if bounded else None
 
     def targets():
         if not link:
             return 0, 0
-        return word(mem, link), 0 if staff else word(mem, link + 4)
+        return word(mem, link), 0 if staff or count == 1 else word(mem, link + 4)
 
     main, loan = targets()
     contract = Contract.read(mem, main)
@@ -256,14 +269,18 @@ def _read_contracts(mem, ptr, *, staff, diagnostic):
         borrowed, evidence = _diagnose_loan(mem, loan, staff)
     else:
         borrowed, evidence = LoanContract.read(mem, loan), None
-    if word(mem, address) != link or targets() != (main, loan):
+    if diagnostic and bounded and count < 2:
+        evidence = LoanEvidence("sem_segundo_slot")
+    if (word(mem, address) != link or
+            (bounded and contract_count(mem, address, link) != count) or
+            targets() != (main, loan)):
         raise LoadError("Vínculo contratual mudou durante a leitura")
     return contract, borrowed, evidence
 
 
-def read_contracts(mem, ptr, *, staff=False):
-    return _read_contracts(mem, ptr, staff=staff, diagnostic=False)[:2]
+def read_contracts(mem, ptr, *, staff=False, build=None):
+    return _read_contracts(mem, ptr, staff=staff, build=build, diagnostic=False)[:2]
 
 
-def read_contracts_diagnostic(mem, ptr, *, staff=False):
-    return _read_contracts(mem, ptr, staff=staff, diagnostic=True)
+def read_contracts_diagnostic(mem, ptr, *, staff=False, build=None):
+    return _read_contracts(mem, ptr, staff=staff, build=build, diagnostic=True)

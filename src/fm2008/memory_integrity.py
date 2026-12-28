@@ -122,6 +122,9 @@ def audit_ownership(source, snapshot, spans):
                 text_ref(word(mem, ptr + 36))
 
     def contracts(link, owner=None, loan=False):
+        if loan and snapshot.build.name == "v8_0_2v1":
+            from .contracts import contract_count
+            loan = contract_count(mem, owner+CONTRACT_LINK, link) == 2
         if link:
             check(link, 8, kind="link")
             check(word(mem, link), 84, owner, "contract")

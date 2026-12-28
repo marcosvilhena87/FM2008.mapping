@@ -80,3 +80,24 @@ O caminho estrito de edição continua independente. A coleta estendida compara
 o byte Person+164 decimal com o estado da segunda palavra. Não há contagem
 homologada nesse deslocamento. O censo antigo leu link+4 mesmo sem comprovar
 a existência de um segundo elemento lógico.
+
+## Limite da lista contratual na 52395
+
+A coleta b7ea1e3 substitui a hipótese acima. Em 00CBA03C e 00CBA04E
+o construtor passa Player+0x110 para 00CB9D60. Em 00CB9E60–69 instala
+DEL_ARRAY<CONTRACT*,char> (0159CC44) em +0x78 dessa base. Assim
+Player+392 = Person+156 contém a tabela, Person+160 os dados e Person+164
+a contagem em um byte (deslocamentos decimais). O destrutor 00C87200
+consulta +8 e percorre dados+4*i em 00C87240–58 enquanto i < count.
+Não há prova de capacidade em +9. A leitura usa somente o byte baixo.
+
+Dos 7218 convencionais, 864 tinham zero, 5485 um e 869 dois elementos.
+O segundo valor lido indevidamente em 5485 casos era nulo em 5114, passava
+pelo filtro numérico em 273 e falhava em 98. O valor 2005 de Pérez Rojo
+está fora da lista. A ferramenta agora classifica os segundos elementos
+reais por vftable. Conferir a frequência de 0154CF9C antes de interpretar
+os 869 como empréstimos. A consulta principal e a auditoria de propriedade
+de Player convencional exigem descritor e contagem compatíveis na 52395.
+Contagens acima de dois são recusadas até investigação. Staff e híbridos
+continuam no caminho de contrato principal. Outros perfis e chamadas
+diretas sem build preservam o leitor anterior.

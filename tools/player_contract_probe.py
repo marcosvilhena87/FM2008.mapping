@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 import json
+from src.fm2008.contracts import contract_count, LOAN_TAG
 from src.fm2008.entities import build_index
 from src.fm2008.loader import CONTRACT_LINK, LoadError, load, word
 from src.fm2008.player import PlayerSnapshot, LAYOUTS
@@ -26,13 +27,19 @@ def inspect(mem, snap, e):
     link = word(mem, p+CONTRACT_LINK)
     row = {"link": state(link)}
     if snap.build.name == "v8_0_2v1":
-        row["raw_person_164"] = list(word(mem, p+400).to_bytes(4, "little"))
+        row["count"] = contract_count(mem, p+CONTRACT_LINK, link)
     if not link or state(link) != "candidato" or link > 0xfffffff8:
         if link:
             row.update(link="invalido", raw_link=link)
         return row
     for label, offset in (("main", 0), ("second", 4)):
+        if offset and row.get("count") == 1:
+            row[label] = "fora_da_lista"
+            continue
         value = word(mem, link+offset)
+        if offset and row.get("count") == 2 and state(value) == "candidato":
+            row["second_tag"] = hex(word(mem, value))
+            row["loan_tag"] = word(mem, value) == LOAN_TAG
         row[label] = state(value)
         if row[label] == "invalido":
             row["raw_"+label] = value
@@ -61,19 +68,22 @@ def probe(source, index, key, census=False):
             result["detail_error"] = str(exc)
     if census:
         groups, errors, adjacent, low = Counter(), [], Counter(), Counter()
+        tags = Counter()
         for other in index.entities:
             if other.kind != "jogador":
                 continue
             try:
                 fields = inspect(mem, s, other)
-                if "raw_person_164" in fields:
-                    adjacent[str(fields["raw_person_164"][0])+"/"+fields.get("second","-")] += 1
+                if "count" in fields:
+                    adjacent[str(fields["count"])+"/"+fields.get("second","-")] += 1
+                if fields.get("count") == 2:
+                    tags[fields.get("second_tag", fields["second"])] += 1
                 if "raw_second" in fields:
                     low[fields["raw_second"]] += 1
                 groups["/".join(fields.get(k, "-") for k in ("link","main","second"))] += 1
             except (LoadError, OSError):
                 errors.append(other.id)
-        result.update(byte_164_by_second=adjacent, low_values=low.most_common(12))
+        result.update(second_tags=tags, loan_tag=hex(LOAN_TAG), byte_164_by_second=adjacent, low_values=low.most_common(12))
         result.update(conventional_checked=sum(groups.values()), groups=groups,
                       errors=len(errors), examples=errors[:5], index_issues=len(index.issues))
     mem.verify()

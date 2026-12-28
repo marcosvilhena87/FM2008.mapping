@@ -331,7 +331,7 @@ def display_player(
                     else "indisponível"
                 ),
             )
-        uncertain = loan_evidence and loan_evidence.state not in ("presente", "ponteiro_nulo")
+        uncertain = loan_evidence and loan_evidence.state not in ("presente", "ponteiro_nulo", "sem_segundo_slot")
         if uncertain and loan_evidence.state != "nao_aplicavel":
             print("Diagnóstico do empréstimo |", loan_evidence.state)
         print(
@@ -412,7 +412,7 @@ def display_player(
                 else:
                     transfer, loan = term.statuses
                     print(
-                        "Transferência", TRANSFER[transfer], "| Empréstimo", LOAN[loan]
+                        "Transferência", TRANSFER[transfer], "| Lista de empréstimo", LOAN[loan]
                     )
 
 

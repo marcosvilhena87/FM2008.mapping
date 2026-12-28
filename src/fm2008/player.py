@@ -184,9 +184,9 @@ class Player:
             if hybrid and include_coach:
                 coach = CoachCareer.read_hybrid(mem, person, skills, extra["personality"], index=index)
             if diagnostic_loan:
-                extra["contract"], extra["loan"], loan_evidence = read_contracts_diagnostic(mem, p, staff=hybrid)
+                extra["contract"], extra["loan"], loan_evidence = read_contracts_diagnostic(mem, p, staff=hybrid, build=build.name)
             else:
-                extra["contract"], extra["loan"] = read_contracts(mem, p, staff=hybrid)
+                extra["contract"], extra["loan"] = read_contracts(mem, p, staff=hybrid, build=build.name)
             relations_ptr, extra["relations"] = Relations.read_vector(mem, person)
         validate()
         if read_game_date(mem, build.name) != game_date:

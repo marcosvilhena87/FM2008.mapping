@@ -43,6 +43,20 @@ class ProbeTests(unittest.TestCase):
         m = PlayerMatch(CASES[2])
         m.put(0x50000+400, 0x04030201)
         m.put(0xb3004, 2005)
+        def forbidden(addr, n):
+            if addr <= 0xb3004 < addr+n:
+                raise AssertionError("Leitura além do vetor")
+            return raw(addr, n)
+        raw = m.read
+        m.read = forbidden
         result = probe(m, build_index(m, m.snapshot()), 11, True)
-        self.assertEqual(result["fields"]["raw_person_164"], [1,2,3,4])
-        self.assertGreaterEqual(result["byte_164_by_second"]["1/invalido"], 1)
+        self.assertEqual(result["loan_diagnostic"], "sem_segundo_slot")
+        self.assertGreaterEqual(result["byte_164_by_second"]["1/fora_da_lista"], 1)
+
+    def test_descriptor_limits(self):
+        from test_search import CASES
+        for count, tag in ((0, 0x159cc44), (3, 0x159cc44), (1, 123)):
+            m = PlayerMatch(CASES[2])
+            m.put(0x50000+392, tag, 0xb3000, count)
+            idx = build_index(m, m.snapshot())
+            self.assertRaises(LoadError, PlayerSnapshot.from_id, m, idx, 11)
