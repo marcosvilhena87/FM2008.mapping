@@ -237,6 +237,24 @@ def load(
         headers=tuple((addr, *initial[name]) for name, addr in addresses.items()),
         **groups,
     )
+    if exact(mem, result.players_vector, 4*len(result.players)) != pack(
+            f"<{len(result.players)}I", *result.players):
+        raise LoadError("Slots Player mudaram na carga")
     result.validate(mem)
     progress(4, "persons")
     return result
+
+
+def player_capacity(mem, snapshot):
+    """Capacidade do STEP_ARRAY embutido. Só a imagem 52395 foi verificada."""
+    if snapshot.build.name != "v8_0_2v1":
+        return None
+    addr = snapshot.build.players
+    if addr != 0x1B1ED4C or word(mem, addr-0x7c) != 0x15982EC:
+        raise LoadError("DATABASE divergente")
+    tag, ptr, count, capacity = unpack("<4I", exact(mem, addr-4, 16))
+    if (tag != 0x154E4F8 or ptr != snapshot.players_vector
+            or count != len(snapshot.players) or not 0 < count <= capacity
+            or ptr < 0x10000 or ptr+4*capacity > 2**32):
+        raise LoadError("Descritor Player divergente")
+    return capacity
