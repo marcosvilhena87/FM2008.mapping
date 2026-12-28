@@ -151,3 +151,22 @@ def read_cmt_pair(folder):
     from pathlib import Path
     paths = [Path(folder) / f"injury_histories_{suffix}.cmt" for suffix in ("id", "dt")]
     return tuple(path.read_bytes() for path in paths)
+
+
+def active_matches(last, tail_end, today, injuries):
+    """Exige uma única lesão ativa compatível, sem sobreposição temporal."""
+    if len(injuries) != 1:
+        return False
+    active = injuries[0]
+    return (active.catalog_index == last
+            and tail_end <= active.start <= today <= active.projected_end)
+
+
+def verify_marker(source, index, player_id, last, tail_index, tail_end, today):
+    from .injury import PlayerInjurySnapshot
+    if last == tail_index:
+        return "cauda_compativel"
+    shot = PlayerInjurySnapshot.from_id(source, index, player_id)
+    if shot.date == today and active_matches(last, tail_end, today, shot.injuries):
+        return "ativa_confirmada"
+    raise LoadError("Campo +32 incompatível com a cauda e a lesão ativa")

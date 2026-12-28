@@ -9,7 +9,7 @@ from pathlib import Path
 from src.fm2008.entities import build_index
 from src.fm2008.injury import BUILD
 from src.fm2008.injury_catalog import read_catalog
-from src.fm2008.injury_history import history_link, read_cmt_pair
+from src.fm2008.injury_history import history_link, read_cmt_pair, verify_marker
 from src.fm2008.loader import LoadError, load, word
 from src.fm2008.player_info import read_game_date
 from tools.injury_cmt import audit
@@ -82,10 +82,17 @@ def collect(source, index, result):
         chain["reference_id"] = anchor
         chain["player_id"] = None
         if (len(hits) != 1 or not chain["entries"]
-                or hits[0]["last"] != chain["entries"][-1]["catalog_index"]
                 or anchor is not None and hits[0]["id"] != anchor
                 or any(r["projected_end"] > result["game_date"] for r in chain["entries"])):
             conflicts.append(dict(key=key, candidates=hits))
+            continue
+        tail = chain["entries"][-1]
+        try:
+            chain["marker_state"] = verify_marker(
+                source, index, hits[0]["id"], hits[0]["last"], tail["catalog_index"],
+                date.fromisoformat(tail["projected_end"]), date.fromisoformat(result["game_date"]))
+        except (LoadError, OSError) as exc:
+            conflicts.append(dict(key=key, candidates=hits, error=str(exc)))
             continue
         chain["owner"] = hits[0]
         chain["player_id"] = hits[0]["id"]
@@ -104,6 +111,8 @@ def collect(source, index, result):
                              hybrids=len(hybrids), states=dict(states), resolved=resolved,
                              unresolved=len(conflicts), errors=len(errors), index_issues=len(index.issues),
                              catalog_count=len(catalog), **annotate(chains, catalog))
+    result["summary"]["markers"] = dict(Counter(
+        c["marker_state"] for c in chains if "marker_state" in c))
     result["summary"]["six"] = {i: catalog[i].name if i in catalog else None
                                 for i in (20, 46, 47, 56, 73, 74)}
     return result

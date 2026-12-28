@@ -59,7 +59,7 @@ class Player:
 
     def injury_history(self, source, index, folder):
         """Consulta opcional do par CMT da mesma partida."""
-        from .injury_history import PlayerInjuryHistorySnapshot, history_link, read_cmt_pair
+        from .injury_history import PlayerInjuryHistorySnapshot, history_link, read_cmt_pair, verify_marker
         player = self
         if player.build != "v8_0_2v1" or player.game_date != read_game_date(source, player.build):
             raise LoadError("Build ou data divergente")
@@ -68,9 +68,12 @@ class Player:
             raise LoadError(state)
         history = PlayerInjuryHistorySnapshot.from_cmt(
             player.identity.id, key, *read_cmt_pair(folder))
-        if (not history.entries or history.entries[-1].catalog_index != last
+        if (not history.entries
                 or not player.game_date or any(e.projected_end > player.game_date for e in history.entries)):
             raise LoadError("Histórico incompatível com o jogador ou a data")
+        tail = history.entries[-1]
+        verify_marker(source, index, player.identity.id, last, tail.catalog_index,
+                      tail.projected_end, player.game_date)
         return history
 
     def preview_moves(self, *actions):

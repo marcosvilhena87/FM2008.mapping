@@ -1153,3 +1153,21 @@ anterior do mesmo tipo. A chave 42 tem uma outra lesão no intervalo.
 Não há indicador explícito de reincidência no nó. A identificação das
 912 chaves adicionais e dos índices 20, 46, 47, 56, 73 e 74 depende da
 leitura dinâmica. Não extrapolar os testes sintéticos a outras builds.
+
+### Reconciliação de +32 com lesões ativas, 08/03/2007
+
+A coleta real encontrou 79 tipos e nomes para todos os 59 históricos.
+Dos 7226 jogadores, 6233 não tinham chave e 993 tinham uma chave distinta.
+O critério anterior rejeitou 71 candidatos únicos por exigir que +32 fosse
+sempre o índice da cauda. Entre os 993, 919 sem lesão ativa coincidiram
+com a cauda, três coincidiram com ambas e 71 coincidiram apenas com a
+lesão ativa. A chave 404 de Andriy Husin confirma o caminho híbrido.
+Oito outros híbridos estavam sem chave, inclusive 3300188 com +32 igual
+ao tipo ativo 30.
+
+Em caso de divergência, exigir uma única lesão ativa do mesmo jogador,
+tipo igual a +32 e fim calculado da cauda até o início da ativa, com a
+data da sessão dentro do intervalo ativo. Manter conflito diante de
+ambiguidade ou erro. A cauda histórica vem do CMT. A reconciliação offline
+confirmou 993 IDs e slots distintos para 1091 registros. A execução da
+regra nova no processo Windows requer uma nova coleta.

@@ -40,3 +40,17 @@ class CmtTests(unittest.TestCase):
         for bad in (dt[1:], dt[:-1]):
             with self.assertRaises(LoadError):
                 H.from_cmt(120517, 0, idx, bad)
+
+
+class MarkerTests(unittest.TestCase):
+    def test_active(self):
+        from types import SimpleNamespace
+        from src.fm2008.injury_history import active_matches
+        end, today = date(2007, 2, 4), date(2007, 3, 8)
+        row = SimpleNamespace(catalog_index=29, start=date(2007, 3, 1), projected_end=today)
+        self.assertTrue(active_matches(29, end, today, [row]))
+        self.assertFalse(active_matches(29, end, today, []))
+        self.assertFalse(active_matches(29, end, today, [row, row]))
+        self.assertFalse(active_matches(3, end, today, [row]))
+        self.assertFalse(active_matches(29, today, today, [row]))
+        self.assertFalse(active_matches(29, end, date(2007, 3, 9), [row]))
