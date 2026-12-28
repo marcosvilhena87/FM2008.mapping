@@ -49,3 +49,20 @@ Comparar arquivos da mesma carreira com --against. Os eventos são diferenças
 líquidas de IDs e posições entre capturas, sem inferir a sequência entre elas.
 O carregador relê o vetor nas quatro builds. A API player_capacity valida
 as duas assinaturas na 52395 e retorna None nos demais perfis.
+
+## Retorno de 01/06/2007
+
+A captura de 6a9c786 confirmou 7227 vínculos Person, 5194 equipes verificadas
+e capacidade 27503 (20276 posições livres). A sequência de anexações a partir
+de zero não explica sozinha esse valor. Havia 27523 pessoas após a inclusão
+observada de 20 virtuais no elenco 1097. A igualdade 27523 - 20 = 27503
+motiva testar reserva baseada na população Person durante a carga. Ainda falta
+observar a reserva ou comparar antes e depois de uma recarga controlada.
+
+Juan Gabriel Pérez Rojo, 2000001614, ACTUAL_PLAYER 015AB414, Player[7226],
+Person[17833], equipe principal 1450 C Universitario D no slot 3. A ficha
+detalhada acusou ponteiro de contrato inválido. A presença no elenco não
+comprova contrato. tools.player_contract_probe --all separa o vínculo em
+Player+396 decimal, a palavra principal e a segunda palavra candidata a
+empréstimo. O censo compara jogadores convencionais por faixa numérica,
+sem declarar que um endereço candidato representa um contrato válido.
