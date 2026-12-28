@@ -4,8 +4,11 @@ from dataclasses import asdict
 import json
 from pathlib import Path
 from datetime import date
+from collections import Counter, defaultdict
+from src.fm2008.player_capture import CaptureReads
+from tools.player_contract_probe import anchor, probe as census
 
-from src.fm2008.coownership import capture, decision_dates
+from src.fm2008.coownership import capture, decision_dates, _records, _player
 from src.fm2008.entities import build_index
 from src.fm2008.loader import load, LoadError
 
@@ -71,6 +74,41 @@ def schedule(report):
 
 def probe(mem, index, ids, economics=False):
     cap, rows, shots = capture(mem, index, ids, economics=economics)
+    return report(index, cap, rows, shots)
+
+
+def inventory(source, index, economics):
+    mem = CaptureReads(source)
+    cap, rows = _records(mem, index.snapshot.build.name, index)
+    audit = census(mem, index, anchor(index, None), True)
+    players = defaultdict(list)
+    failures, shots = [], []
+    from src.fm2008.loader import word
+    for e in index.entities:
+        if e.kind == "jogador":
+            players[word(mem, e.ptr+236+24)].append(e.id)
+    for row in rows:
+        ids = players[row.person_key]
+        if len(ids) != 1:
+            failures.append(dict(key=row.person_key, ids=ids, error="Person sem jogador único"))
+            continue
+        try:
+            shot = _player(mem, index, ids[0], rows, economics)
+            shots.append(shot)
+        except (LoadError, OSError) as exc:
+            failures.append(dict(key=row.person_key, ids=ids, error=str(exc)))
+    mem.verify()
+    index.snapshot.validate(source)
+    result = report(index, cap, rows, shots)
+    pairs = {c["id"] for c in audit["full_cases"] if c["first"]["native"] == "FULL_CONTRACT"}
+    result.update(errors=failures, census_errors=audit["errors"], pairs=audit["pairs"],
+                  conventional=audit["conventional_checked"],
+                  full_pair_unconfirmed=sorted(pairs - {p.player_id for p in shots}),
+                  statuses=Counter(p.status for p in shots), records=[asdict(r) for r in rows])
+    return result
+
+
+def report(index, cap, rows, shots):
     keys = {p.person_key for p in shots}
     cases = [dict(asdict(p), same_pair=tuple(c.club_id for c in p.contracts) == BASE[p.player_id]
                   if p.player_id in BASE else None) for p in shots]
@@ -87,13 +125,19 @@ def probe(mem, index, ids, economics=False):
                 roster_confirmed=sum(p.roster_contract_index is not None for p in shots),
                 second_plus_52_weeks=sum(c["end_minus_reference_days"][1:] == [364]
                                          for c in cases),
+                second_end_days=Counter(str(c["end_minus_reference_days"][1])
+                                        for c in cases if len(c["contracts"]) == 2),
+                offers_found=sum(len(p.offers or ()) for p in shots) if any(
+                    p.offers is not None for p in shots) else None,
                 other_keys=[r.person_key for r in rows if r.person_key not in keys],
                 cases=cases)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--ids", nargs="+", type=int, default=list(BASE))
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--all", action="store_true")
+    group.add_argument("--ids", nargs="+", type=int, default=list(BASE))
     parser.add_argument("--save", type=Path)
     parser.add_argument("--economics", action="store_true")
     parser.add_argument("--against", type=Path)
@@ -103,23 +147,29 @@ def main():
         return json.loads(path.read_text(encoding="utf-8-sig"))
     try:
         if args.archive:
-            if args.economics:
-                parser.error("--economics exige coleta ao vivo")
+            if args.economics or args.all:
+                parser.error("--economics ou --all exige coleta ao vivo")
             result = read(args.archive)
         else:
             from src.fm2008.windows import game
             with game() as (mem, version, private):
                 index = build_index(mem, load(mem, version, private))
-                result = probe(mem, index, args.ids, args.economics)
+                result = (inventory(mem, index, args.economics) if args.all else
+                          probe(mem, index, args.ids, args.economics))
             result = json.loads(json.dumps(result, default=str))
-        result["decision_calendar"] = schedule(result)
+        result["decision_calendar"] = schedule(result) if result["cases"] else {}
         if args.against:
             result["comparison"] = compare(read(args.against), result)
         text = json.dumps(result, ensure_ascii=False, indent=2, default=str)
         if args.save:
             with args.save.open("x", encoding="utf-8") as stream:
                 stream.write(text)
-        print(text)
+        if args.all and args.save:
+            print(json.dumps({k: v for k, v in result.items()
+                              if k not in ("cases", "records", "decision_calendar")},
+                             ensure_ascii=False, indent=2))
+        else:
+            print(text)
     except (LoadError, OSError, ValueError, KeyError, TypeError) as exc:
         parser.exit(1, f"Falha na coleta de copropriedades — {exc}\n")
 

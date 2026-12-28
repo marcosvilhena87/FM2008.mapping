@@ -135,15 +135,24 @@ def probe(source, index, key, census=False):
     return result
 
 
+def anchor(index, requested):
+    if requested is not None:
+        return requested
+    players = [e.id for e in index.entities if e.kind == "jogador"]
+    if not players:
+        raise LoadError("Sem jogador convencional para o censo")
+    return 2000001614 if 2000001614 in players else players[0]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--player", type=int, default=2000001614)
+    parser.add_argument("--player", type=int)
     parser.add_argument("--all", action="store_true")
     args = parser.parse_args()
     from src.fm2008.windows import game
     with game() as (mem, version, private):
         index = build_index(mem, load(mem, version, private))
-        print(json.dumps(probe(mem, index, args.player, args.all), indent=2, ensure_ascii=False))
+        print(json.dumps(probe(mem, index, anchor(index, args.player), args.all), indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":

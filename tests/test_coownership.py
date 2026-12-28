@@ -53,6 +53,9 @@ class CoOwnershipTests(unittest.TestCase):
         self.assertEqual(str(shot.info.reference_date), "2009-06-30")
         self.assertEqual(len(shot.contracts), 2)
         self.assertEqual(shot.info.team24, 501)
+        from tools.coownership_probe import inventory
+        m.put(0x51000+260, 1)
+        self.assertEqual(inventory(m, idx, False)["matched"], 1)
         self.assertEqual(shot.team_id, 501)
         self.assertIsNone(shot.roster_contract_index)  # mesmo clube em ambos
         self.assertIsNone(shot.contracts[0].percentage)
@@ -139,3 +142,18 @@ class CoOwnershipTests(unittest.TestCase):
         shot = PlayerCoOwnershipSnapshot(11, "", None, 0, 0, row, sides, 42, 1, (), 2)
         self.assertEqual(shot.callback_slots, ((24, None),))
         self.assertEqual(shot.status, "registro_e_par_confirmados")
+
+    def test_census_anchor(self):
+        from tools.player_contract_probe import anchor
+        idx = build_index(self.m, self.m.snapshot())
+        self.assertEqual(anchor(idx, None), 11)
+        self.assertEqual(anchor(idx, 99), 99)
+
+    def test_inventory_missing_key(self):
+        from tools.coownership_probe import inventory
+        m = self.m
+        m.put(0x50000+260, 10)
+        m.put(0x51000+260, 11)
+        result = inventory(m, build_index(m, m.snapshot()), False)
+        self.assertEqual(result["other_keys"], [0])
+        self.assertEqual(result["errors"][0]["key"], 0)
