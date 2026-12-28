@@ -5,11 +5,11 @@ import zipfile
 from collections import Counter
 from pathlib import Path
 
-from tools.coownership_classification import fields, read_db
 from tools.coownership_clock import model, bounds, unlinked
 
 
 def originals(database, sources):
+    from tools.coownership_classification import fields, read_db
     with zipfile.ZipFile(database) as z:
         blob = read_db(z, 'people')
     wages = {}

@@ -29,3 +29,13 @@ class PayrollTests(unittest.TestCase):
         self.assertEqual(report['rows'][0]['absent2'],[31200,31259])
         with self.assertRaises(ValueError):
             audit(rows,clock,dict(rows=[x,x]),{})
+
+    def test_import_without_database(self):
+        import runpy
+        import sys
+        from unittest.mock import patch
+        blocked = {'tools.coownership_' + key: None for key in
+                   ('classification', 'generation', 'db800', 'source', 'dates')}
+        with patch.dict(sys.modules, blocked):
+            module = runpy.run_path('tools/coownership_payroll.py')
+            self.assertTrue(callable(module['collect']))
