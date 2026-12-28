@@ -101,3 +101,15 @@ de Player convencional exigem descritor e contagem compatíveis na 52395.
 Contagens acima de dois são recusadas até investigação. Staff e híbridos
 continuam no caminho de contrato principal. Outros perfis e chamadas
 diretas sem build preservam o leitor anterior.
+
+## Classificação dos segundos elementos em 01/06/2007
+
+Em bd1edd3, 7218 jogadores convencionais sem erros. Os 869 segundos
+elementos se dividem em 861 LOAN_CONTRACT (0154CF9C) e 8 FULL_CONTRACT
+(012A7F74). As duas classes derivam de CONTRACT e PROPERTIED na hierarquia
+RTTI. Os construtores 008D9A70 e 0058B850 chamam 00C75BE0 antes de instalar
+as tabelas derivadas. A classe não determina vigência. A coleta --all
+compara os dois elementos e detalha os oito casos por identidade, clube,
+igualdade dos ponteiros e intervalo de datas inclusivo para diagnóstico.
+A fase descreve somente a posição da data da partida no intervalo.
+Pérez Rojo voltou a exibir a ficha completa com um único contrato.

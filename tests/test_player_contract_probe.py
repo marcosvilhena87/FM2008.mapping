@@ -60,3 +60,17 @@ class ProbeTests(unittest.TestCase):
             m.put(0x50000+392, tag, 0xb3000, count)
             idx = build_index(m, m.snapshot())
             self.assertRaises(LoadError, PlayerSnapshot.from_id, m, idx, 11)
+
+    def test_second_full(self):
+        from test_search import CASES
+        from tools.player_contract_probe import FULL
+        m = PlayerMatch(CASES[2])
+        m.put(0xb5000, FULL)
+        m.put(0xb6000, FULL)
+        idx = build_index(m, m.snapshot())
+        r = probe(m, idx, 11, True)
+        self.assertEqual(r["pairs"]["FULL_CONTRACT/FULL_CONTRACT"], 1)
+        case, = r["full_cases"]
+        self.assertFalse(case["same_pointer"])
+        self.assertEqual(case["second"]["owner"], "Player")
+        self.assertEqual(case["second"]["club"], 77)

@@ -9,6 +9,34 @@ from src.fm2008.player import PlayerSnapshot, LAYOUTS
 from src.fm2008.player_capture import CaptureReads
 
 
+from src.fm2008.player_info import decode_date
+from struct import unpack
+
+FULL = 0x12A7F74
+CLASSES = {FULL: "FULL_CONTRACT", LOAN_TAG: "LOAN_CONTRACT", 0x159A8E4: "CONTRACT"}
+
+
+def describe(mem, index, e, ptr, day):
+    tag = word(mem, ptr)
+    result = dict(native=CLASSES.get(tag, hex(tag)))
+    if tag not in CLASSES:
+        return result
+    owner, club = word(mem, ptr+4), word(mem, ptr+8)
+    clubs = index.resolve(club, "clube") if club else ()
+    def date_at(offset):
+        d, y = unpack("<hh", word(mem, ptr+offset).to_bytes(4, "little"))
+        return decode_date(y, d)
+    a, b = date_at(24), date_at(32)
+    phase = "indeterminada"
+    if day and a and b and a <= b:
+        phase = "futuro" if a > day else "anterior" if b < day else "data_no_intervalo"
+    result.update(owner={e.ptr: "Player", e.ptr+236: "Person", 0: "nulo"}.get(owner, "outro"),
+                  club=clubs[0].id if len(clubs)==1 else None,
+                  start=a.isoformat() if a else None, end=b.isoformat() if b else None,
+                  phase=phase)
+    return result
+
+
 def state(value):
     if not value:
         return "nulo"
@@ -68,7 +96,7 @@ def probe(source, index, key, census=False):
             result["detail_error"] = str(exc)
     if census:
         groups, errors, adjacent, low = Counter(), [], Counter(), Counter()
-        tags = Counter()
+        tags, pairs, cases = Counter(), Counter(), []
         for other in index.entities:
             if other.kind != "jogador":
                 continue
@@ -77,13 +105,22 @@ def probe(source, index, key, census=False):
                 if "count" in fields:
                     adjacent[str(fields["count"])+"/"+fields.get("second","-")] += 1
                 if fields.get("count") == 2:
+                    if fields["main"] == fields["second"] == "candidato":
+                        link = word(mem, other.ptr+CONTRACT_LINK)
+                        first, second = word(mem, link), word(mem, link+4)
+                        a = describe(mem, index, other, first, shot.player.game_date)
+                        b = describe(mem, index, other, second, shot.player.game_date)
+                        pairs[a["native"]+"/"+b["native"]] += 1
+                        if b["native"] == "FULL_CONTRACT":
+                            cases.append(dict(id=other.id, name=other.name, same_pointer=first==second,
+                                              first=a, second=b))
                     tags[fields.get("second_tag", fields["second"])] += 1
                 if "raw_second" in fields:
                     low[fields["raw_second"]] += 1
                 groups["/".join(fields.get(k, "-") for k in ("link","main","second"))] += 1
             except (LoadError, OSError):
                 errors.append(other.id)
-        result.update(second_tags=tags, loan_tag=hex(LOAN_TAG), byte_164_by_second=adjacent, low_values=low.most_common(12))
+        result.update(pairs=pairs, full_cases=cases, second_tags=tags, loan_tag=hex(LOAN_TAG), byte_164_by_second=adjacent, low_values=low.most_common(12))
         result.update(conventional_checked=sum(groups.values()), groups=groups,
                       errors=len(errors), examples=errors[:5], index_issues=len(index.issues))
     mem.verify()
