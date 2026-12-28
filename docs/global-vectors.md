@@ -39,8 +39,7 @@ As séries históricas anteriores permanecem com seus denominadores originais.
 
 Em 01/06/2007, o slot Person 27522 de 27523 continha o virtual 2000011318
 uma vez, no slot 22 de Team 1097. A amostra anterior de Nation mostrou o candidato
-62003815 no slot 229, excluído pelos filtros FIFA. Ainda é preciso confirmar os demais
-terminais. Não se infere presença de uma entidade apenas pela diferença de contagens.
+62003815 no slot 229, excluído pelos filtros FIFA. A coleta abaixo confirma os seis terminais.
 
 Com jogo pausado, executar python -m tools.vector_audit --save vetores.json.
 A ferramenta relê cabeçalhos e vetores e registra divergências no índice, duplicatas,
@@ -48,3 +47,31 @@ nulos e validação terminal. Repetir após recarga em arquivo novo e comparar I
 classes e vínculos. A posição de um virtual pode mudar. Exigir revisão de qualquer
 erro, capacidade inconsistente, classe desconhecida ou diferença de proprietário.
 Testes sintéticos nos quatro perfis não substituem as capturas reais.
+
+## Coleta de 01/06/2007 na 52395
+
+Saídas de vector_audit, index_probe e fifa_source_probe --tail em a61477d.
+Os seis vetores apresentaram zero nulos e zero ponteiros duplicados dentro de cada vetor.
+A classe abaixo foi obtida no fm.exe pelo Complete Object Locator em vftable[-1]
+e pelo TypeDescriptor apontado em COL+12, com nome decorado em TypeDescriptor+8.
+Os marcadores são dos elementos, distintos das tabelas de armazenamento.
+
+|Vetor|Contagem|Capacidade|Slot|Marcador|Classe RTTI|ID ou valor bruto|
+|---|---:|---:|---:|---|---|---:|
+|Player|7227|desconhecida|7226|0x015AB414|ACTUAL_PLAYER|2000001614|
+|Team|5194|6400|5193|0x015CA554|NATIONAL_TEAM|1394633770|
+|League|1347|1600|1346|0x0166781C|FRIENDLY_CUP|2000011297|
+|Nation|230|400|229|0x015AA73C|NATION|62003815|
+|Person|27523|51200|27522|0x015B0B7C|VIRTUAL_PLAYER|2000011318|
+|Club|2280|3200|2279|0x015EB544|LEAGUE_BODY_CLUB|2000000000 em +20|
+
+Player fecha em 7218 convencionais e 9 híbridos. O último tem uma referência Person.
+O catálogo Club coincide por ponteiro com os proprietários de equipes de clube nos dois
+sentidos. Sete equipes apontam para o último objeto. A classe especializada exige revisão
+antes de assumir os mesmos campos editáveis de um clube comum.
+Em março havia 1346 slots de competição e o leitor antigo percorria 1345.
+Em junho há 1347 slots. A variação líquida de um slot entre datas é independente
+da correção de um índice. Sem comparar identidades não se determina qual competição entrou.
+A FIFA contabilizou 208 classificadas e 22 excluídas, incluindo o último país.
+A coleta não compara o painel de junho. As coletas médicas e disciplinares anteriores
+mantêm seu escopo original até repetição nos respectivos saves.
