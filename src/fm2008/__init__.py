@@ -36,7 +36,10 @@ from .discipline_availability import PlayerDisciplineAvailability
 from .recovery import RecoveryEntry, RecoverySnapshot
 from .injury_history import PlayerInjuryHistorySnapshot, InjuryHistoryEntry
 
+from .coownership import PlayerCoOwnershipSnapshot
+
 __all__ = [
+    "PlayerCoOwnershipSnapshot",
     "PlayerDisciplineSnapshot",
     "PlayerDisciplineAvailability",
     "PlayerSuspensionSnapshot", "Suspension",
