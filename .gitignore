@@ -11,3 +11,4 @@ obj/
 *.user
 __pycache__/
 /config.xml
+/Piloto-*.jsonl
