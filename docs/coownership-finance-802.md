@@ -29,3 +29,11 @@ Nos segundos vínculos Antonini 4396+4533=8929, Guzmán 8648 e Volpe 293+442=735
 ## Correção da validação do clube
 
 Na primeira coleta os 63 erros compartilhavam uma mensagem genérica. O filtro aceitava apenas LEAGUE_BODY_CLUB (015EB544). A leitura de RTTI confirma também CLUB (015996C4). A correção usa as duas classes na 52395, mantém a confirmação do proprietário em F+8 e separa os erros. Não inferir orçamento zero de um erro. Conferir club_classes, club_failures e proxy_checked em uma nova coleta. Os relógios observados [2007,193,13] e [2007,193,0] fecham o teste de ordem no instante da leitura.
+
+## Segundo perfil financeiro
+
+RTTI da 52395 para 0159865C, COL 0173AE8C, TypeDescriptor 018ACB7C, .?AVCLUB_FINANCE_BASE@@. Os slots +0x50 e +0x54 apontam ambos para 00EE83E0 (mov eax, 1000 decimal e ret). São retornos constantes, sem evidência de orçamento ou gasto efetivo de 1000. Nunca ler +184, +192 e +252 nesse perfil.
+
++0x28 despacha para 00CD2B10 com seis argumentos. Retorna zero para pessoa nula ou dono presente com Club+234 igual a 3. Consulta Person+0x88, +0x1F0, +0x29C e +0x2A4, além de Finance+0x118. Com proprietário compara Person+0xCC e Club+0x6C, obtém reputação via C61060 e, se F+12 estiver ativo, acrescenta 1250 com limites 4250 e 10000. Em CD2D91 há consulta de Club+0xA4 e depois +0x138. A rotina completa permanece aberta. base_rep usa a reputação da primeira equipe como hipótese. O leitor exige dono recíproco mesmo que a rotina nativa admita dono nulo.
+
+Na v2 havia 42 clubes completos e 21 com assinatura da base. Dos 254 contratos, 34 pertencem ao segundo grupo. Dos 101 alvos, 20 ficam pendentes (18 zero, 1 blend, 1 low). A aproximação dos 81 restantes não mudou salário algum frente ao controle. Os três acertos preexistentes não validam o cálculo. Reclassificação offline não verifica F+8 ou nação dos 21. Na coleta seguinte conferir finance_classes, club_errors, proxy_checked, proxy_changed e base_pending separadamente.

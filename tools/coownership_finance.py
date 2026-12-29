@@ -111,14 +111,28 @@ def finance_link(mem,index,c):
     if not 65536<=f<=2**32-256:
         raise LoadError('Ponteiro Club+284 inválido')
     actual=word(mem,f)
-    if actual!=FINANCE_TAGS['v8_0_2v1']:
+    if actual not in (0x0159865C,FINANCE_TAGS["v8_0_2v1"]):
         raise LoadError(f'Classe financeira desconhecida {actual:#010x}')
     if word(mem,f+8)!=c:
         raise LoadError('Proprietário financeiro divergente')
     n=word(mem,c+220)
     if not n or len(index.resolve(n,'nacao'))!=1:
         raise LoadError('Nação ausente ou ambígua')
-    return f,n,kind
+    return f,n,kind,('CLUB_FINANCE_BASE' if actual==0x0159865C else 'CLUB_FINANCE')
+
+
+def finance_fields(num,f,finance):
+    if finance=='CLUB_FINANCE_BASE':
+        return dict(method28='0x00CD2B10',constant50=1000,constant54=1000)
+    if finance!='CLUB_FINANCE':
+        raise ValueError('Classe financeira desconhecida')
+    used=num(f,192)
+    base=num(f,184)
+    extra=num(f,252)
+    budget=(base+extra+2**31)%2**32-2**31
+    room=(budget-used+2**31)%2**32-2**31
+    return dict(method28='0x00A47500',budget184=base,extra252=extra,total54=budget,
+                cached192=used,room=room,cached_test=used*11<budget*10)
 
 
 def collect(source,index,amount,rows):
@@ -150,7 +164,7 @@ def collect(source,index,amount,rows):
         try:
             t=_teams(mem,index,cid)[0]
             c=t.club.ptr
-            f,n,kind=finance_link(mem,index,c)
+            f,n,kind,finance=finance_link(mem,index,c)
             team=t.team.ptr
             league=word(mem,team+88) or word(mem,team+84)
             if league and len(index.resolve(league,'liga'))!=1:
@@ -161,17 +175,16 @@ def collect(source,index,amount,rows):
             flag=num(f,12,'b')
             national=num(n,247,'b')
             state=num(c,420,'b')
-            used=num(f,192)
-            base=num(f,184)
-            extra=num(f,252)
-            budget=(base+extra+2**31)%2**32-2**31
-            room=(budget-used+2**31)%2**32-2**31
-            m=None if state==100 else 2 if room>1000000 else 1.5 if state==2 else 1
-            clubs[cid]=dict(native=kind,name=t.club.name,team=t.team.id,rep=rep,cash=cash,flag12=flag,
-                            nation247=national,division132=division,league=word(mem,league+20) if league else None,
-                            budget184=base,extra252=extra,total54=budget,cached192=used,room=room,
-                            state420=state,m=m,context=context(rep,flag,national,division,cash),
-                            cached_test=used*11<budget*10)
+            fields=finance_fields(num,f,finance)
+            if finance=='CLUB_FINANCE':
+                fields['m']=None if state==100 else 2 if fields['room']>1000000 else 1.5 if state==2 else 1
+                fields['context']=context(rep,flag,national,division,cash)
+            else:
+                fields['base_rep']=min(10000,max(4250,rep+1250)) if flag else rep
+            clubs[cid]=dict(native=kind,finance=finance,name=t.club.name,team=t.team.id,
+                            rep=rep,cash=cash,flag12=flag,state420=state,status234=num(c,234,'b'),
+                            nation247=national,division132=division,
+                            league=word(mem,league+20) if league else None,**fields)
         except (LoadError,OSError,IndexError) as exc:
             clubs[cid]=dict(error=str(exc))
     mem.verify()
@@ -219,12 +232,17 @@ def audit(data,amount,live=None):
         if live:
             item['gate84']=live['gates'][pid]
             club=live['clubs'][cid]
-            if 'error' not in club and club['m'] is not None:
+            item['finance']=club.get('finance')
+            if item['finance']=='CLUB_FINANCE_BASE':
+                stats['base_pending']+=1
+                item['reference_state']='CD2B10_pendente'
+            elif club.get('m') is not None:
                 # Sensibilidade apenas, sem conhecer a entrada real de A48DFD.
                 x=margin(old['offer'],role,club['total54'],club['cached192'])
                 ref=ceiling(band(x,role,club['m']),role,club['total54'],club['state420'])
                 item.update(proxy28=ref,proxy_wage=fn(ref))
                 stats['proxy_checked']+=1
+                stats['proxy_changed']+=item['proxy_wage']!=predicted
                 stats['proxy_equal']+=item['proxy_wage']==row['wage']
         groups.setdefault((cid,role),[]).append(interval)
         result.append(item)
@@ -237,6 +255,7 @@ def audit(data,amount,live=None):
     if live:
         stats['club_errors']=sum('error' in v for v in live['clubs'].values())
         stats['clubs']=len(live['clubs'])
+        stats['finance_classes']=dict(Counter(v['finance'] for v in live['clubs'].values() if 'finance' in v))
         stats['club_classes']=dict(Counter(v['native'] for v in live['clubs'].values() if 'native' in v))
         stats['club_failures']=dict(Counter(v['error'] for v in live['clubs'].values() if 'error' in v))
         stats['proxy_checked']+=0

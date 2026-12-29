@@ -44,8 +44,23 @@ class FinanceLink(unittest.TestCase):
         with patch('src.fm2008.loader.word',side_effect=lambda mem,p:words[p]):
             for tag,name in [(0x15996c4,'CLUB'),(0x15eb544,'LEAGUE_BODY_CLUB')]:
                 words[c]=tag
-                self.assertEqual(finance_link(None,index,c),(f,n,name))
+                self.assertEqual(finance_link(None,index,c),(f,n,name,'CLUB_FINANCE'))
+            with patch.dict(words,{f:0x0159865C}):
+                self.assertEqual(finance_link(None,index,c)[3],'CLUB_FINANCE_BASE')
+                with patch.dict(words,{f+8:0}), self.assertRaisesRegex(LoadError,'Proprietário'):
+                    finance_link(None,index,c)
             for addr,msg in [(c,'Classe Club'),(c+284,'Ponteiro'),(f,'Classe financeira'),
                              (f+8,'Proprietário'),(c+220,'Nação')]:
                 with patch.dict(words,{addr:0}), self.assertRaisesRegex(LoadError,msg):
                     finance_link(None,index,c)
+
+    def test_base_no_extended_reads(self):
+        from tools.coownership_finance import finance_fields
+        def fail(*args):
+            self.fail('Leitura do layout estendido')
+        self.assertEqual(finance_fields(fail,100000,'CLUB_FINANCE_BASE'),
+                         dict(method28='0x00CD2B10',constant50=1000,constant54=1000))
+        with self.assertRaises(ValueError):
+            finance_fields(fail,100000,'outro')
+        full=finance_fields(lambda p,i:{184:2000,192:1500,252:400}[i],100000,'CLUB_FINANCE')
+        self.assertEqual(full['room'],900)
