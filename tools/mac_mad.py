@@ -144,11 +144,33 @@ def run(source, side, log, record):
     record("ciclo_concluido", homologacao="aguarda revisão manual")
 
 
+def preflight(key, side):
+    """Exercita a auditoria global sem abrir permissões de escrita."""
+    with edit_game(writable=False) as session:
+        before = capture(session, key)
+        print(before[0], "MAC/MAD", list(before[1][20:22]))
+        print("Híbridos vinculados:", len(session._index.hybrid_players),
+              "Não mapeados:", len(session._index.unmapped_players))
+        field, offset = TARGETS[side]
+        old = before[1][offset]
+        require(1 <= old <= 20, "Posição fora da faixa")
+        plan = session.prepare("posicoes", key, **{field: old+1 if old < 20 else 19})
+        session.cancel(plan)
+        require(capture(session, key) == before, "Divergência após cancelar")
+        print("Prévia cancelada. 80 bytes preservados. Nenhuma escrita.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("save", type=Path, nargs="?")
     parser.add_argument("alvo", choices=TARGETS)
+    parser.add_argument("--verificar", type=int, metavar="ID", help="Somente prévia e cancelamento")
     args = parser.parse_args()
+    if args.verificar is not None:
+        try:
+            return preflight(args.verificar, args.alvo)
+        except (LoadError, OSError, ValueError) as exc:
+            raise SystemExit(f"Prévia recusada: {exc}")
     if args.save is None:
         from tkinter.filedialog import askopenfilename
         chosen = askopenfilename(title="Escolha a partida de origem", filetypes=[("FM 2008", "*.fm")])

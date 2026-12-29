@@ -8,7 +8,7 @@ from .league import STATS, LeagueSnapshot
 from .hybrid import linked_base
 from .loader import LoadError, word
 from .nation import INDICATORS, NationSnapshot
-from .player import PlayerSnapshot
+from .player import Player, PlayerSnapshot
 from .player_attributes import INDEX as ATTRIBUTES
 from .player_info import UI_RANGES
 from .positions import INDEX as POSITIONS
@@ -95,9 +95,10 @@ def resolve(mem, index, panel, key, slot):
         return Panel(identity(s.identity), s.career.pointer, COACH_RAW,
                      {k: attrs[k] for k in COACH_RAW}, s.identity.ptr, "atributos técnicos")
     if panel in ("jogador", "posicoes", "atributos"):
-        shot = PlayerSnapshot.from_id(mem, index, key)
-        if linked_base(index, shot.player.identity) is not None:
+        entity = Player._identify(index, key)
+        if linked_base(index, entity) is not None:
             raise LoadError("Híbrido vinculado disponível somente para leitura")
+        shot = PlayerSnapshot.read(mem, index, entity)
         tag = identity(shot.player.identity)
         if panel == "jogador":
             return Panel(tag, shot.identity.sports, SPORT, shot.player.info, shot.player.identity.ptr, "")

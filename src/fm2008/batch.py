@@ -165,10 +165,10 @@ def _operation(shot, preview, action):
                              pack("<"+fmt, new), "contract")
 
 
-def _owners(mem, snapshot, patches, shots):
+def _owners(mem, snapshot, patches, shots, index):
     audit_ownership(mem, snapshot, tuple(
         WriteSpan(p.address, len(p.new), shots[p.change.player].identity.sports, p.block)
-        for p in patches))
+        for p in patches), index)
 
 
 def compile_batch(editor, action, *, source=None, targets=(), excluded=(), extra=False,
@@ -228,7 +228,7 @@ def compile_batch(editor, action, *, source=None, targets=(), excluded=(), extra
             raise LoadError("Campos sobrepostos ou valor anterior divergente")
         used.update(span)
     mem.verify()
-    _owners(editor._source, snapshot, patches, shots)
+    _owners(editor._source, snapshot, patches, shots, editor._index)
     verify_captured(editor._source, mem.blocks)
     plan = BatchPlan(snapshot.build.name, action, source.id if source else None, tuple(rows),
                      tuple(p.change for p in patches), excluded, team.id if team else None, extra)
@@ -238,7 +238,7 @@ def compile_batch(editor, action, *, source=None, targets=(), excluded=(), extra
 def _check(editor, blocks, patches, shots):
     if editor._closed or editor._index.snapshot is not editor._snapshot:
         raise LoadError("Sessão expirada")
-    _owners(editor._source, editor._snapshot, patches, shots)
+    _owners(editor._source, editor._snapshot, patches, shots, editor._index)
     verify_captured(editor._source, blocks)
 
 

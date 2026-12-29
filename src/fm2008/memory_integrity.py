@@ -45,7 +45,7 @@ def verify_write(source, writer, address, old, new):
         raise LoadError("Releitura divergente")
 
 
-def audit_ownership(source, snapshot, spans):
+def audit_ownership(source, snapshot, spans, index=None):
     """Cada byte deve pertencer ao bloco autorizado e a nenhum outro conhecido.
 
     A leitura é limitada aos campos mapeados. Não é um bloqueio do processo.
@@ -144,9 +144,24 @@ def audit_ownership(source, snapshot, spans):
                 raise LoadError("Vetor de relações inválido")
             check(ptr, count * 8, kind="relações")
 
+    from .hybrid import TAG
     for p in sorted(set(snapshot.players) - {0}):
-        if word(mem, p) != layout.player_tag:
-            raise LoadError("Tipo de jogador mudou")
+        tag = word(mem, p)
+        link = index.hybrid_players.get(p) if index is not None else None
+        if snapshot.build.name == "v8_0_2v1" and (tag == TAG or link is not None):
+            if (link is None or index.snapshot is not snapshot or link.base != p
+                    or tag != TAG):
+                raise LoadError(f"Vínculo híbrido inválido no slot {snapshot.players.index(p)}")
+            staff = link.checked(mem, index)
+            # A carreira Staff é percorrida abaixo. Proteger também a base
+            # compartilhada e os blocos indiretos sem autorizar o híbrido.
+            check(p, 556, kind="híbrido vinculado")
+            check(word(mem, staff.ptr+layout.hybrid_skills), 108, kind="habilidades híbridas")
+            check(word(mem, p+48), 33, kind="estado híbrido")
+            continue
+        if tag != layout.player_tag:
+            raise LoadError(f"Tipo de jogador mudou no slot {snapshot.players.index(p)}: "
+                            f"{tag:#010x}, esperado {layout.player_tag:#010x}")
         check(p, 448, p, "")
         names(p+236)
         nations.add(word(mem, p+316))

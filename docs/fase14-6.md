@@ -25,3 +25,9 @@ Em qualquer divergência ou interrupção, preserve o log e descarte a cópia de
 - tests/test_mac_mad.py exercita cancelamento, conflito após prévia, perfil errado, identidade trocada, alteração em vizinho e dois ciclos de edição em memória sintética. A reabertura simulada reutiliza a memória do teste. Não demonstra persistência no disco.
 - Em cada execução real, verificar no JSONL os eventos copia, inicial, cancelado, tentativa, retorno, releitura, salvo e recarga para as duas etapas, seguidos por ciclo_concluido. A janela +28 a +107 contém 25 posições e 55 bytes de atributos, inclusive o byte reservado. Cada transição deve mudar apenas o índice 20 ou 21. Os outros 79 bytes devem coincidir. Uma mudança legítima do jogo também interrompe a comparação e exige investigação.
 - Antes de atualizar a matriz, revisar os dois logs e as observações em tela, sem publicar saves ou logs pessoais. Para FM-005 ainda comparar goleiro, zagueiro, lados e posição livre. Para FM-016 verificar seleção entre painéis e falhas parciais em simulação. Nenhum evento promove aprovação automática.
+
+## Prévia isolada após recusa de tipo
+
+Com a cópia já aberta e pausada, execute `py -3 -m tools.mac_mad MAC --verificar 8825510`. A sessão usa acesso somente leitura, prepara a alteração, cancela e compara os 80 bytes. Nenhum arquivo é criado. A etapa normal de gravação exige nova execução e nova cópia.
+
+O índice da 52395 pode vincular uma base esportiva a uma identidade de comissão. A verificação global anterior exigia o tipo comum para todas as bases, inclusive as já vinculadas. A auditoria agora reconfirma slots, assinatura e identidade, protege o intervalo compartilhado e percorre a carreira técnica. A edição direta do híbrido continua bloqueada. Tipos desconhecidos, vínculo ausente e mudança de assinatura impedem o plano. A mensagem original sem slot não permite atribuir a falha da partida a uma entrada específica.

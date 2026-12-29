@@ -84,3 +84,46 @@ class Pilot(TestCase):
             self.assertEqual(len(self.t.calls), 2)
             with self.assertRaises(FileExistsError):
                 pilot.duplicate(source, copy)
+
+    def linked(self):
+        from src.fm2008.entities import build_index
+        from src.fm2008.hybrid import SIGNATURE
+        m = self.t.mem
+        base = 0x42000 - 292
+        m.put(0x30004, base)
+        for offset, tag in SIGNATURE:
+            m.put(base + offset, tag)
+        m.put(base + 48, 0)
+        self.t.index = build_index(m, m.snapshot())
+        self.assertIn(base, self.t.index.hybrid_players)
+        return base
+
+    def test_linked_neighbor(self):
+        self.linked()
+        s = self.t.open()
+        before = pilot.capture(s, 11)
+        pilot.transition(s, before, "MAC", 14, lambda: True, self.record)
+        self.assertEqual(self.t.calls, [(0xB0030, bytes([14]))])
+        with self.assertRaises(LoadError):
+            s.prepare("posicoes", 14, NewPosAtcMidCenter=14)
+
+    def test_link_changed(self):
+        base = self.linked()
+        s = self.t.open()
+        plan = s.prepare("posicoes", 11, NewPosAtcMidCenter=14)
+        self.t.mem.put(base+232, 0)
+        self.assertFalse(s.save(plan).ok)
+        self.assertEqual(self.t.calls, [])
+
+    def test_preflight_read_only(self):
+        self.linked()
+        with patch.object(pilot, "edit_game", return_value=nullcontext(self.t.open())) as op:
+            pilot.preflight(11, "MAC")
+            op.assert_called_once_with(writable=False)
+        self.assertFalse(self.t.calls)
+
+    def test_unknown_neighbor(self):
+        self.t.mem.put(0x51000, 0xdeadbeef)
+        with self.assertRaisesRegex(LoadError, "slot 1"):
+            self.t.open().prepare("posicoes", 11, NewPosAtcMidCenter=14)
+        self.assertFalse(self.t.calls)

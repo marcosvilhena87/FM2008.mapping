@@ -104,7 +104,7 @@ class EditSession:
         audit_ownership(self._source, self._snapshot, tuple(
             WriteSpan(view.base + view.layout[c.name][0],
                       len(pack("<" + view.layout[c.name][1], c.after)),
-                      view.owner, view.block) for c in changes))
+                      view.owner, view.block) for c in changes), self._index)
 
     def prepare(self, panel, key, *, slot=None, **values):
         with self._lock:
