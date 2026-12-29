@@ -1,6 +1,8 @@
 # FM2008.mapping
 
 Reconstrução modernizada do editor FMRTE 2008 para Football Manager 2008. O objetivo é preservar os comportamentos observáveis por versão e identificar separadamente cada extensão.
+**Fase 14.5.1 · [Consolidação, matrizes e piloto Windows](docs/fase14-5-1/README.md)** — 59 funcionalidades, 158 campos em quatro perfis. Homologação em partida separada dos testes sintéticos.
+
 
 **Fase 14.5 · [Coleta dinâmica de campos candidatos](docs/fase14-5.md)** — Coletas em partida real na build 52395 confirmaram a leitura do ranking FIFA e das carreiras híbridas. Veja o [plano de trabalho](#plano-de-trabalho).
 

@@ -165,6 +165,8 @@ def inspect_live(report,amount):
 def audit(report,curve,amount):
     clubs=report['live']['clubs']
     rows=report['rows']
+    if len(amount['rows']) != 254 or len(curve['rows']) != 254:
+        raise ValueError('Esperados exatamente 254 registros por coleta')
     amounts={(x['player_id'],x['club_id'],x['index']):x for x in amount['rows']}
     curves={(x['player'],x['club'],x['index']):x for x in curve['rows']}
     keys={(x['player'],x['club'],x['index']) for x in rows}

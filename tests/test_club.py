@@ -37,6 +37,8 @@ class ClubFixture:
         m.write(C + 232, "hBB", 15, 1, 17)
         m.write(C + 244, "iii", 50000, 10000, 90000)
         m.put(C + 284, F)
+        if m.private == 52395:
+            m.put(F + 8, C)
         m.put(F, {44497: 0x155EEDC, 48774: 0x1585954,
                   52395: 0x15994B4, 52512: 0x15994B4}[m.private])
         m.write(F + 4, "i", -1000000)

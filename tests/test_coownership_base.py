@@ -4,6 +4,13 @@ from tools.coownership_base import (fallback_apply, reputation, role_scale, play
 
 
 class BaseFinance(unittest.TestCase):
+    def test_reject_extra_records_before_indexing(self):
+        from tools.coownership_base import audit
+        report = {"live": {"clubs": {}}, "rows": []}
+        for left, right in ((255, 254), (254, 255)):
+            with self.assertRaisesRegex(ValueError, "exatamente 254"):
+                audit(report, {"rows": [{}] * left}, {"rows": [{}] * right})
+
     def test_order(self):
         self.assertEqual([fallback_apply(x,17,2,2500) for x in (29,30,76)],[30,75,76])
         self.assertEqual(fallback_apply(15,18,2,2250),50)

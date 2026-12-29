@@ -6,7 +6,7 @@ from .club import CLUB, TEAM, FINANCES, ClubSnapshot
 from .coach import OFFSETS, SCALED
 from .league import STATS, LeagueSnapshot
 from .hybrid import linked_base
-from .loader import LoadError
+from .loader import LoadError, word
 from .nation import INDICATORS, NationSnapshot
 from .player import PlayerSnapshot
 from .player_attributes import INDEX as ATTRIBUTES
@@ -80,6 +80,10 @@ def resolve(mem, index, panel, key, slot):
             return Panel(identity(c.club), c.club.ptr, CLUB, c, c.club.ptr, "clube")
         if c.finances is None:
             raise LoadError("Finanças ausentes ou de outra build")
+        # A reciprocidade em F+8 foi investigada apenas na 52395.
+        if index.snapshot.build.name == "v8_0_2v1":
+            if word(mem, c.finances.ptr + 8) != c.club.ptr:
+                raise LoadError("Proprietário financeiro divergente")
         return Panel(identity(c.club), c.finances.ptr, BUDGET, c.finances, c.club.ptr, "financas")
     if panel == "comissao":
         s = StaffSnapshot.from_id(mem, index, key)

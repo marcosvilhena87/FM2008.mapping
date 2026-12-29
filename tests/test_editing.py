@@ -272,6 +272,19 @@ class EditingTests(TestCase):
         self.mem.write(C+232, "h", 18)
         self.assertTrue(s.save(s.restore_plan(result)).ok)
 
+    def test_finance_owner_52395(self):
+        self.prepare(next(case for case in CASES if case[1] == 52395))
+        s = self.session
+        for owner in (0, C + 100):
+            self.mem.put(F + 8, owner)
+            with self.assertRaisesRegex(LoadError, "Proprietário financeiro"):
+                s.prepare("financas", 77, cash=123)
+        self.mem.put(F + 8, C)
+        plan = s.prepare("financas", 77, cash=123)
+        self.mem.put(F + 8, C + 100)
+        self.assertFalse(s.save(plan).ok)
+        self.assertEqual(self.calls, [])
+
     def test_every_allowed_field_in_four_builds(self):
         from src.fm2008.panels import resolve
         panels = (("jogador", 11), ("atributos", 11), ("posicoes", 11), ("comissao", 13),
