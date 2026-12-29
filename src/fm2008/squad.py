@@ -5,6 +5,7 @@ from typing import Optional
 
 from .edits import preview_squad
 from .entities import PROFILES
+from .hybrid import roster_identity
 from .loader import LoadError, exact, header, word
 from .player import Player
 from .player_capture import CaptureReads
@@ -64,7 +65,7 @@ def _check_id(value):
 def _check_team(mem, source, club, team):
     ptr = team.ptr
     if (team.kind != "equipe" or team.role != "clube" or team.owner != club.ptr
-            or not 0 <= team.slot < source.size - 1
+            or not 0 <= team.slot < source.size
             or word(mem, source.vector + 4*team.slot) != ptr
             or word(mem, ptr) != source.tag
             or word(mem, ptr+56) != club.ptr or word(mem, ptr+20) != team.id):
@@ -145,7 +146,9 @@ class SquadSnapshot:
                 if len(candidates) == 1:
                     player = Player.read(mem, index, candidates[0])
                 else:
-                    warning = "Sem jogador comum único no índice"
+                    hybrid = roster_identity(mem, index, ptr)
+                    warning = (f"{hybrid.id} | {hybrid.name} | jogador-técnico (somente leitura)"
+                               if hybrid else "Sem jogador comum único no índice")
             players.append(player)
             warnings.append(warning)
         mem.verify()

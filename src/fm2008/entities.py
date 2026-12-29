@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 from .loader import LoadError, exact, word
-from .search import Entity, Index
+from .search import Entity, Index, UnmappedPlayer
 
 # RIDs 991–994 e 1098: tipos da equipe de clube, seleção e tela atual.
 PROFILES = {
@@ -48,6 +48,12 @@ def current_entity(mem, snapshot, index, *, keep_team=False):
 def build_index(mem, snapshot):
     snapshot.validate(mem)
     club_type, nation_type, _ = PROFILES[snapshot.build.name]
+    # Importação local: player depende dos leitores de entidades.
+    from .player import LAYOUTS
+    player_type = LAYOUTS[snapshot.build.name].player_tag
+    from .hybrid import TAG, bind
+    pending = []
+    unmapped_players = []
     rows = []
     issues = []
     nations = {}
@@ -93,6 +99,16 @@ def build_index(mem, snapshot):
             func(*args)
         except errors as exc:
             issues.append((kind, slot, str(exc)))
+
+    def player(slot, ptr):
+        tag = word(mem, ptr)
+        if snapshot.build.name == "v8_0_2v1" and tag == TAG:
+            pending.append(UnmappedPlayer(slot, ptr, tag))
+            return
+        if tag != player_type:
+            unmapped_players.append(UnmappedPlayer(slot, ptr, tag))
+            raise LoadError(f"Tipo de jogador não mapeado: {tag:#010x} (esperado {player_type:#010x})")
+        person("jogador", slot, ptr, "jogador")
 
     def staff(slot, ptr):
         tag = word(mem, ptr)
@@ -150,18 +166,18 @@ def build_index(mem, snapshot):
             Entity(kind, word(mem, ptr + 20), ptr, slot, text(word(mem, ptr + field)))
         )
 
-    for i, p in enumerate(snapshot.players[:-1]):
+    for i, p in enumerate(snapshot.players):
         if p:
-            attempt("jogador", i, person, "jogador", i, p, "jogador")
+            attempt("jogador", i, player, i, p)
     for i in snapshot.staff_indices:
         attempt("comissao", i, staff, i, snapshot.persons[i])
-    for i, p in enumerate(snapshot.teams[:-1]):
+    for i, p in enumerate(snapshot.teams):
         if p:
             attempt("equipe", i, team, i, p)
-    for i, p in enumerate(snapshot.leagues[:-1]):
+    for i, p in enumerate(snapshot.leagues):
         if p:
             attempt("liga", i, simple, "liga", i, p, 60)
-    for i, p in enumerate(snapshot.nations[:-1]):
+    for i, p in enumerate(snapshot.nations):
         # RID 515 devolve a primeira ocorrência. Uma referência indireta
         # ainda sem posição deve ceder lugar ao primeiro slot do vetor.
         if p and nations.get(p) is None:
@@ -176,7 +192,14 @@ def build_index(mem, snapshot):
     snapshot.validate(mem)
     if not rows and issues:
         raise LoadError("Nenhuma identidade legível: " + issues[0][2])
-    return Index(rows, issues, snapshot=snapshot)
+    index = Index(rows, issues, snapshot=snapshot, unmapped_players=unmapped_players)
+    if pending:
+        links, failures = bind(mem, index, pending)
+        index.hybrid_players = links
+        index.unmapped_players += tuple(entry for entry, _ in failures)
+        index.issues += tuple(("jogador", entry.slot, reason) for entry, reason in failures)
+        snapshot.validate(mem)
+    return index
 
 
 def read_staff_component(mem, index, entity, reader):

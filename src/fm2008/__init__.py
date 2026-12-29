@@ -18,7 +18,7 @@ from .squad import SquadSnapshot, TeamChoice, list_teams
 
 from .club import ClubSnapshot, TeamSnapshot, ClubLink, Affiliation, Stadium, Finances
 
-from .nation import NationSnapshot, NationalTeam, NationalSlot
+from .nation import NationFifaSnapshot, NationSnapshot, NationalTeam, NationalSlot
 
 from .league import LeagueSnapshot, Standing
 
@@ -29,13 +29,28 @@ from .session import EditorSession, Visit
 from .batch import BatchPlan, BatchResult, BatchChange, BatchRow, GROUPS as CLONE_GROUPS
 from .settings import Preferences, Language, Settings, ConfigError
 
+from .injury import Injury, PlayerInjurySnapshot
+from .suspension import PlayerSuspensionSnapshot, Suspension
+from .discipline_snapshot import PlayerDisciplineSnapshot
+from .discipline_availability import PlayerDisciplineAvailability
+from .recovery import RecoveryEntry, RecoverySnapshot
+from .injury_history import PlayerInjuryHistorySnapshot, InjuryHistoryEntry
+
+from .coownership import PlayerCoOwnershipSnapshot
+
 __all__ = [
+    "PlayerCoOwnershipSnapshot",
+    "PlayerDisciplineSnapshot",
+    "PlayerDisciplineAvailability",
+    "PlayerSuspensionSnapshot", "Suspension",
+    "Injury", "PlayerInjurySnapshot", "RecoveryEntry", "RecoverySnapshot",
+    "PlayerInjuryHistorySnapshot", "InjuryHistoryEntry",
     "Preferences", "Language", "Settings", "ConfigError",
     "BatchPlan", "BatchResult", "BatchChange", "BatchRow", "CLONE_GROUPS",
     "EditorSession", "Visit",
     "Change", "EditPlan", "EditSession", "SaveResult",
     "LeagueSnapshot", "Standing",
-    "NationSnapshot", "NationalTeam", "NationalSlot",
+    "NationFifaSnapshot", "NationSnapshot", "NationalTeam", "NationalSlot",
     "ClubSnapshot", "TeamSnapshot", "ClubLink", "Affiliation", "Stadium", "Finances",
     "StaffSnapshot",
     "StaffInfo",

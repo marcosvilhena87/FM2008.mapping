@@ -28,6 +28,11 @@ class Match(Fixture):
         self.put(self.screen, 0x50000 + 236)
         self.put(self.player_addr + 4, 3)
         self.put(0x30000, 0x50000, 0x51000, 0)
+        # Tags de jogador observados nos inicializadores 754–756.
+        player_tag = {44497: 22427308, 48774: 22585628,
+                      52395: 22721556, 52512: 22721556}[self.private]
+        self.put(0x50000, player_tag)
+        self.put(0x51000, player_tag)
         for i, p in enumerate(
             [0x50000 + 236, 0x51000 + 236, 0x40000, 0x42000, 0x43000]
         ):

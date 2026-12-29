@@ -8,7 +8,8 @@ from .relations import Relation, Relations
 from .personality import PERSONALITY, Personality
 from typing import Optional
 
-from .contracts import Contract, LoanContract, read_contracts
+from .contracts import second_full, Contract, LoanContract, LoanEvidence, read_contracts, read_contracts_diagnostic
+from .hybrid import validate_identity
 from .loader import LoadError, word
 from .player_status import PlayerStatus
 from .search import Entity, Index
@@ -55,6 +56,25 @@ class Player:
     relations: Optional[Relations] = None
 
     game_date: Optional[date] = None
+
+    def injury_history(self, source, index, folder):
+        """Consulta opcional do par CMT da mesma partida."""
+        from .injury_history import PlayerInjuryHistorySnapshot, history_link, read_cmt_pair, verify_marker
+        player = self
+        if player.build != "v8_0_2v1" or player.game_date != read_game_date(source, player.build):
+            raise LoadError("Build ou data divergente")
+        key, last, state = history_link(source, index, player.identity)
+        if key < 0:
+            raise LoadError(state)
+        history = PlayerInjuryHistorySnapshot.from_cmt(
+            player.identity.id, key, *read_cmt_pair(folder))
+        if (not history.entries
+                or not player.game_date or any(e.projected_end > player.game_date for e in history.entries)):
+            raise LoadError("Histórico incompatível com o jogador ou a data")
+        tail = history.entries[-1]
+        verify_marker(source, index, player.identity.id, last, tail.catalog_index,
+                      tail.projected_end, player.game_date)
+        return history
 
     def preview_moves(self, *actions):
         moves = self.info.moves.apply(*actions)
@@ -116,7 +136,7 @@ class Player:
         return cls._capture(mem, index, entity, detailed=detailed, include_coach=False).player
 
     @classmethod
-    def _capture(cls, source, index, entity, *, detailed, include_coach=True):
+    def _capture(cls, source, index, entity, *, detailed, include_coach=True, diagnostic_loan=False):
         mem = CaptureReads(source)
         snapshot = index.snapshot
         if snapshot is None or index.at(entity.kind, entity.slot) is not entity:
@@ -125,6 +145,8 @@ class Player:
         if not hybrid and entity.kind != "jogador":
             raise LoadError("Esta entidade não é jogador")
         p = entity.ptr
+        if hybrid:
+            validate_identity(mem, index, entity)
         person = p if hybrid else p + 236
         build = snapshot.build
         layout = LAYOUTS[build.name]
@@ -152,6 +174,8 @@ class Player:
         skills = None
         relations_ptr = None
         extra = {}
+        secondary = None
+        loan_evidence = None
         if detailed:
             skills = SkillsSnapshot.read(mem, p + (layout.hybrid_skills if hybrid else layout.skills))
             if skills:
@@ -159,8 +183,16 @@ class Player:
                 extra["attributes"] = skills.attributes
             extra["personality"] = Personality.read(mem, person)
             if hybrid and include_coach:
-                coach = CoachCareer.read_hybrid(mem, person, skills, extra["personality"])
-            extra["contract"], extra["loan"] = read_contracts(mem, p, staff=hybrid)
+                coach = CoachCareer.read_hybrid(mem, person, skills, extra["personality"], index=index)
+            if diagnostic_loan:
+                extra["contract"], extra["loan"], loan_evidence = read_contracts_diagnostic(mem, p, staff=hybrid, build=build.name)
+            else:
+                extra["contract"], extra["loan"] = read_contracts(mem, p, staff=hybrid, build=build.name)
+            if (not hybrid and build.name == "v8_0_2v1" and not extra["loan"]
+                    and (not diagnostic_loan or loan_evidence.state == "marcador_divergente")):
+                secondary = second_full(mem, p, extra["contract"])
+                if secondary and diagnostic_loan:
+                    loan_evidence = LoanEvidence("segundo_contrato_completo")
             relations_ptr, extra["relations"] = Relations.read_vector(mem, person)
         validate()
         if read_game_date(mem, build.name) != game_date:
@@ -182,7 +214,8 @@ class Player:
             player.contract.clubs(index) if player.contract else (),
             player.loan.clubs(index) if player.loan else (),
             tuple(r.targets(index) for r in player.relations) if detailed else None,
-            status, coach,
+            status, coach, loan_evidence, secondary,
+            secondary.clubs(index) if secondary else (),
         )
 
 
@@ -200,6 +233,13 @@ class PlayerSnapshot:
 
     status: PlayerStatus
     coach: Optional[CoachCareer] = None
+    loan_evidence: Optional[LoanEvidence] = None
+    secondary_contract: Optional[Contract] = None
+    secondary_clubs: tuple[Entity, ...] = ()
+
+    def injury_history(self, source, index, folder):
+        """Consulta opcional do par CMT da mesma partida."""
+        return self.player.injury_history(source, index, folder)
 
     def preview_coach(self, values, scale=20):
         if self.coach is None:
@@ -246,3 +286,9 @@ class PlayerSnapshot:
     @classmethod
     def from_id(cls, mem, index, player_id, *, detailed=True):
         return cls.read(mem, index, Player._identify(index, player_id), detailed=detailed)
+
+    @classmethod
+    def diagnostic_from_id(cls, mem, index, player_id):
+        """Captura diagnóstica; não usar como autorização de gravação."""
+        return Player._capture(mem, index, Player._identify(index, player_id),
+                               detailed=True, diagnostic_loan=True)

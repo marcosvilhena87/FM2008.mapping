@@ -33,11 +33,20 @@ class Entity:
     name_pointers: Optional[tuple[int, int, int]] = field(default=None, compare=False, repr=False)
 
 
+@dataclass(frozen=True)
+class UnmappedPlayer:
+    slot: int
+    pointer: int
+    tag: int
+
+
 class Index:
-    def __init__(self, entities, issues=(), *, snapshot=None):
+    def __init__(self, entities, issues=(), *, snapshot=None, unmapped_players=()):
         self.snapshot = snapshot
         self.entities = tuple(entities)
         self.issues = tuple(issues)
+        self.hybrid_players = {}  # base esportiva -> HybridLink, fora dos destinos comuns
+        self.unmapped_players = tuple(unmapped_players)
         self._ptr = defaultdict(list)
         self._id = defaultdict(list)
         self._names = defaultdict(list)

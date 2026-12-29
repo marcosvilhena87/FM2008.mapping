@@ -139,7 +139,16 @@ def header(mem, addr):
     return ptr, count
 
 
-def locate(mem, build, include_nations=False):
+def occupied(values):
+    """Primeira posição de cada ponteiro, sem compactar os índices."""
+    seen = set()
+    for slot, ptr in enumerate(values):
+        if ptr and ptr not in seen:
+            seen.add(ptr)
+            yield slot, ptr
+
+
+def locate(mem, build, include_nations=False, *, include_clubs=False):
     signatures = {
         pack("<I", marker): (name, tag)
         for name, (marker, tag) in (
@@ -148,6 +157,9 @@ def locate(mem, build, include_nations=False):
             ("persons", build.persons),
         )
     }
+    if include_clubs:
+        # RID 969. Catálogo independente dos proprietários de Team.
+        signatures[pack("<I", build.teams[0] - 16)] = ("clubs", build.teams[1] - 60)
     if include_nations:
         # RID 505. Nas quatro builds a assinatura fica 56 após a das ligas.
         signatures[pack("<I", build.leagues[0] + 56)] = (
@@ -204,9 +216,8 @@ def load(
             raise LoadError(f"Lista sem entidades: {name}")
         groups[name] = values
         if name == "persons":
-            # RID 1176 exclui a última posição.
-            for i, p in enumerate(values[:-1]):
-                if p and word(mem, p) in build.staff_types:
+            for i, p in occupied(values):
+                if word(mem, p) in build.staff_types:
                     staff.append(i)
         if step < 4:
             progress(step, name)
@@ -226,6 +237,24 @@ def load(
         headers=tuple((addr, *initial[name]) for name, addr in addresses.items()),
         **groups,
     )
+    if exact(mem, result.players_vector, 4*len(result.players)) != pack(
+            f"<{len(result.players)}I", *result.players):
+        raise LoadError("Slots Player mudaram na carga")
     result.validate(mem)
     progress(4, "persons")
     return result
+
+
+def player_capacity(mem, snapshot):
+    """Capacidade do STEP_ARRAY embutido. Só a imagem 52395 foi verificada."""
+    if snapshot.build.name != "v8_0_2v1":
+        return None
+    addr = snapshot.build.players
+    if addr != 0x1B1ED4C or word(mem, addr-0x7c) != 0x15982EC:
+        raise LoadError("DATABASE divergente")
+    tag, ptr, count, capacity = unpack("<4I", exact(mem, addr-4, 16))
+    if (tag != 0x154E4F8 or ptr != snapshot.players_vector
+            or count != len(snapshot.players) or not 0 < count <= capacity
+            or ptr < 0x10000 or ptr+4*capacity > 2**32):
+        raise LoadError("Descritor Player divergente")
+    return capacity

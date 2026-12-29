@@ -8,6 +8,7 @@ from .loader import CONTRACT, CONTRACT_LINK, LoadError, exact, word
 from .entities import read_staff_component
 from .player_info import convert, decode_date, encode_date
 
+FULL_TAG = 0x012A7F74
 LOAN_TAG = 22335388
 TRANSFER = {
     1: "Listado",
@@ -211,17 +212,92 @@ class LoanContract(_Terms):
     money_fields = ("salary", "agreed_price")
 
 
-def read_contracts(mem, ptr, *, staff=False):
+@dataclass(frozen=True)
+class LoanEvidence:
+    state: str
+    marker: Optional[int] = None
+
+
+def _diagnose_loan(mem, loan, staff):
+    """Isola apenas a sondagem opcional do marcador (RID 368).
+
+    Não interpreta um ponteiro ilegível como ausência de empréstimo.
+    Falhas no corpo de um empréstimo reconhecido continuam fatais.
+    """
+    if staff:
+        return None, LoanEvidence("nao_aplicavel")
+    if not loan:
+        return None, LoanEvidence("ponteiro_nulo")
+    if not 0x10000 <= loan <= 2**32 - 4:
+        return None, LoanEvidence("ponteiro_invalido")
+    try:
+        marker = word(mem, loan)
+    except OSError:
+        return None, LoanEvidence("marcador_ilegivel")
+    if marker != LOAN_TAG:
+        return None, LoanEvidence("marcador_divergente", marker)
+    contract = LoanContract.read(mem, loan)
+    if contract is None:
+        raise LoadError("Marcador de empréstimo mudou durante a leitura")
+    return contract, LoanEvidence("presente", marker)
+
+
+def contract_count(mem, address, link):
+    """52395. address aponta ao campo de dados de DEL_ARRAY<CONTRACT*, char>."""
+    if word(mem, address-4) != 0x159CC44:
+        raise LoadError("Descritor de contratos divergente")
+    count = word(mem, address+4) & 0xff
+    if count > 2 or bool(link) != bool(count):
+        raise LoadError(f"Contagem de contratos não suportada ou incoerente: {count}")
+    return count
+
+
+def second_full(mem, ptr, primary):
+    """Somente para ACTUAL_PLAYER 52395 dentro de CaptureReads."""
+    address = ptr + CONTRACT_LINK
+    link = word(mem, address)
+    if contract_count(mem, address, link) != 2:
+        return None
+    other = word(mem, link+4)
+    if not 65536 <= other <= 2**32-4 or word(mem, other) != FULL_TAG:
+        return None
+    if (not primary or primary.pointer == other or primary.pointer != word(mem, link)
+            or word(mem, primary.pointer) != FULL_TAG or primary.player != ptr+236
+            or word(mem, other+4) != ptr+236):
+        raise LoadError("Par FULL_CONTRACT incoerente")
+    return Contract.read(mem, other)
+
+
+def _read_contracts(mem, ptr, *, staff, diagnostic, build):
     address = ptr + (160 if staff else CONTRACT_LINK)
     link = word(mem, address)
+
+    bounded = build == "v8_0_2v1" and not staff
+    count = contract_count(mem, address, link) if bounded else None
 
     def targets():
         if not link:
             return 0, 0
-        return word(mem, link), 0 if staff else word(mem, link + 4)
+        return word(mem, link), 0 if staff or count == 1 else word(mem, link + 4)
 
     main, loan = targets()
-    result = Contract.read(mem, main), LoanContract.read(mem, loan)
-    if word(mem, address) != link or targets() != (main, loan):
+    contract = Contract.read(mem, main)
+    if diagnostic:
+        borrowed, evidence = _diagnose_loan(mem, loan, staff)
+    else:
+        borrowed, evidence = LoanContract.read(mem, loan), None
+    if diagnostic and bounded and count < 2:
+        evidence = LoanEvidence("sem_segundo_slot")
+    if (word(mem, address) != link or
+            (bounded and contract_count(mem, address, link) != count) or
+            targets() != (main, loan)):
         raise LoadError("Vínculo contratual mudou durante a leitura")
-    return result
+    return contract, borrowed, evidence
+
+
+def read_contracts(mem, ptr, *, staff=False, build=None):
+    return _read_contracts(mem, ptr, staff=staff, build=build, diagnostic=False)[:2]
+
+
+def read_contracts_diagnostic(mem, ptr, *, staff=False, build=None):
+    return _read_contracts(mem, ptr, staff=staff, build=build, diagnostic=True)

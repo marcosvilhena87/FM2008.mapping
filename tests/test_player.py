@@ -66,6 +66,9 @@ class PlayerMatch(Match):
         self.write(0xB1000 + 28, "8B", *range(1, 9))
         self.put(0xB2000 + 4, 0xB4000, 2)
         self.write(0xB4000, "IBxBBIBxBB", 0x60000, 1, 3, 80, 0x61000, 2, 4, 90)
+        if self.private == 52395:
+            self.put(0x50000+392, 0x159cc44, 0xB3000, 2)
+            self.put(0x51000+392, 0x159cc44, 0, 0)
         self.put(0xB3000, 0xB5000, 0xB6000)
         for p in [0xB5000, 0xB6000]:
             self.put(p + 4, 0x50000, 0x61000)

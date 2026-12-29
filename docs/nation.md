@@ -75,7 +75,7 @@ Deslocamentos em bytes a partir do país. Os campos de múltiplos bytes seguem a
 | +249 | economic_factor | Byte sem sinal |
 | +268 | reputation | Int16 com sinal |
 
-Os limites de 0 a 255 e de −32768 a 32767 são os limites físicos dos campos numéricos. Os RIDs 1157 e 1161 não demonstram uma escala esportiva mais estreita. O byte +248 não é interpretado. Nenhum campo de grupo, pontos ou classificação FIFA foi inferido a partir de textos do idioma.
+Os limites de 0 a 255 e de −32768 a 32767 são os limites físicos dos campos numéricos. Os RIDs 1157 e 1161 não demonstram uma escala esportiva mais estreita. A consulta FIFA usa +248 como filtro de participação na build 52395. O painel de indicadores mantém esse byte fora da edição. Nenhum campo de grupo, pontos ou classificação FIFA foi inferido a partir de textos do idioma.
 
 Na seleção, +0 contém o tipo, +20 o ID, +56 o proprietário, +60 a categoria e +84 a ligação de liga no índice. O +108 da **seleção** é o ponteiro do estádio. O +108 do **país** é uma contagem. Os RIDs 1075–1076 usam nome em +36, capacidade, assentos, uso e expansão em +56/+60/+64/+68, comprimento em +78 e largura em +80. Consulte também [Club e Team](club.md).
 
@@ -120,3 +120,55 @@ A revisão de 281bc7f reproduziu quatro inconsistências. A suíte de regressão
 | EXT-NATION-09 — mesmo ID em uma equipe de clube e uma seleção | O RID 984 retorna o primeiro resultado antes do filtro de 487. A consulta por seleção filtra as equipes nacionais antes de exigir resultado único. Duas seleções com o mesmo ID continuam ambíguas. A busca genérica mantém todos os resultados. |
 
 Para repetir o teste de compatibilidade, disponibilize a revisão 92ddf87 em ../base061 e defina FMRTE_EXE com o caminho absoluto do executável de referência. Execute `PYTHONPATH="$PWD" python3 -m unittest discover -s ../base061/tests` na raiz da versão candidata. A suíte antiga importa o pacote da candidata. O teste automatizado não substitui a conferência com partidas reais.
+
+
+## Histórico FIFA da simulação (52395)
+
+Na raiz do projeto, use o ID do país ou o da equipe nacional.
+Os comandos consultam a memória em leitura, sem abrir Rankings Mundiais.
+
+```powershell
+py -3 -m src.fm2008 --nacao 1651 --historico-fifa
+py -3 -m src.fm2008 --selecao $idSelecao --historico-fifa
+```
+
+Defina $idSelecao com o ID da equipe antes do segundo comando.
+A consulta global --ranking-fifa continua dependente do painel.
+Os demais comandos preservam seu comportamento.
+
+A API pública NationFifaSnapshot.from_id(source, index, nation_id) aceita
+o ID nacional. from_team_id(source, index, team_id) também verifica a
+equipe e seu vínculo. Ambas retornam None para um país filtrado, ou
+levantam LoadError em caso de estrutura inválida, mudança observada ou
+build sem suporte. O último slot permanece fora do índice validado.
+Os filtros +200 e +248 exigem valores diferentes de zero. A posição
+fica em +376 e os pontos em +378. Pontuação zero é válida.
+
+Por padrão history é None e só a última posição é consultada quando
+existe. Com full_history=True, history contém uma tupla do registro
+mais antigo ao mais recente, vazia se não houver entradas. previous_rank
+e variation são None quando falta a posição anterior. Variação positiva
+indica subida. O histórico contém posições, sem datas ou pontos históricos.
+
+O descritor LOOP_ARRAY em +380 usa ponteiro +384, tamanho +388 e início
++392. O índice físico é (início + índice lógico) módulo 24. A releitura
+verifica os campos acessados, sem garantia de atomicidade.
+
+Em 05/03/2007 na build 52395 a sonda dab4ad4 encontrou duas entradas
+por país. A mais recente coincidiu com 05/02 nos 208 casos, e o painel
+coincidiu em posição, pontos e variação. A volta completa do vetor ainda aguarda validação em jogo.
+
+Na execução Windows de b65b7c2 com --nacao 1651 --historico-fifa,
+o Brasil retornou posição 1, 1648 pontos, variação zero e histórico
+[1, 1]. A saída não informa a data. A primeira posição é compatível com
+a referência brasileira de janeiro, sem atribuição automática de mês.
+O índice registrou nove entradas de jogador não mapeadas. As equipes
+1651 e 1394633609 exibiram 26 nomes cada.
+
+Na execução Windows de 50e98b6 (52395), --selecao 1394633609 --historico-fifa
+marcou apenas a equipe tipo 18 como selecionada (26 vagas) e resolveu
+Brasil 1651, reputação 9550. Posição 1, 1648 pontos, variação zero e
+histórico [1, 1] coincidiram com a consulta direta. Os IDs distintos
+permitem verificar o vínculo sem a coincidência de IDs da equipe principal.
+As nove entradas de jogador não mapeadas permanecem pendentes.
+Nenhuma gravação foi habilitada.

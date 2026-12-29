@@ -43,6 +43,11 @@ O RID 1177 classifica o marcador em P, ponteiro da pessoa. Os deslocamentos
 em bytes abaixo foram conferidos nos quatro inicializadores e no despacho
 do RID 1232. Os cinco campos de capacidade e reputação são Int16 assinados.
 
+> A tabela registra o layout original do editor. Para o híbrido vinculado
+> na [build 52395](player-hybrid-52395.md), a leitura técnica usa P−52,
+> P−50, P−48, P−46 e P−44 para reputações local, atual, mundial, CA e PA.
+> A ordem local/atual ainda requer uma amostra com valores distintos.
+
 | Campo relativo a P | Técnico | Jogador-técnico | Humano |
 | --- | ---: | ---: | ---: |
 | Reputação local | −44 | −44 | −660 |

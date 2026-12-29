@@ -5,7 +5,7 @@ from struct import pack, unpack
 
 from .coach import CAREER_LAYOUT
 from .entities import PROFILES, read_text
-from .loader import CONTRACT_LINK, LoadError, exact, word
+from .loader import occupied, CONTRACT_LINK, LoadError, exact, word
 from .player import LAYOUTS
 from .player_capture import CaptureReads
 from .player_info import GAME_DATES
@@ -45,7 +45,7 @@ def verify_write(source, writer, address, old, new):
         raise LoadError("Releitura divergente")
 
 
-def audit_ownership(source, snapshot, spans):
+def audit_ownership(source, snapshot, spans, index=None):
     """Cada byte deve pertencer ao bloco autorizado e a nenhum outro conhecido.
 
     A leitura é limitada aos campos mapeados. Não é um bloqueio do processo.
@@ -98,7 +98,7 @@ def audit_ownership(source, snapshot, spans):
         check(vector, 4*len(entries), kind="vetor global")
 
     layout = LAYOUTS[snapshot.build.name]
-    nations = set(snapshot.nations[:-1])
+    nations = set(snapshot.nations)
     clubs = set()
 
     seen_refs, seen_names = set(), set()
@@ -122,11 +122,18 @@ def audit_ownership(source, snapshot, spans):
                 text_ref(word(mem, ptr + 36))
 
     def contracts(link, owner=None, loan=False):
+        if loan and snapshot.build.name == "v8_0_2v1":
+            from .contracts import contract_count
+            loan = contract_count(mem, owner+CONTRACT_LINK, link) == 2
         if link:
             check(link, 8, kind="link")
             check(word(mem, link), 84, owner, "contract")
             if loan:
-                check(word(mem, link+4), 60, kind="loan")
+                second = word(mem, link+4)
+                if snapshot.build.name == "v8_0_2v1" and second and word(mem, second) == 0x12A7F74:
+                    check(second, 84, kind="segundo contrato")
+                else:
+                    check(second, 60, kind="loan")
 
     def relations(person):
         desc = word(mem, person + 208)
@@ -137,9 +144,24 @@ def audit_ownership(source, snapshot, spans):
                 raise LoadError("Vetor de relações inválido")
             check(ptr, count * 8, kind="relações")
 
-    for p in sorted(set(snapshot.players[:-1]) - {0}):
-        if word(mem, p) != layout.player_tag:
-            raise LoadError("Tipo de jogador mudou")
+    from .hybrid import TAG
+    for p in sorted(set(snapshot.players) - {0}):
+        tag = word(mem, p)
+        link = index.hybrid_players.get(p) if index is not None else None
+        if snapshot.build.name == "v8_0_2v1" and (tag == TAG or link is not None):
+            if (link is None or index.snapshot is not snapshot or link.base != p
+                    or tag != TAG):
+                raise LoadError(f"Vínculo híbrido inválido no slot {snapshot.players.index(p)}")
+            staff = link.checked(mem, index)
+            # A carreira Staff é percorrida abaixo. Proteger também a base
+            # compartilhada e os blocos indiretos sem autorizar o híbrido.
+            check(p, 556, kind="híbrido vinculado")
+            check(word(mem, staff.ptr+layout.hybrid_skills), 108, kind="habilidades híbridas")
+            check(word(mem, p+48), 33, kind="estado híbrido")
+            continue
+        if tag != layout.player_tag:
+            raise LoadError(f"Tipo de jogador mudou no slot {snapshot.players.index(p)}: "
+                            f"{tag:#010x}, esperado {layout.player_tag:#010x}")
         check(p, 448, p, "")
         names(p+236)
         nations.add(word(mem, p+316))
@@ -150,7 +172,7 @@ def audit_ownership(source, snapshot, spans):
         relations(p+236)
 
     indices = []
-    for i, p in enumerate(snapshot.persons[:-1]):
+    for i, p in occupied(snapshot.persons):
         if p:
             tag = word(mem, p)
             if tag in snapshot.build.staff_types:
@@ -192,7 +214,7 @@ def audit_ownership(source, snapshot, spans):
         return 0, 0
 
     club_tag, nation_tag, _ = PROFILES[snapshot.build.name]
-    for p in sorted(set(snapshot.teams[:-1]) - {0}):
+    for p in sorted(set(snapshot.teams) - {0}):
         check(p, 185, p, "equipe")
         tag, owner = word(mem, p), word(mem, p+56)
         if tag == club_tag and owner:
@@ -223,7 +245,7 @@ def audit_ownership(source, snapshot, spans):
         text_ref(word(mem, p+40))
         vector_at(p, 104, 108, "seleções nacionais")
 
-    for p in sorted(set(snapshot.leagues[:-1]) - {0}):
+    for p in sorted(set(snapshot.leagues) - {0}):
         check(p, 212, kind="liga")
         text_ref(word(mem, p+60))
         link = word(mem, p+208)
