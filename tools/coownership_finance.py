@@ -100,6 +100,27 @@ def inverse(fn,target):
     return [a,b-1] if a<b else None
 
 
+def finance_link(mem,index,c):
+    from src.fm2008.loader import LoadError,word
+    from src.fm2008.club import FINANCE_TAGS
+    tag=word(mem,c)
+    kind={0x15996c4:'CLUB',0x15eb544:'LEAGUE_BODY_CLUB'}.get(tag)
+    if not kind:
+        raise LoadError(f'Classe Club desconhecida {tag:#010x}')
+    f=word(mem,c+284)
+    if not 65536<=f<=2**32-256:
+        raise LoadError('Ponteiro Club+284 inválido')
+    actual=word(mem,f)
+    if actual!=FINANCE_TAGS['v8_0_2v1']:
+        raise LoadError(f'Classe financeira desconhecida {actual:#010x}')
+    if word(mem,f+8)!=c:
+        raise LoadError('Proprietário financeiro divergente')
+    n=word(mem,c+220)
+    if not n or len(index.resolve(n,'nacao'))!=1:
+        raise LoadError('Nação ausente ou ambígua')
+    return f,n,kind
+
+
 def collect(source,index,amount,rows):
     from src.fm2008.loader import LoadError,word,exact
     from src.fm2008.squad import _teams
@@ -129,11 +150,7 @@ def collect(source,index,amount,rows):
         try:
             t=_teams(mem,index,cid)[0]
             c=t.club.ptr
-            f=word(mem,c+284)
-            n=word(mem,c+220)
-            if (not 65536<=f<2**32-256 or word(mem,f)!=0x15994b4 or word(mem,f+8)!=c
-                    or word(mem,c)!=0x15eb544 or len(index.resolve(n,'nacao'))!=1):
-                raise LoadError('Classe, dono ou nação incompatível')
+            f,n,kind=finance_link(mem,index,c)
             team=t.team.ptr
             league=word(mem,team+88) or word(mem,team+84)
             if league and len(index.resolve(league,'liga'))!=1:
@@ -150,7 +167,7 @@ def collect(source,index,amount,rows):
             budget=(base+extra+2**31)%2**32-2**31
             room=(budget-used+2**31)%2**32-2**31
             m=None if state==100 else 2 if room>1000000 else 1.5 if state==2 else 1
-            clubs[cid]=dict(name=t.club.name,team=t.team.id,rep=rep,cash=cash,flag12=flag,
+            clubs[cid]=dict(native=kind,name=t.club.name,team=t.team.id,rep=rep,cash=cash,flag12=flag,
                             nation247=national,division132=division,league=word(mem,league+20) if league else None,
                             budget184=base,extra252=extra,total54=budget,cached192=used,room=room,
                             state420=state,m=m,context=context(rep,flag,national,division,cash),
@@ -220,6 +237,10 @@ def audit(data,amount,live=None):
     if live:
         stats['club_errors']=sum('error' in v for v in live['clubs'].values())
         stats['clubs']=len(live['clubs'])
+        stats['club_classes']=dict(Counter(v['native'] for v in live['clubs'].values() if 'native' in v))
+        stats['club_failures']=dict(Counter(v['error'] for v in live['clubs'].values() if 'error' in v))
+        stats['proxy_checked']+=0
+        stats['proxy_equal']+=0
         stats['clock_gate']=live['clock_gate']
     return dict(summary=stats,matches=matches,rows=result,live=live)
 
